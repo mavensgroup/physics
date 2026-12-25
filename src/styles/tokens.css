@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Classical Mechanics Studio — Single Source of Design & Physics Tokens
+   Harmonized between Apple editorial minimalism and cmech.tex M3 strokes.
+   ========================================================================== */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --max-width: 1180px;
+  --radius-xl: 24px;
+  --radius-lg: 16px;
+  --radius-md: 11px;
+  --radius-pill: 999px;
+
+  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-page: #fbfbfd;
+  --bg-chrome: rgba(251, 251, 253, 0.78);
+  --bg-global-bar: #f5f5f7;
+  --bg-card: #f5f5f7;
+  --bg-card-hover: #ededf2;
+  --bg-elevated: #ffffff;
+  --bg-viewport: #ffffff;
+  --bg-pill-track: #e8e8ed;
+
+  --line-subtle: rgba(0, 0, 0, 0.07);
+  --line-strong: rgba(0, 0, 0, 0.14);
+
+  --ink-primary: #1d1d1f;
+  --ink-secondary: #424245;
+  --ink-tertiary: #6e6e73;
+  --ink-muted: #86868b;
+  --ink-on-accent: #ffffff;
+
+  --accent: #0066cc;
+  --accent-hover: #0055b3;
+  --accent-tint: rgba(0, 102, 204, 0.09);
+
+  --status-ok: #146c2e;
+  --status-ok-bg: #eef9f1;
+  --status-warn: #b06000;
+  --status-warn-bg: #fff6eb;
+  --status-err: #b3261e;
+  --status-err-bg: #fdf1f0;
+
+  /* Semantic physics strokes (mirrored from cmech.tex palette) */
+  --phys-grid: rgba(29, 29, 31, 0.055);
+  --phys-axis: rgba(29, 29, 31, 0.22);
+  --phys-trajectory: #0066cc;
+  --phys-secondary: #d97706;
+  --phys-potential: #146c2e;
+  --phys-force: #c92a2a;
+  --phys-reference: #6750a4;
+  --phys-ink: #1d1d1f;
+  --phys-muted: #86868b;
+
+  --shadow-popover: 0 16px 44px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.24), 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #0a0b0e;
+  --bg-chrome: rgba(10, 11, 14, 0.76);
+  --bg-global-bar: #121419;
+  --bg-card: #15171d;
+  --bg-card-hover: #1c1f27;
+  --bg-elevated: #222630;
+  --bg-viewport: #0e1015;
+  --bg-pill-track: #20242e;
+
+  --line-subtle: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  --ink-primary: #f5f5f7;
+  --ink-secondary: #c7c7cc;
+  --ink-tertiary: #98989f;
+  --ink-muted: #6e6e77;
+  --ink-on-accent: #06182c;
+
+  --accent: #52a8ff;
+  --accent-hover: #75baff;
+  --accent-tint: rgba(82, 168, 255, 0.14);
+
+  --status-ok: #4ade80;
+  --status-ok-bg: rgba(74, 222, 128, 0.11);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(251, 191, 36, 0.11);
+  --status-err: #fb7185;
+  --status-err-bg: rgba(251, 113, 133, 0.12);
+
+  /* Semantic physics strokes */
+  --phys-grid: rgba(255, 255, 255, 0.055);
+  --phys-axis: rgba(255, 255, 255, 0.24);
+  --phys-trajectory: #52a8ff;
+  --phys-secondary: #fbbf24;
+  --phys-potential: #34d399;
+  --phys-force: #fb7185;
+  --phys-reference: #a78bfa;
+  --phys-ink: #f5f5f7;
+  --phys-muted: #8e8e98;
+
+  --shadow-popover: 0 18px 48px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow-thumb: 0 1px 5px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+}

@@ -1,0 +1,333 @@
+import { polygonArea, stepPhase1D, type IntegratorKind } from "../../physics/integrators";
+import { defineLab, type Scene2DItem, type SketchLayer, type ViewDescriptor } from "../../studio/types";
+
+type LiouvilleParams = {
+  centerTheta: number;
+  centerP: number;
+  patchRadius: number;
+  integrator: string;
+};
+
+interface LiouvilleState {
+  t: number;
+  boundary: Array<readonly [number, number]>;
+  initialBoundary: Array<readonly [number, number]>;
+  area0: number;
+  areaHistory: Array<readonly [number, number]>;
+}
+
+const MASS = 1;
+const G_OVER_L = 1;
+
+function pendulumForce(theta: number): number {
+  return -G_OVER_L * Math.sin(theta);
+}
+
+function pendulumEnergy(theta: number, p: number): number {
+  return (p * p) / (2 * MASS) + G_OVER_L * (1 - Math.cos(theta));
+}
+
+function makeCirclePatch(
+  theta0: number,
+  p0: number,
+  radius: number,
+  count = 56,
+): Array<readonly [number, number]> {
+  const pts: Array<readonly [number, number]> = [];
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2;
+    pts.push([theta0 + radius * Math.cos(a), p0 + radius * Math.sin(a)]);
+  }
+  return pts;
+}
+
+function buildHeroSketch(): ReadonlyArray<SketchLayer> {
+  const sepTop: Array<readonly [number, number]> = [];
+  const sepBot: Array<readonly [number, number]> = [];
+  for (let th = -Math.PI; th <= Math.PI + 0.01; th += 0.08) {
+    const pSep = 2 * Math.cos(th / 2);
+    sepTop.push([th, pSep]);
+    sepBot.push([th, -pSep]);
+  }
+  let cloud = makeCirclePatch(-1.35, 1.35, 0.34, 48);
+  for (let step = 0; step < 52; step++) {
+    cloud = cloud.map(([q, p]) => stepPhase1D(q, p, 0.05, MASS, pendulumForce, "verlet"));
+  }
+  cloud.push(cloud[0]!);
+  return [
+    { role: "accent", points: sepTop },
+    { role: "secondary", points: sepBot },
+    { role: "primary", points: cloud },
+  ];
+}
+
+export const liouvillePhaseFlowLab = defineLab<LiouvilleParams, LiouvilleState>({
+  id: "liouville-phase-flow",
+  kind: "exercise",
+  unit: "Unit 3 · Phase Space & Liouville's Theorem",
+  title: "Phase-Space Flow, Separatrix & Liouville Area",
+  subtitle:
+    "Watch an ensemble of nonlinear pendulums shear into a thin filament near the hyperbolic saddle while testing exact symplectic area conservation.",
+  tags: ["Phase Portrait", "Separatrix Shear", "Liouville Invariance"],
+  sketch: buildHeroSketch,
+  lenses: [
+    { id: "area", label: "Phase Plane + Area Drift" },
+    { id: "ensemble", label: "Phase Plane + Real Pendulums" },
+  ],
+  defaultParams: {
+    centerTheta: -1.4,
+    centerP: 1.45,
+    patchRadius: 0.32,
+    integrator: "verlet",
+  },
+  controls: [
+    {
+      kind: "segmented",
+      key: "integrator",
+      label: "Flow Integrator",
+      options: [
+        { value: "verlet", label: "Symplectic Verlet" },
+        { value: "rk4", label: "RK4" },
+        { value: "euler", label: "Forward Euler" },
+      ],
+      resetsSimulation: true,
+    },
+    {
+      kind: "slider",
+      key: "centerTheta",
+      label: "Initial Angle θ₀",
+      unit: "rad",
+      min: -2.4,
+      max: 0.8,
+      step: 0.1,
+      digits: 2,
+      resetsSimulation: true,
+    },
+    {
+      kind: "slider",
+      key: "centerP",
+      label: "Initial Momentum p₀",
+      min: 0.0,
+      max: 2.2,
+      step: 0.05,
+      digits: 2,
+      resetsSimulation: true,
+    },
+    {
+      kind: "slider",
+      key: "patchRadius",
+      label: "Ensemble Patch Radius",
+      min: 0.15,
+      max: 0.55,
+      step: 0.05,
+      digits: 2,
+      resetsSimulation: true,
+    },
+  ],
+  presets: [
+    {
+      label: "Straddling the Separatrix (E ≈ 2)",
+      patch: { centerTheta: -1.4, centerP: 1.45, patchRadius: 0.32, integrator: "verlet" },
+    },
+    {
+      label: "Harmonic Bottom Well (Small θ)",
+      patch: { centerTheta: -0.45, centerP: 0.0, patchRadius: 0.25, integrator: "verlet" },
+    },
+    {
+      label: "Forward Euler Liouville Violation",
+      patch: { centerTheta: -1.1, centerP: 0.8, patchRadius: 0.3, integrator: "euler" },
+    },
+  ],
+  dt: 0.025,
+  stepsPerFrame: 2,
+
+  init(params) {
+    const boundary = makeCirclePatch(params.centerTheta, params.centerP, params.patchRadius, 64);
+    const area0 = polygonArea(boundary);
+    return {
+      t: 0,
+      boundary,
+      initialBoundary: boundary,
+      area0,
+      areaHistory: [[0, 1]],
+    };
+  },
+
+  step(state, params, dt) {
+    const kind = params.integrator as IntegratorKind;
+    const nextBoundary = state.boundary.map(([q, p]) =>
+      stepPhase1D(q, p, dt, MASS, pendulumForce, kind),
+    );
+    const tNext = state.t + dt;
+    const ratio = polygonArea(nextBoundary) / Math.max(1e-9, state.area0);
+    const areaHistory =
+      state.areaHistory.length > 500
+        ? [...state.areaHistory.slice(state.areaHistory.length - 500), [tNext, ratio] as const]
+        : [...state.areaHistory, [tNext, ratio] as const];
+
+    return {
+      ...state,
+      t: tNext,
+      boundary: nextBoundary,
+      areaHistory,
+    };
+  },
+
+  views(state, _params, lens) {
+    const sepUpper: Array<readonly [number, number]> = [];
+    const sepLower: Array<readonly [number, number]> = [];
+    for (let th = -3.6; th <= 6.4; th += 0.08) {
+      const pVal = 2 * Math.abs(Math.cos(th / 2));
+      sepUpper.push([th, pVal]);
+      sepLower.push([th, -pVal]);
+    }
+
+    const phaseView: ViewDescriptor = {
+      kind: "scene2d",
+      id: "phase-space",
+      title: "Pendulum Phase Space (θ, p_θ)",
+      caption: "Dashed curve: homoclinic separatrix E = 2mgl",
+      domain: { x: [-3.6, 6.4], y: [-2.9, 2.9] },
+      axisLabels: { x: "θ (rad)", y: "p_θ" },
+      items: [
+        { type: "curve", points: sepUpper, tone: "force", style: "dashed", emphasis: "faint" },
+        { type: "curve", points: sepLower, tone: "force", style: "dashed", emphasis: "faint" },
+        {
+          type: "curve",
+          points: [...state.initialBoundary, state.initialBoundary[0]!],
+          tone: "muted",
+          style: "dashed",
+          emphasis: "faint",
+        },
+        { type: "polygon", points: state.boundary, tone: "primary" },
+      ],
+    };
+
+    if (lens === "ensemble") {
+      const pendulumItems: Scene2DItem[] = [{ type: "body", at: [0, 0], tone: "muted", size: "sm" }];
+      for (let i = 0; i < state.boundary.length; i += 4) {
+        const [th] = state.boundary[i]!;
+        const bx = Math.sin(th);
+        const by = -Math.cos(th);
+        pendulumItems.push({ type: "curve", points: [[0, 0], [bx, by]], tone: "muted", emphasis: "faint" });
+        pendulumItems.push({ type: "body", at: [bx, by], tone: "primary", size: "sm" });
+      }
+      return [
+        phaseView,
+        {
+          kind: "scene2d",
+          id: "real-pendulums",
+          title: "Physical Ensemble (x = l sin θ, y = -l cos θ)",
+          caption: "Boundary bobs diverging between libration and rotation",
+          domain: { x: [-1.45, 1.45], y: [-1.45, 1.45] },
+          axisLabels: { x: "x", y: "y" },
+          items: pendulumItems,
+        },
+      ];
+    }
+
+    const tMax = Math.max(12, state.t + 1);
+    return [
+      phaseView,
+      {
+        kind: "plot2d",
+        id: "area-trace",
+        title: "Normalized Phase-Space Area A(t) / A(0)",
+        caption: "Liouville's theorem demands A(t)/A(0) = 1.000",
+        domain: { x: [Math.max(0, tMax - 14), tMax], y: [0.6, 2.2] },
+        axisLabels: { x: "t", y: "A(t)/A₀" },
+        horizontalRules: [{ y: 1, tone: "potential", style: "dashed" }],
+        series: [{ label: "A(t)/A₀", points: state.areaHistory, tone: "primary" }],
+      },
+    ];
+  },
+
+  meters(state, params) {
+    const areaNow = polygonArea(state.boundary);
+    const ratio = areaNow / Math.max(1e-9, state.area0);
+    const err = Math.abs(ratio - 1);
+    let perim = 0;
+    for (let i = 0; i < state.boundary.length; i++) {
+      const a = state.boundary[i]!;
+      const b = state.boundary[(i + 1) % state.boundary.length]!;
+      perim += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    }
+    const perim0 = 2 * Math.PI * params.patchRadius;
+    const stretch = perim / Math.max(1e-6, perim0);
+    const eCenter = pendulumEnergy(params.centerTheta, params.centerP);
+
+    return [
+      { id: "time", label: "Time t", value: state.t.toFixed(2), unit: "√(l/g)" },
+      {
+        id: "area-ratio",
+        label: "Area Ratio A(t)/A₀",
+        value: ratio.toFixed(4),
+        tone: err < 0.015 ? "ok" : err < 0.08 ? "warn" : "err",
+      },
+      { id: "filament", label: "Boundary Stretch", value: stretch.toFixed(2), unit: "×" },
+      { id: "ecenter", label: "Center Energy E₀", value: eCenter.toFixed(2), unit: "mgl" },
+    ];
+  },
+
+  challenges: [
+    {
+      id: "liouville-shape-vs-area",
+      kicker: "Prediction Gate 1 · Shape vs. Measure",
+      question:
+        "Place a circular patch of initial conditions straddling the separatrix (E ≈ 2mgl). As parts of the cloud librate and parts rotate over the top, the circle shears into a long, thin S-shaped ribbon. Does this violate Liouville's theorem?",
+      mathLatex:
+        "\\boldsymbol{\\nabla}_{(q,p)}\\!\\cdot(\\dot{q}, \\dot{p}) = \\frac{\\partial^2\\mathscr{H}}{\\partial q\\,\\partial p} - \\frac{\\partial^2\\mathscr{H}}{\\partial p\\,\\partial q} = 0",
+      setupPatch: { centerTheta: -1.4, centerP: 1.45, patchRadius: 0.32, integrator: "verlet" },
+      choices: [
+        {
+          id: "violates",
+          text: "Yes — chaotic or hyperbolic stretching near an unstable saddle increases phase-space area exponentially.",
+        },
+        {
+          id: "preserves",
+          text: "No — Hamiltonian flow acts like an incompressible fluid: boundary perimeter stretches while enclosed 2D area stays strictly constant.",
+        },
+        {
+          id: "harmonic-only",
+          text: "Area is conserved only inside the small-angle harmonic region, not across the nonlinear separatrix.",
+        },
+      ],
+      correctId: "preserves",
+      explanation:
+        "Liouville's theorem holds for EVERY smooth Hamiltonian, however nonlinear! Near the hyperbolic saddle (±π, 0), expansion along the unstable manifold is compensated identically by contraction along the stable manifold, preserving area A(t)/A₀ = 1.",
+    },
+    {
+      id: "liouville-jacobian-test",
+      kicker: "Prediction Gate 2 · Numerical Symplecticity",
+      question:
+        "What is the exact 1-step Jacobian determinant det ∂(q_{n+1}, p_{n+1})/∂(q_n, p_n) for Forward Euler on a small-angle oscillator (ω = 1, step Δt)?",
+      mathLatex: "q_{n+1} = q_n + p_n\\Delta t, \\qquad p_{n+1} = p_n - q_n\\Delta t",
+      setupPatch: { centerTheta: -1.1, centerP: 0.8, patchRadius: 0.3, integrator: "euler" },
+      choices: [
+        { id: "one", text: "det J = 1 identically, with errors appearing only in phase angle." },
+        { id: "inflate", text: "det J = 1 + (Δt)² > 1, inflating phase-space area by (1 + Δt²)^N after N steps." },
+        { id: "shrink", text: "det J = 1 - (Δt)² < 1, shrinking the patch toward the origin." },
+      ],
+      correctId: "inflate",
+      explanation:
+        "The linear map [[1, Δt], [-Δt, 1]] has determinant 1 + (Δt)² > 1. Every step multiplies phase-space area by 1 + (Δt)², producing an exponential violation of Liouville's theorem.",
+    },
+  ],
+
+  notes: [
+    {
+      heading: "Incompressibility of Hamiltonian Flow",
+      paragraphs: [
+        "Every point (θ, p_θ) specifies a complete dynamical state, so two trajectories can never intersect. Treating the ensemble as a 2D fluid with velocity v = (∂H/∂p, -∂H/∂q), its divergence vanishes identically for any potential V(q).",
+      ],
+      equationLatex:
+        "\\frac{\\mathrm{d}A}{\\mathrm{d}t} = \\iint_{D(t)} \\left(\\frac{\\partial\\dot{q}}{\\partial q} + \\frac{\\partial\\dot{p}}{\\partial p}\\right)\\mathrm{d}q\\,\\mathrm{d}p = 0",
+    },
+    {
+      heading: "Why Particle Accelerators & Integrators Care",
+      paragraphs: [
+        "Magnetic quadrupole lenses are conservative Hamiltonian systems: focusing a beam's spatial waist Δx down by 10× forces its transverse momentum spread Δp_x to grow by at least 10×. Numerically, symplectic integrators preserve this exact area invariant step-by-step.",
+      ],
+    },
+  ],
+});
