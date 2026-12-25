@@ -1,671 +1,361 @@
-// Unified Studio Renderer: translates declarative ViewDescriptors into crisp high-DPI
-// scientific visuals. Individual labs never call canvas APIs or choose pixel styles.
+// Draws the geometric views (scene2d, plot2d, scene3d) on canvas. Tabular views (bars, matrix)
+// are HTML, see lab/DataFigure.tsx. Labs supply physical coordinates and semantic tones only.
 
 import type { StudioPalette } from "../theme/ThemeProvider";
 import type { SemanticTone, ViewDescriptor } from "./types";
+import { toRuns, withMinus } from "./typesetText";
 
 export interface CameraAngles3D {
   azimuth: number;
   elevation: number;
 }
 
-const BODY_RADIUS: Record<"sm" | "md" | "lg", number> = {
-  sm: 3.6,
-  md: 5.4,
-  lg: 8.0,
+export type CanvasView = Extract<ViewDescriptor, { kind: "scene2d" | "plot2d" | "scene3d" }>;
+
+type Point = readonly [number, number];
+type Range = readonly [number, number];
+
+const BODY_RADIUS = { sm: 3.6, md: 5.4, lg: 8 } as const;
+const LINE_WIDTH = { faint: 1.1, normal: 2, strong: 2.8 } as const;
+
+const TONE_KEY: Record<SemanticTone, keyof StudioPalette> = {
+  primary: "trajectory",
+  secondary: "secondary",
+  potential: "potential",
+  force: "force",
+  reference: "reference",
+  neutral: "ink",
+  muted: "muted",
 };
 
-const LINE_EMPHASIS: Record<"faint" | "normal" | "strong", number> = {
-  faint: 1.1,
-  normal: 1.95,
-  strong: 2.8,
-};
-
-function resolveTone(tone: SemanticTone, palette: StudioPalette): string {
-  switch (tone) {
-    case "primary":
-      return palette.trajectory;
-    case "secondary":
-      return palette.secondary;
-    case "potential":
-      return palette.potential;
-    case "force":
-      return palette.force;
-    case "reference":
-      return palette.reference;
-    case "neutral":
-      return palette.ink;
-    case "muted":
-      return palette.muted;
-  }
-}
-
-function niceTickStep(span: number, targetTicks = 5): number {
+function niceTickStep(span: number, targetTicks: number): number {
   const raw = Math.max(1e-9, span) / targetTicks;
-  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const pow = 10 ** Math.floor(Math.log10(raw));
   const norm = raw / pow;
-  if (norm <= 1.2) return 1 * pow;
-  if (norm <= 2.2) return 2 * pow;
-  if (norm <= 3.5) return 2.5 * pow;
-  if (norm <= 7.0) return 5 * pow;
-  return 10 * pow;
+  const nice = norm <= 1.2 ? 1 : norm <= 2.2 ? 2 : norm <= 3.5 ? 2.5 : norm <= 7 ? 5 : 10;
+  return nice * pow;
 }
 
-interface BoxMapper {
-  padL: number;
-  padR: number;
-  padT: number;
-  padB: number;
-  plotW: number;
-  plotH: number;
-  toX: (wx: number) => number;
-  toY: (wy: number) => number;
-}
-
-function makeBoxMapper(
-  width: number,
-  height: number,
-  xRange: readonly [number, number],
-  yRange: readonly [number, number],
-  withTicks: boolean,
-): BoxMapper {
-  const padL = withTicks ? 44 : 28;
-  const padR = 24;
-  const padT = 24;
-  const padB = withTicks ? 32 : 28;
-  const plotW = Math.max(12, width - padL - padR);
-  const plotH = Math.max(12, height - padT - padB);
-  const dx = Math.max(1e-9, xRange[1] - xRange[0]);
-  const dy = Math.max(1e-9, yRange[1] - yRange[0]);
-
-  return {
-    padL,
-    padR,
-    padT,
-    padB,
-    plotW,
-    plotH,
-    toX: (wx) => padL + ((wx - xRange[0]) / dx) * plotW,
-    toY: (wy) => height - padB - ((wy - yRange[0]) / dy) * plotH,
+/** Widens whichever axis has room to spare, so one unit is the same length along x and y. */
+function equalAspect(x: Range, y: Range, plotW: number, plotH: number): { x: Range; y: Range } {
+  const perPixel = Math.max((x[1] - x[0]) / plotW, (y[1] - y[0]) / plotH);
+  const around = ([a, b]: Range, pixels: number): Range => {
+    const mid = (a + b) / 2;
+    const half = (perPixel * pixels) / 2;
+    return [mid - half, mid + half];
   };
+  return { x: around(x, plotW), y: around(y, plotH) };
 }
 
-function drawUnifiedGrid(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  xRange: readonly [number, number],
-  yRange: readonly [number, number],
-  palette: StudioPalette,
+interface Label {
+  text: string;
+  x: number;
+  y: number;
+  color: string;
+  align: "left" | "right";
+}
+
+/** One frame of drawing: holds the context, palette and scale so primitives stay short. */
+class Pen {
+  private readonly labels: Label[] = [];
+
+  constructor(
+    readonly ctx: CanvasRenderingContext2D,
+    readonly width: number,
+    readonly height: number,
+    readonly palette: StudioPalette,
+    readonly scale: number,
+  ) {
+    ctx.clearRect(0, 0, width, height);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+  }
+
+  tone(tone: SemanticTone): string {
+    return this.palette[TONE_KEY[tone]];
+  }
+
+  line(points: ReadonlyArray<Point>, color: string, width: number, dashed = false): void {
+    if (points.length < 2) return;
+    const { ctx } = this;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width * this.scale;
+    ctx.setLineDash(dashed ? [5 * this.scale, 5 * this.scale] : []);
+    ctx.beginPath();
+    points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  fill(points: ReadonlyArray<Point>, color: string, opacity = 1): void {
+    const { ctx } = this;
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  disc([x, y]: Point, radius: number, color: string, label?: string): void {
+    const { ctx } = this;
+    const r = radius * this.scale;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    if (label) this.label(label, x + r + 5, y, this.palette.ink);
+  }
+
+  arrow(from: Point, to: Point, color: string, dashed: boolean, label?: string): void {
+    const dx = to[0] - from[0];
+    const dy = to[1] - from[1];
+    if (Math.hypot(dx, dy) < 2) return;
+    const angle = Math.atan2(dy, dx);
+    const head = 9 * this.scale;
+    const barb = (turn: number): Point => [
+      to[0] - head * Math.cos(angle + turn),
+      to[1] - head * Math.sin(angle + turn),
+    ];
+    // Stop the shaft inside the head so the tip stays sharp
+    const neck: Point = [to[0] - head * 0.7 * Math.cos(angle), to[1] - head * 0.7 * Math.sin(angle)];
+    this.line([from, neck], color, 2.1, dashed);
+    this.fill([to, barb(-0.38), barb(0.38)], color);
+    if (label) {
+      const leftward = Math.cos(angle) < -0.3;
+      this.label(
+        label,
+        to[0] + 9 * Math.cos(angle),
+        to[1] + 14 * Math.sin(angle),
+        color,
+        leftward ? "right" : "left",
+      );
+    }
+  }
+
+  label(text: string, x: number, y: number, color: string, align: "left" | "right" = "left"): void {
+    this.labels.push({ text, x, y, color, align });
+  }
+
+  private setFont(size: number, weight: number): void {
+    this.ctx.font = `${weight} ${size * this.scale}px ${this.palette.font}`;
+  }
+
+  /** Draws text with real subscripts and returns its width. */
+  text(text: string, x: number, y: number, size: number, weight: number, align: "left" | "center" | "right", halo = false): number {
+    const { ctx } = this;
+    const runs = toRuns(text).map((run) => {
+      this.setFont(run.sub ? size * 0.74 : size, weight);
+      return { ...run, width: ctx.measureText(run.text).width };
+    });
+    const total = runs.reduce((sum, r) => sum + r.width, 0);
+    let cursor = align === "left" ? x : align === "right" ? x - total : x - total / 2;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    for (const run of runs) {
+      this.setFont(run.sub ? size * 0.74 : size, weight);
+      const runY = run.sub ? y + size * 0.3 * this.scale : y;
+      if (halo) {
+        ctx.strokeStyle = this.palette.surface;
+        ctx.lineWidth = 4 * this.scale;
+        ctx.strokeText(run.text, cursor, runY);
+      }
+      ctx.fillText(run.text, cursor, runY);
+      cursor += run.width;
+    }
+    return total;
+  }
+
+  /** Places queued labels last: on top of every line, inside the frame, never on each other. */
+  flushLabels(): void {
+    const size = 12.5;
+    const lineHeight = size * 1.35 * this.scale;
+    const placed: Array<{ l: number; r: number; y: number }> = [];
+    for (const { text, x, y, color, align } of this.labels) {
+      this.setFont(size, 600);
+      const w = this.ctx.measureText(toRuns(text).map((r) => r.text).join("")).width;
+      const wanted = align === "left" ? x : x - w;
+      const left = Math.max(8, Math.min(this.width - w - 8, wanted));
+      const clampY = (v: number) => Math.max(lineHeight / 2, Math.min(this.height - lineHeight / 2, v));
+      const free = (v: number) =>
+        placed.every((p) => left > p.r + 3 || left + w < p.l - 3 || Math.abs(v - p.y) >= lineHeight);
+      // A label pushed back from the edge would cover its own arrow, so start one line lower
+      const nudges = left === wanted ? [0, 1, -1, 2, -2, 3, -3] : [1, -1, 2, -2, 3, -3];
+      const options = nudges.map((k) => clampY(y + k * lineHeight));
+      const top = options.find(free) ?? options[0]!;
+      placed.push({ l: left, r: left + w, y: top });
+      this.ctx.fillStyle = color;
+      this.text(text, left, top, size, 600, "left", true);
+    }
+  }
+}
+
+function drawAxes(
+  pen: Pen,
+  domain: { x: Range; y: Range },
   axisLabels: { x: string; y: string } | undefined,
-  showNumericTicks: boolean,
-): BoxMapper {
-  const map = makeBoxMapper(width, height, xRange, yRange, showNumericTicks);
-  ctx.clearRect(0, 0, width, height);
+  spatial: boolean,
+) {
+  const { ctx, width, height, palette, scale } = pen;
+  const left = 46 * scale;
+  const right = 16 * scale;
+  const top = 38 * scale;
+  const bottom = 52 * scale;
+  const plotW = Math.max(12, width - left - right);
+  const plotH = Math.max(12, height - top - bottom);
+  const { x, y } = spatial ? equalAspect(domain.x, domain.y, plotW, plotH) : domain;
 
-  const xStep = niceTickStep(xRange[1] - xRange[0]);
-  const yStep = niceTickStep(yRange[1] - yRange[0]);
+  const toX = (v: number) => left + ((v - x[0]) / Math.max(1e-9, x[1] - x[0])) * plotW;
+  const toY = (v: number) => top + plotH - ((v - y[0]) / Math.max(1e-9, y[1] - y[0])) * plotH;
 
-  ctx.save();
-  ctx.strokeStyle = palette.grid;
+  const xTick = niceTickStep(x[1] - x[0], Math.max(3, plotW / (76 * scale)));
+  const yTick = spatial ? xTick : niceTickStep(y[1] - y[0], Math.max(3, plotH / (64 * scale)));
+  const ticks = ([a, b]: Range, step: number) => {
+    const out: number[] = [];
+    for (let n = Math.ceil(a / step - 1e-9); n * step <= b + 1e-9 * step; n++) out.push(n * step);
+    return out;
+  };
+  const tickText = (v: number) => withMinus(String(Number(v.toPrecision(3))));
+
   ctx.fillStyle = palette.muted;
-  ctx.lineWidth = 1;
-  ctx.font = "500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-
-  const xFirst = Math.ceil(xRange[0] / xStep) * xStep;
-  for (let gx = xFirst; gx <= xRange[1] + 1e-9; gx += xStep) {
-    const px = map.toX(gx);
-    ctx.beginPath();
-    ctx.moveTo(px, map.padT);
-    ctx.lineTo(px, height - map.padB);
-    ctx.stroke();
-
-    if (showNumericTicks) {
-      ctx.textAlign = "center";
-      const label = Math.abs(gx) < 1e-9 ? "0" : Number(gx.toPrecision(3)).toString();
-      ctx.fillText(label, px, height - map.padB + 14);
-    }
+  for (const v of ticks(x, xTick)) {
+    const zero = Math.abs(v) < 1e-9;
+    pen.line([[toX(v), top], [toX(v), top + plotH]], zero ? palette.axis : palette.grid, 1);
+    pen.text(tickText(v), toX(v), top + plotH + 13 * scale, 11, 400, "center");
   }
-
-  const yFirst = Math.ceil(yRange[0] / yStep) * yStep;
-  for (let gy = yFirst; gy <= yRange[1] + 1e-9; gy += yStep) {
-    const py = map.toY(gy);
-    ctx.beginPath();
-    ctx.moveTo(map.padL, py);
-    ctx.lineTo(width - map.padR, py);
-    ctx.stroke();
-
-    if (showNumericTicks) {
-      ctx.textAlign = "right";
-      const label = Math.abs(gy) < 1e-9 ? "0" : Number(gy.toPrecision(3)).toString();
-      ctx.fillText(label, map.padL - 6, py + 3.5);
-    }
-  }
-
-  // Zero reference axes
-  ctx.strokeStyle = palette.axis;
-  ctx.lineWidth = 1.15;
-  if (xRange[0] <= 0 && xRange[1] >= 0) {
-    const x0 = map.toX(0);
-    ctx.beginPath();
-    ctx.moveTo(x0, map.padT);
-    ctx.lineTo(x0, height - map.padB);
-    ctx.stroke();
-  }
-  if (yRange[0] <= 0 && yRange[1] >= 0) {
-    const y0 = map.toY(0);
-    ctx.beginPath();
-    ctx.moveTo(map.padL, y0);
-    ctx.lineTo(width - map.padR, y0);
-    ctx.stroke();
+  for (const v of ticks(y, yTick)) {
+    const zero = Math.abs(v) < 1e-9;
+    pen.line([[left, toY(v)], [left + plotW, toY(v)]], zero ? palette.axis : palette.grid, 1);
+    pen.text(tickText(v), left - 8 * scale, toY(v), 11, 400, "right");
   }
 
   if (axisLabels) {
-    ctx.fillStyle = palette.muted;
-    ctx.font = "550 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-    if (axisLabels.x) {
-      ctx.textAlign = "right";
-      ctx.fillText(axisLabels.x, width - map.padR, height - 8);
-    }
-    if (axisLabels.y) {
-      ctx.textAlign = "left";
-      ctx.fillText(axisLabels.y, map.padL, 16);
-    }
-  }
-
-  ctx.restore();
-  return map;
-}
-
-function strokeScreenPolyline(
-  ctx: CanvasRenderingContext2D,
-  pts: ReadonlyArray<readonly [number, number]>,
-  color: string,
-  widthPx: number,
-  dashed: boolean,
-): void {
-  if (pts.length < 2) return;
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = widthPx;
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  if (dashed) ctx.setLineDash([5, 5]);
-  ctx.beginPath();
-  pts.forEach(([px, py], i) => {
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  });
-  ctx.stroke();
-  ctx.restore();
-}
-
-function strokeScreenArrow(
-  ctx: CanvasRenderingContext2D,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  color: string,
-  dashed: boolean,
-  label?: string,
-): void {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.hypot(dx, dy);
-  if (len < 2) return;
-
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = 2.15;
-  ctx.lineCap = "round";
-  if (dashed) ctx.setLineDash([4, 4]);
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-
-  ctx.setLineDash([]);
-  const ang = Math.atan2(dy, dx);
-  const head = 7.5;
-  ctx.beginPath();
-  ctx.moveTo(x2, y2);
-  ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
-  ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
-  ctx.closePath();
-  ctx.fill();
-
-  if (label) {
-    ctx.font = "600 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-    ctx.fillText(label, x2 + 9 * Math.cos(ang) - 4, y2 + 9 * Math.sin(ang) + 4);
-  }
-  ctx.restore();
-}
-
-function drawScreenDisc(
-  ctx: CanvasRenderingContext2D,
-  px: number,
-  py: number,
-  radius: number,
-  color: string,
-  label?: string,
-  labelColor?: string,
-): void {
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(px, py, radius, 0, Math.PI * 2);
-  ctx.fill();
-  if (label) {
-    ctx.fillStyle = labelColor ?? color;
-    ctx.font = "550 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-    ctx.fillText(label, px + radius + 5, py + 3.5);
-  }
-  ctx.restore();
-}
-
-export function renderViewDescriptor(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  view: ViewDescriptor,
-  palette: StudioPalette,
-  camera3d: CameraAngles3D,
-): void {
-  if (view.kind === "scene2d") {
-    const map = drawUnifiedGrid(
-      ctx,
-      width,
-      height,
-      view.domain.x,
-      view.domain.y,
-      palette,
-      view.axisLabels,
-      false,
-    );
-
-    // Clip scene geometry inside plotting box
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(map.padL, map.padT, map.plotW, map.plotH);
-    ctx.clip();
-
-    for (const item of view.items) {
-      const col = resolveTone(item.tone, palette);
-      if (item.type === "curve") {
-        const screenPts = item.points.map(([x, y]) => [map.toX(x), map.toY(y)] as const);
-        strokeScreenPolyline(
-          ctx,
-          screenPts,
-          col,
-          LINE_EMPHASIS[item.emphasis ?? "normal"],
-          item.style === "dashed",
-        );
-        if (item.label && screenPts.length > 0) {
-          const end = screenPts[screenPts.length - 1]!;
-          ctx.save();
-          ctx.fillStyle = col;
-          ctx.font = "550 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-          ctx.textAlign = "right";
-          ctx.fillText(item.label, end[0] - 4, end[1] - 6);
-          ctx.restore();
-        }
-      } else if (item.type === "polygon") {
-        if (item.points.length >= 3) {
-          ctx.save();
-          ctx.beginPath();
-          item.points.forEach(([wx, wy], i) => {
-            const px = map.toX(wx);
-            const py = map.toY(wy);
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          });
-          ctx.closePath();
-          ctx.globalAlpha = 0.16;
-          ctx.fillStyle = col;
-          ctx.fill();
-          ctx.globalAlpha = 1;
-          ctx.strokeStyle = col;
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.restore();
-        }
-      } else if (item.type === "vector") {
-        strokeScreenArrow(
-          ctx,
-          map.toX(item.from[0]),
-          map.toY(item.from[1]),
-          map.toX(item.to[0]),
-          map.toY(item.to[1]),
-          col,
-          item.style === "dashed",
-          item.label,
-        );
-      } else if (item.type === "body") {
-        drawScreenDisc(
-          ctx,
-          map.toX(item.at[0]),
-          map.toY(item.at[1]),
-          BODY_RADIUS[item.size ?? "md"],
-          col,
-          item.label,
-          palette.muted,
-        );
-      } else if (item.type === "rightAngle") {
-        const oX = map.toX(item.at[0]);
-        const oY = map.toY(item.at[1]);
-        const aX = map.toX(item.at[0] + item.dirA[0]) - oX;
-        const aY = map.toY(item.at[1] + item.dirA[1]) - oY;
-        const bX = map.toX(item.at[0] + item.dirB[0]) - oX;
-        const bY = map.toY(item.at[1] + item.dirB[1]) - oY;
-        const nA = Math.hypot(aX, aY);
-        const nB = Math.hypot(bX, bY);
-        if (nA > 1e-3 && nB > 1e-3) {
-          const sz = 11;
-          const uA: [number, number] = [(aX / nA) * sz, (aY / nA) * sz];
-          const uB: [number, number] = [(bX / nB) * sz, (bY / nB) * sz];
-          strokeScreenPolyline(
-            ctx,
-            [
-              [oX + uA[0], oY + uA[1]],
-              [oX + uA[0] + uB[0], oY + uA[1] + uB[1]],
-              [oX + uB[0], oY + uB[1]],
-            ],
-            col,
-            1.45,
-            false,
-          );
-        }
-      }
-    }
-    ctx.restore();
-    return;
-  }
-
-  if (view.kind === "plot2d") {
-    const map = drawUnifiedGrid(
-      ctx,
-      width,
-      height,
-      view.domain.x,
-      view.domain.y,
-      palette,
-      view.axisLabels,
-      true,
-    );
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(map.padL, map.padT, map.plotW, map.plotH);
-    ctx.clip();
-
-    for (const rule of view.horizontalRules ?? []) {
-      const py = map.toY(rule.y);
-      const col = resolveTone(rule.tone, palette);
-      strokeScreenPolyline(
-        ctx,
-        [
-          [map.padL, py],
-          [width - map.padR, py],
-        ],
-        col,
-        1.4,
-        rule.style === "dashed",
-      );
-    }
-
-    for (const s of view.series) {
-      const col = resolveTone(s.tone, palette);
-      const pts = s.points.map(([x, y]) => [map.toX(x), map.toY(y)] as const);
-      strokeScreenPolyline(ctx, pts, col, 2.15, s.style === "dashed");
-    }
-
-    for (const mk of view.markers ?? []) {
-      drawScreenDisc(ctx, map.toX(mk.at[0]), map.toY(mk.at[1]), 4.8, resolveTone(mk.tone, palette));
-    }
-    ctx.restore();
-
-    // Unified compact legend in top-right when series carry labels
-    const named = view.series.filter((s) => Boolean(s.label));
-    if (named.length > 0) {
-      ctx.save();
-      ctx.font = "550 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-      let cursorX = width - map.padR;
-      for (let i = named.length - 1; i >= 0; i--) {
-        const s = named[i]!;
-        const col = resolveTone(s.tone, palette);
-        const text = s.label!;
-        const tw = ctx.measureText(text).width;
-        ctx.fillStyle = col;
-        ctx.textAlign = "right";
-        ctx.fillText(text, cursorX, 16);
-        strokeScreenPolyline(
-          ctx,
-          [
-            [cursorX - tw - 18, 12],
-            [cursorX - tw - 5, 12],
-          ],
-          col,
-          2.2,
-          s.style === "dashed",
-        );
-        cursorX -= tw + 30;
-      }
-      ctx.restore();
-    }
-    return;
-  }
-
-  if (view.kind === "scene3d") {
-    ctx.clearRect(0, 0, width, height);
-    const scale = (Math.min(width, height) * 0.41) / Math.max(0.1, view.extent);
-    const cx = width * 0.5;
-    const cy = height * 0.53;
-    const sinAz = Math.sin(camera3d.azimuth);
-    const cosAz = Math.cos(camera3d.azimuth);
-    const sinEl = Math.sin(camera3d.elevation);
-    const cosEl = Math.cos(camera3d.elevation);
-
-    const project = (v: readonly [number, number, number]): [number, number] => {
-      const x2 = -v[0] * sinAz + v[1] * cosAz;
-      const y2 = -v[0] * cosAz * sinEl - v[1] * sinAz * sinEl + v[2] * cosEl;
-      return [cx + x2 * scale, cy - y2 * scale];
-    };
-
-    for (const item of view.items) {
-      const col = resolveTone(item.tone, palette);
-      if (item.type === "curve3d") {
-        const pts = item.points.map(project);
-        strokeScreenPolyline(
-          ctx,
-          pts,
-          col,
-          LINE_EMPHASIS[item.emphasis ?? "normal"],
-          item.style === "dashed",
-        );
-        if (item.label && pts.length > 0) {
-          const end = pts[pts.length - 1]!;
-          ctx.save();
-          ctx.fillStyle = col;
-          ctx.font = "550 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-          ctx.fillText(item.label, end[0] + 6, end[1] + 4);
-          ctx.restore();
-        }
-      } else if (item.type === "vector3d") {
-        const p1 = project(item.from);
-        const p2 = project(item.to);
-        strokeScreenArrow(ctx, p1[0], p1[1], p2[0], p2[1], col, item.style === "dashed", item.label);
-      } else if (item.type === "body3d") {
-        const p = project(item.at);
-        drawScreenDisc(ctx, p[0], p[1], BODY_RADIUS[item.size ?? "md"], col);
-      }
-    }
-
-    ctx.save();
-    ctx.fillStyle = palette.muted;
-    ctx.font = "500 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillText("Drag to orbit 3D view", width - 14, height - 12);
-    ctx.restore();
-    return;
-  }
-
-  if (view.kind === "bars") {
-    ctx.clearRect(0, 0, width, height);
-    const padX = 32;
-    const barW = Math.max(40, width - 2 * padX);
-    const zeroFrac = (0 - view.range[0]) / Math.max(1e-9, view.range[1] - view.range[0]);
-    const zeroX = padX + Math.max(0, Math.min(1, zeroFrac)) * barW;
-
-    // Vertical zero axis
-    strokeScreenPolyline(
-      ctx,
-      [
-        [zeroX, 34],
-        [zeroX, height - 26],
-      ],
-      palette.axis,
-      1.2,
-      true,
-    );
-
-    const rowSpan = (height - 64) / Math.max(1, view.bars.length);
-    view.bars.forEach((b, idx) => {
-      const yMid = 46 + idx * rowSpan + rowSpan * 0.42;
-      const col = resolveTone(b.tone, palette);
-      const clamped = Math.max(view.range[0], Math.min(view.range[1], b.value));
-      const valFrac = (clamped - view.range[0]) / Math.max(1e-9, view.range[1] - view.range[0]);
-      const valX = padX + valFrac * barW;
-
-      ctx.save();
-      ctx.fillStyle = palette.ink;
-      ctx.font = "600 12.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-      ctx.fillText(b.label, padX, yMid - 18);
-
-      ctx.fillStyle = col;
-      ctx.font = "600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.textAlign = "right";
-      ctx.fillText(`${b.value.toFixed(4)} ${view.unit}`, width - padX, yMid - 18);
-      ctx.restore();
-
-      // Track background + active bar
-      strokeScreenPolyline(
-        ctx,
-        [
-          [padX, yMid],
-          [width - padX, yMid],
-        ],
-        palette.grid,
-        10,
-        false,
-      );
-      strokeScreenPolyline(
-        ctx,
-        [
-          [zeroX, yMid],
-          [valX, yMid],
-        ],
-        col,
-        10,
-        false,
-      );
-      drawScreenDisc(ctx, valX, yMid, 5.2, col);
-
-      if (b.detail) {
-        ctx.save();
-        ctx.fillStyle = palette.muted;
-        ctx.font = "500 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-        ctx.fillText(b.detail, padX, yMid + 22);
-        ctx.restore();
-      }
-    });
-    return;
-  }
-
-  // view.kind === "matrix"
-  ctx.clearRect(0, 0, width, height);
-  const padX = 30;
-  ctx.save();
-  ctx.fillStyle = palette.muted;
-  ctx.font = "550 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-  ctx.fillText(view.symbolLatex, padX, 34);
-
-  const boxTop = 50;
-  const rowH = 30;
-  const matH = view.rows.length * rowH + 14;
-  const colW = 78;
-  const cols = view.rows[0]?.length ?? 3;
-  const matW = cols * colW + 24;
-
-  // Crisp square matrix brackets
-  ctx.strokeStyle = palette.axis;
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(padX + 10, boxTop);
-  ctx.lineTo(padX, boxTop);
-  ctx.lineTo(padX, boxTop + matH);
-  ctx.lineTo(padX + 10, boxTop + matH);
-  ctx.moveTo(padX + matW - 10, boxTop);
-  ctx.lineTo(padX + matW, boxTop);
-  ctx.lineTo(padX + matW, boxTop + matH);
-  ctx.lineTo(padX + matW - 10, boxTop + matH);
-  ctx.stroke();
-
-  ctx.fillStyle = palette.ink;
-  ctx.font = "550 13.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.textAlign = "right";
-  view.rows.forEach((row, rIdx) => {
-    row.forEach((val, cIdx) => {
-      const cellX = padX + 12 + (cIdx + 1) * colW - 8;
-      const cellY = boxTop + 26 + rIdx * rowH;
-      ctx.fillText(val.toFixed(3), cellX, cellY);
-    });
-  });
-
-  if (view.gauge) {
-    const gY = boxTop + matH + 54;
-    const gTone: SemanticTone =
-      view.gauge.tone === "err" ? "force" : view.gauge.tone === "warn" ? "secondary" : "potential";
-    const gCol = resolveTone(gTone, palette);
-
-    ctx.textAlign = "left";
     ctx.fillStyle = palette.ink;
-    ctx.font = "600 12.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-    ctx.fillText(view.gauge.label, padX, gY - 15);
-
-    ctx.textAlign = "right";
-    ctx.fillStyle = gCol;
-    ctx.font = "600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText(view.gauge.value.toFixed(3), width - padX, gY - 15);
-
-    const barMaxW = Math.max(40, width - 2 * padX);
-    const clamped = Math.max(0, Math.min(1, view.gauge.value));
-    strokeScreenPolyline(
-      ctx,
-      [
-        [padX, gY],
-        [padX + barMaxW, gY],
-      ],
-      palette.grid,
-      9,
-      false,
-    );
-    strokeScreenPolyline(
-      ctx,
-      [
-        [padX, gY],
-        [padX + barMaxW * clamped, gY],
-      ],
-      gCol,
-      9,
-      false,
-    );
-
-    ctx.textAlign = "left";
-    ctx.fillStyle = gCol;
-    ctx.font = "550 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-    ctx.fillText(view.gauge.statusText, padX, gY + 24);
+    pen.text(axisLabels.x, left + plotW / 2, height - 16 * scale, 12.5, 500, "center");
+    pen.text(axisLabels.y, left, 20 * scale, 12.5, 500, "left");
   }
-  ctx.restore();
+
+  return {
+    at: ([px, py]: Point): Point => [toX(px), toY(py)],
+    toY,
+    left,
+    right: left + plotW,
+    clipped(draw: () => void) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(left, top, plotW, plotH);
+      ctx.clip();
+      draw();
+      ctx.restore();
+    },
+  };
+}
+
+function drawScene2D(pen: Pen, view: Extract<CanvasView, { kind: "scene2d" }>): void {
+  const axes = drawAxes(pen, view.domain, view.axisLabels, true);
+  axes.clipped(() => {
+    for (const item of view.items) {
+      const color = pen.tone(item.tone);
+      switch (item.type) {
+        case "curve": {
+          const points = item.points.map(axes.at);
+          pen.line(points, color, LINE_WIDTH[item.emphasis ?? "normal"], item.style === "dashed");
+          const end = points.at(-1);
+          if (item.label && end) pen.label(item.label, end[0] - 4, end[1] - 10, color, "right");
+          break;
+        }
+        case "polygon": {
+          if (item.points.length < 3) break;
+          const points = item.points.map(axes.at);
+          pen.fill(points, color, 0.16);
+          pen.line([...points, points[0]!], color, 2);
+          break;
+        }
+        case "vector":
+          pen.arrow(axes.at(item.from), axes.at(item.to), color, item.style === "dashed", item.label);
+          break;
+        case "body":
+          pen.disc(axes.at(item.at), BODY_RADIUS[item.size ?? "md"], color, item.label);
+          break;
+        case "rightAngle": {
+          const [ox, oy] = axes.at(item.at);
+          const arm = (dir: Point): Point | null => {
+            const n = Math.hypot(dir[0], dir[1]);
+            const size = 11 * pen.scale;
+            return n > 1e-6 ? [(dir[0] / n) * size, (-dir[1] / n) * size] : null;
+          };
+          const a = arm(item.dirA);
+          const b = arm(item.dirB);
+          if (a && b) {
+            pen.line(
+              [
+                [ox + a[0], oy + a[1]],
+                [ox + a[0] + b[0], oy + a[1] + b[1]],
+                [ox + b[0], oy + b[1]],
+              ],
+              color,
+              1.4,
+            );
+          }
+        }
+      }
+    }
+  });
+}
+
+function drawPlot2D(pen: Pen, view: Extract<CanvasView, { kind: "plot2d" }>): void {
+  const axes = drawAxes(pen, view.domain, view.axisLabels, false);
+  axes.clipped(() => {
+    for (const rule of view.horizontalRules ?? []) {
+      const y = axes.toY(rule.y);
+      pen.line([[axes.left, y], [axes.right, y]], pen.tone(rule.tone), 1.5, rule.style === "dashed");
+    }
+    for (const s of view.series) {
+      pen.line(s.points.map(axes.at), pen.tone(s.tone), 2.2, s.style === "dashed");
+    }
+    for (const m of view.markers ?? []) pen.disc(axes.at(m.at), 5, pen.tone(m.tone));
+  });
+}
+
+function drawScene3D(pen: Pen, view: Extract<CanvasView, { kind: "scene3d" }>, camera: CameraAngles3D): void {
+  const size = (Math.min(pen.width, pen.height) * 0.44) / Math.max(0.1, view.extent);
+  const [sinA, cosA] = [Math.sin(camera.azimuth), Math.cos(camera.azimuth)];
+  const [sinE, cosE] = [Math.sin(camera.elevation), Math.cos(camera.elevation)];
+  const project = ([x, y, z]: readonly [number, number, number]): Point => [
+    pen.width / 2 + (-x * sinA + y * cosA) * size,
+    pen.height / 2 - (-x * cosA * sinE - y * sinA * sinE + z * cosE) * size,
+  ];
+
+  for (const item of view.items) {
+    const color = pen.tone(item.tone);
+    switch (item.type) {
+      case "curve3d": {
+        const points = item.points.map(project);
+        pen.line(points, color, LINE_WIDTH[item.emphasis ?? "normal"], item.style === "dashed");
+        const end = points.at(-1);
+        if (item.label && end) pen.label(item.label, end[0] + 6, end[1], color);
+        break;
+      }
+      case "vector3d":
+        pen.arrow(project(item.from), project(item.to), color, item.style === "dashed", item.label);
+        break;
+      case "body3d":
+        pen.disc(project(item.at), BODY_RADIUS[item.size ?? "md"], color);
+    }
+  }
+}
+
+export function renderCanvasView(
+  ctx: CanvasRenderingContext2D,
+  size: { width: number; height: number; scale: number },
+  view: CanvasView,
+  palette: StudioPalette,
+  camera: CameraAngles3D,
+): void {
+  const pen = new Pen(ctx, size.width, size.height, palette, size.scale);
+  if (view.kind === "scene2d") drawScene2D(pen, view);
+  else if (view.kind === "plot2d") drawPlot2D(pen, view);
+  else drawScene3D(pen, view, camera);
+  pen.flushLabels();
 }

@@ -1,0 +1,145 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { AnyMechanicsLab, ParamRecord } from "../types";
+import { Typeset } from "../Typeset";
+import { withMinus, withUnit } from "../typesetText";
+import { Button, IconButton } from "../ui/Button";
+import { ToggleGroup } from "../ui/ToggleGroup";
+import { ControlPanel } from "./ControlPanel";
+import { Figure } from "./Figure";
+import { GuidePanel } from "./GuidePanel";
+import type { LogEntry } from "./LogView";
+import { useSimulation } from "./useSimulation";
+
+const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function Workbench({
+  lab,
+  params,
+  onParams,
+  stepIndex,
+  onStepIndex,
+  lecture,
+  onLecture,
+  onRecord,
+}: {
+  lab: AnyMechanicsLab;
+  params: ParamRecord;
+  onParams: (next: ParamRecord) => void;
+  stepIndex: number;
+  onStepIndex: (index: number) => void;
+  lecture: boolean;
+  onLecture: (on: boolean) => void;
+  onRecord: (entry: Omit<LogEntry, "timestamp">) => void;
+}) {
+  const steps = lab.steps ?? [];
+  const activeStep = steps[stepIndex];
+  const [lens, setLens] = useState(activeStep?.lens ?? lab.lenses?.[0]?.id ?? "default");
+  const sim = useSimulation(lab, params, lens, !activeStep?.pauseOnEnter && !prefersStill());
+
+  const change = (patch: Partial<ParamRecord>, restart: boolean) => {
+    const next = { ...params, ...patch } as ParamRecord;
+    onParams(next);
+    sim.apply(next, restart);
+  };
+
+  const goToStep = (index: number) => {
+    const target = steps[index];
+    if (!target) return;
+    onStepIndex(index);
+    if (target.lens) setLens(target.lens);
+    change(target.patch, true);
+    sim.setRunning(!target.pauseOnEnter && !prefersStill());
+  };
+
+  // Left and right arrows change the step, so a presenter remote works in class
+  const onArrow = useRef<(delta: number) => void>(() => {});
+  onArrow.current = (delta) => goToStep(stepIndex + delta);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown") onArrow.current(1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") onArrow.current(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const [recorded, setRecorded] = useState(false);
+  useEffect(() => {
+    if (!recorded) return;
+    const timer = setTimeout(() => setRecorded(false), 1600);
+    return () => clearTimeout(timer);
+  }, [recorded]);
+
+  const record = useCallback(() => {
+    onRecord({
+      summary: `Workbench snapshot (${Object.entries(params).map(([k, v]) => `${k}=${v}`).join(", ")})`,
+      detail: sim.meters.map((m) => `${m.label}: ${m.value}${m.unit ? ` ${m.unit}` : ""}`).join(" · "),
+    });
+    setRecorded(true);
+  }, [onRecord, params, sim.meters]);
+
+  return (
+    <div className="workbench">
+      {activeStep && <GuidePanel steps={steps} index={stepIndex} onStep={goToStep} />}
+
+      <section className="stage" aria-label="Simulation">
+        <div className="stage-bar">
+          <div className="transport">
+            <Button
+              variant="filled"
+              icon={sim.running ? "pause" : "play"}
+              onClick={() => sim.setRunning(!sim.running)}
+            >
+              {sim.running ? "Pause" : "Run"}
+            </Button>
+            <IconButton icon="stepForward" label="Advance one frame" disabled={sim.running} onClick={sim.stepOnce} />
+            <IconButton icon="reset" label="Restart" onClick={() => sim.apply(params, true)} />
+          </div>
+
+          {lab.lenses && lab.lenses.length > 1 && (
+            <ToggleGroup
+              label="Representation"
+              options={lab.lenses.map((l) => ({ value: l.id, label: l.label }))}
+              value={lens}
+              onChange={setLens}
+            />
+          )}
+
+          <div className="stage-actions">
+            {lab.kind === "exercise" && (
+              <Button icon={recorded ? "check" : undefined} onClick={record}>
+                <span aria-live="polite">{recorded ? "Recorded" : "Record"}</span>
+              </Button>
+            )}
+            <IconButton
+              icon={lecture ? "collapse" : "expand"}
+              label={lecture ? "Leave lecture view" : "Lecture view"}
+              onClick={() => onLecture(!lecture)}
+            />
+          </div>
+        </div>
+
+        <div className="figures">
+          {sim.figures.map((meta, i) => (
+            <Figure key={`${meta.id}:${meta.kind}`} index={i} meta={meta} subscribe={sim.subscribe} />
+          ))}
+        </div>
+
+        <dl className="meters">
+          {sim.meters.map((m) => (
+            <div key={m.id}>
+              <dt><Typeset text={m.label} /></dt>
+              <dd data-tone={m.tone}>
+                <Typeset text={withMinus(m.value)} />
+                {m.unit && <small>{withUnit("", m.unit)}</small>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <ControlPanel lab={lab} params={params} onChange={change} />
+    </div>
+  );
+}

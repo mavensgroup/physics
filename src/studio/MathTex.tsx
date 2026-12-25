@@ -14,7 +14,7 @@ export function MathTex({ latex, display = false }: { latex: string; display?: b
   );
 
   if (display) {
-    return <div className="st-math-display" dangerouslySetInnerHTML={{ __html: html }} />;
+    return <div className="math-display" dangerouslySetInnerHTML={{ __html: html }} />;
   }
   return <span dangerouslySetInnerHTML={{ __html: html }} />;
 }

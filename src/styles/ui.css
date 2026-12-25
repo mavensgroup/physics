@@ -1,0 +1,190 @@
+/* Widgets. Behaviour follows Material 3 (states, targets, roles); finish stays quiet. */
+
+/* State layer: one rule gives every pressable thing hover and pressed feedback */
+.btn, .icon-btn, .toggle, .menu-item {
+  position: relative;
+  isolation: isolate;
+}
+
+.btn::before, .icon-btn::before, .toggle::before, .menu-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled)::before, .icon-btn:hover:not(:disabled)::before,
+  .toggle:hover::before, .menu-item:hover::before { opacity: 0.08; }
+}
+
+.btn:active:not(:disabled)::before, .icon-btn:active:not(:disabled)::before,
+.toggle:active::before, .menu-item:active::before { opacity: 0.14; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--target);
+  padding: 0 1.25rem;
+  border-radius: var(--radius-full);
+  font-size: var(--text-label);
+  font-weight: var(--medium);
+  white-space: nowrap;
+}
+
+.btn[data-variant="filled"] { background: var(--accent); color: var(--on-accent); }
+.btn[data-variant="tonal"] { background: var(--surface-strong); color: var(--ink); }
+.btn[data-variant="text"] { padding: 0 var(--s3); color: var(--accent); }
+.btn:disabled, .icon-btn:disabled { opacity: 0.4; cursor: default; }
+
+.icon-btn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border-radius: 50%;
+  color: var(--ink-soft);
+}
+
+.icon { width: 1.25em; height: 1.25em; flex: none; }
+
+/* Connected button group: wraps instead of clipping, whatever the label length */
+.toggle-group { display: flex; flex-wrap: wrap; gap: 2px; }
+
+.toggle {
+  flex: 1 1 auto;
+  min-height: var(--target);
+  padding: var(--s1) var(--s3);
+  border-radius: var(--radius-control);
+  background: var(--surface-strong);
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  font-weight: var(--medium);
+  line-height: 1.3;
+  transition: background var(--fast) var(--ease), border-radius var(--fast) var(--ease);
+}
+
+.toggle[aria-pressed="true"] {
+  background: var(--accent-container);
+  color: var(--on-accent-container);
+  border-radius: 1.375rem;
+}
+
+/* Slider: fills from zero when the range crosses zero */
+.field { display: block; }
+
+.field-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s3);
+  font-size: var(--text-label);
+  color: var(--ink-soft);
+}
+
+.field-head output {
+  color: var(--ink);
+  font-weight: var(--medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.toggle-group + .field, .field-head + .toggle-group { margin-top: var(--s2); }
+
+.slider-box { position: relative; display: block; }
+
+.slider {
+  --track: linear-gradient(
+    to right,
+    var(--surface-strong) var(--from),
+    var(--accent) var(--from) var(--to),
+    var(--surface-strong) var(--to)
+  );
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--target);
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.slider::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--track); }
+.slider::-moz-range-track { height: 8px; border-radius: 4px; background: var(--track); }
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 4px;
+  height: 26px;
+  margin-top: -9px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--page-bg);
+}
+
+.slider::-moz-range-thumb {
+  width: 4px;
+  height: 26px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--page-bg);
+}
+
+.slider:focus-visible { outline-offset: -4px; border-radius: var(--radius-control); }
+
+.slider-zero {
+  position: absolute;
+  top: calc(50% + 9px);
+  left: var(--zero);
+  width: 1px;
+  height: 5px;
+  background: var(--outline);
+}
+
+.text-field { display: grid; gap: var(--s1); font-size: var(--text-label); color: var(--ink-soft); }
+
+.text-field input {
+  min-height: var(--target);
+  padding: 0 var(--s3);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-body);
+}
+
+.text-field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+/* Radio choice */
+.choice {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+
+.choice input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.1875rem;
+  accent-color: var(--accent);
+}
+
+@media (hover: hover) { .choice:hover:not([data-locked]) { background: var(--surface-strong); } }
+.choice[data-selected] { background: var(--accent-container); color: var(--on-accent-container); }
+.choice[data-locked] { cursor: default; }
+.choice:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choice input:focus-visible { outline: 0; }

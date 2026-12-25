@@ -12,6 +12,9 @@ export interface StudioPalette {
   reference: string;
   ink: string;
   muted: string;
+  /** Background the figures sit on, used to keep labels legible over lines. */
+  surface: string;
+  font: string;
 }
 
 interface ThemeContextValue {
@@ -42,6 +45,8 @@ function readComputedPalette(): StudioPalette {
     reference: token("--phys-reference"),
     ink: token("--phys-ink"),
     muted: token("--phys-muted"),
+    surface: token("--surface"),
+    font: token("--font-sans"),
   };
 }
 

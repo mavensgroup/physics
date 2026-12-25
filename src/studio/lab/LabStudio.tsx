@@ -1,0 +1,134 @@
+import { useCallback, useEffect, useState } from "react";
+import { labHref } from "../../routing";
+import { GlobalBar, PageHeader, TabBar } from "../Chrome";
+import { loadStudentProfile, markCompleted, saveStudentProfile, type StudentProfile } from "../progress";
+import type { AnyMechanicsLab, CourseManifest, ParamRecord } from "../types";
+import { LogView, type LogEntry } from "./LogView";
+import { PredictView, type Answer } from "./PredictView";
+import { TheoryView } from "./TheoryView";
+import { useLectureMode } from "./useLectureMode";
+import { Workbench } from "./Workbench";
+
+/** The one template every lab in every course is shown in. */
+export function LabStudio({
+  course,
+  allCourses,
+  lab,
+  tab: requestedTab,
+}: {
+  course: CourseManifest;
+  allCourses: ReadonlyArray<CourseManifest>;
+  lab: AnyMechanicsLab;
+  tab?: string;
+}) {
+  const [params, setParams] = useState<ParamRecord>(
+    () => ({ ...lab.defaultParams, ...lab.steps?.[0]?.patch }) as ParamRecord,
+  );
+  const [stepIndex, setStepIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, Answer>>({});
+  const [entries, setEntries] = useState<LogEntry[]>([]);
+  const [profile, setProfile] = useState<StudentProfile>(loadStudentProfile);
+  const [lecture, setLecture] = useLectureMode();
+
+  const isDemo = lab.kind === "demo";
+  const tabs = [
+    { id: "workbench", label: isDemo ? "Explore" : "Workbench" },
+    { id: "predict", label: isDemo ? "Concept check" : "Predict" },
+    { id: "theory", label: "Theory" },
+    ...(isDemo ? [] : [{ id: "log", label: "Log", count: entries.length }]),
+  ];
+  const tab = tabs.find((t) => t.id === requestedTab)?.id ?? "workbench";
+  const hrefFor = (id: string) => labHref(course.id, lab.id, id === "workbench" ? undefined : id);
+
+  // Lecture view belongs to the workbench; leaving the tab leaves it too
+  useEffect(() => {
+    if (tab !== "workbench") setLecture(false);
+  }, [tab, setLecture]);
+
+  const record = useCallback(
+    (entry: Omit<LogEntry, "timestamp">) => {
+      const timestamp = new Date().toLocaleTimeString("en-GB", { hour12: false });
+      setEntries((prev) => [{ timestamp, ...entry }, ...prev]);
+      markCompleted(course.id, lab.id);
+    },
+    [course.id, lab.id],
+  );
+
+  const commit = (challengeId: string) => {
+    const challenge = lab.challenges.find((c) => c.id === challengeId);
+    const answer = answers[challengeId];
+    if (!challenge || !answer) return;
+    setAnswers((prev) => ({ ...prev, [challengeId]: { ...answer, committed: true } }));
+    const verdict = answer.choiceId === challenge.correctId ? "Verified" : "Revised after check";
+    const chosen = challenge.choices.find((c) => c.id === answer.choiceId)?.text ?? answer.choiceId;
+    record({ summary: `Prediction, ${challenge.kicker}: ${verdict}`, detail: `Committed to: "${chosen}"` });
+  };
+
+  const downloadLog = () => {
+    const lines = [
+      `# ${course.title}: verification report`,
+      `- **Module:** ${lab.title} (${lab.unit})`,
+      `- **Student name:** ${profile.name.trim() || "(not entered)"}`,
+      `- **Registration number:** ${profile.rollNo.trim() || "(not entered)"}`,
+      `- **Exported:** ${new Date().toISOString()}`,
+      "",
+      "## Recorded predictions and observations",
+      ...entries.map((l, i) => `${i + 1}. **[${l.timestamp}] ${l.summary}**  \n   ${l.detail}`),
+      "",
+    ];
+    const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${course.id}-${lab.id}-verification-log.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <>
+      {!lecture && <GlobalBar courses={allCourses} currentCourse={course} wide />}
+      {!lecture && <TabBar label={lab.title} tabs={tabs} current={tab} hrefFor={hrefFor} wide />}
+      <main className="page page-wide">
+        {!lecture && <PageHeader kicker={lab.unit} title={lab.title} lead={lab.subtitle} />}
+
+        {tab === "workbench" && (
+          <Workbench
+            lab={lab}
+            params={params}
+            onParams={setParams}
+            stepIndex={stepIndex}
+            onStepIndex={setStepIndex}
+            lecture={lecture}
+            onLecture={setLecture}
+            onRecord={record}
+          />
+        )}
+        {tab === "predict" && (
+          <PredictView
+            lab={lab}
+            answers={answers}
+            onPick={(id, choiceId) => setAnswers((prev) => ({ ...prev, [id]: { choiceId, committed: false } }))}
+            onCommit={commit}
+            onTest={(patch) => {
+              setParams((prev) => ({ ...prev, ...patch }) as ParamRecord);
+              window.location.hash = hrefFor("workbench");
+            }}
+          />
+        )}
+        {tab === "theory" && <TheoryView sections={lab.notes} />}
+        {tab === "log" && (
+          <LogView
+            entries={entries}
+            profile={profile}
+            onProfile={(patch) => {
+              const next = { ...profile, ...patch };
+              setProfile(next);
+              saveStudentProfile(next);
+            }}
+            onDownload={downloadLog}
+          />
+        )}
+      </main>
+    </>
+  );
+}

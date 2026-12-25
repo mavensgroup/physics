@@ -4,26 +4,36 @@ Unified, static multi-course hub for **Dr. Rudra Banerjee (Department of Physics
 
 ## Directory Architecture
 
+Content and presentation are strictly separate. A lab supplies physics, parameters and text; one
+shared template decides how every lab looks. No lab or course has its own view.
+
 ```text
 course-hub/
-├── public/courses/<course-id>/      # Compiled lecture notes & question bank PDFs
+├── public/courses/<course-id>/   # Compiled lecture notes & question bank PDFs
 ├── src/
-│   ├── courses/                     # Pure declarative course manifests (units, PDFs, lazy loader)
-│   │   ├── registry.ts              # Register new courses here
-│   │   └── classical-mechanics.ts
-│   ├── labs/<course-id>/            # Pure declarative .ts demos & workbenches (zero UI/canvas code)
-│   ├── physics/                     # Shared pure-TS numerical integrators & 3D SO(3) algebra
-│   ├── studio/                      # Unified layout, renderers (scene2d/plot2d/scene3d/bars/matrix),
-│   │                                # walkthroughs, Prediction Gates, local progress & Print/MD export
-│   └── styles/                      # Single source of macOS light/dark tokens & studio layout
-└── scripts/verify-architecture.mjs  # Enforces zero rendering/DOM/colour code in labs, physics & courses
+│   ├── courses/                  # CONTENT  Course manifests (units, PDFs, lazy loader)
+│   ├── labs/<course-id>/         # CONTENT  Demos & workbenches as pure data and physics
+│   ├── physics/                  # CONTENT  Shared integrators & SO(3) algebra
+│   ├── studio/                   # VIEW     Site frame, pages, figure renderer, lab contract (types.ts)
+│   │   ├── lab/                  # VIEW     The one lab template: figures, guide, controls, predict, theory, log
+│   │   └── ui/                   # VIEW     Widgets: buttons, toggle groups, sliders, icons
+│   ├── styles/                   # VIEW     tokens.css is the only file with colours and font sizes
+│   ├── theme/                    # VIEW     Light and dark appearance
+│   └── routing.ts                # Addresses: #/course/<course>/<lab>?tab=<tab>
+└── scripts/                      # Architecture rules, their tests, and the checker
 ```
+
+`npm run check:arch` fails the build if content touches presentation, if the studio mentions a
+specific lab or course, or if a colour or font size appears outside `tokens.css`.
+
+If something looks wrong in one lab, fix the shared template, never the lab.
 
 ## Adding Your Next Course (e.g. Mathematical Methods or Computational Physics)
 
 1. Drop compiled PDFs into `public/courses/<course-id>/`.
 2. Add pure-TS demos/workbenches in `src/labs/<course-id>/` and export an array from `index.ts`.
 3. Create `src/courses/<course-id>.ts` (units, PDFs, `loadLabs: () => import(...)`) and add it to `src/courses/registry.ts`.
+   To link a unit to its chapter in the PDF, give it `reading: { resourceId: "notes", destination: "chapter.2" }` (the bookmark name LaTeX `hyperref` creates).
 4. Run `npm run build` — courses are automatically code-split per subject and verified by `verify-architecture.mjs`.
 
 ## Commands

@@ -1,7 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "@fontsource-variable/inter";
 import "./styles/tokens.css";
-import "./styles/studio.css";
+import "./styles/base.css";
+import "./styles/ui.css";
+import "./styles/shell.css";
+import "./styles/pages.css";
+import "./styles/lab.css";
 import App from "./App";
 
 const rootEl = document.getElementById("root");

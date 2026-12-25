@@ -1,102 +1,133 @@
-import { useEffect, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { COURSES } from "./courses/registry";
+import { courseHref, homeHref, useRoute } from "./routing";
+import { GlobalBar } from "./studio/Chrome";
 import { CourseHubHome } from "./studio/CourseHubHome";
 import { CoursePage } from "./studio/CoursePage";
-import { LabStudio } from "./studio/LabStudio";
-import type { AnyMechanicsLab } from "./studio/types";
+import type { AnyMechanicsLab, CourseManifest } from "./studio/types";
+import { Button } from "./studio/ui/Button";
 import { ThemeProvider } from "./theme/ThemeProvider";
 
-interface ParsedRoute {
-  courseId?: string;
-  labId?: string;
+// The lab studio carries the maths typesetter, so it is only downloaded when a lab is opened.
+const LabStudio = lazy(() => import("./studio/lab/LabStudio").then((m) => ({ default: m.LabStudio })));
+
+type LoadState =
+  | { courseId: string; labs: ReadonlyArray<AnyMechanicsLab> }
+  | { courseId: string; failed: true }
+  | null;
+
+function Message({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <main className="page message">
+      <h1>{title}</h1>
+      {children}
+    </main>
+  );
 }
 
-function parseHashRoute(): ParsedRoute {
-  const clean = window.location.hash.replace(/^#\/?/, "").trim();
-  if (!clean) return {};
-  const parts = clean.split("/").filter(Boolean);
-  if (parts[0] === "course" && parts[1]) {
-    return { courseId: parts[1], labId: parts[2] };
+function LoadFailed() {
+  return (
+    <Message title="This page didn’t load">
+      <p>Check your connection, then try again.</p>
+      <Button variant="filled" onClick={() => window.location.reload()}>
+        Reload
+      </Button>
+    </Message>
+  );
+}
+
+function NotFound({ href, label }: { href: string; label: string }) {
+  return (
+    <Message title="Page not found">
+      <p>
+        The address doesn’t match anything here.{" "}
+        <a className="link" href={href}>
+          {label}
+        </a>
+      </p>
+    </Message>
+  );
+}
+
+class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
   }
-  return {};
+  // Going to another page is a fresh start
+  private readonly reset = () => this.setState({ failed: false });
+  componentDidMount() {
+    window.addEventListener("hashchange", this.reset);
+  }
+  componentWillUnmount() {
+    window.removeEventListener("hashchange", this.reset);
+  }
+  render() {
+    return this.state.failed ? <LoadFailed /> : this.props.children;
+  }
 }
 
-function Router() {
-  const [route, setRoute] = useState<ParsedRoute>(parseHashRoute);
-  const [loadedCourseId, setLoadedCourseId] = useState<string | null>(null);
-  const [courseLabs, setCourseLabs] = useState<ReadonlyArray<AnyMechanicsLab>>([]);
-
+function useCourseLabs(course: CourseManifest | undefined): LoadState {
+  const [state, setState] = useState<LoadState>(null);
   useEffect(() => {
-    const sync = () => {
-      setRoute(parseHashRoute());
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    };
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
-
-  const currentCourse = COURSES.find((c) => c.id === route.courseId);
-
-  // Per-course lazy loading: students only download the labs for the course they open
-  useEffect(() => {
-    if (!currentCourse) return;
-    if (loadedCourseId === currentCourse.id) return;
+    if (!course) return;
     let cancelled = false;
-    currentCourse.loadLabs().then((labs) => {
-      if (cancelled) return;
-      setCourseLabs(labs);
-      setLoadedCourseId(currentCourse.id);
-    });
+    course.loadLabs().then(
+      (labs) => !cancelled && setState({ courseId: course.id, labs }),
+      () => !cancelled && setState({ courseId: course.id, failed: true }),
+    );
     return () => {
       cancelled = true;
     };
-  }, [currentCourse, loadedCourseId]);
+  }, [course]);
+  return state?.courseId === course?.id ? state : null;
+}
 
-  const currentLab =
-    currentCourse && loadedCourseId === currentCourse.id
-      ? courseLabs.find((l) => l.id === route.labId)
-      : undefined;
+function CurrentPage() {
+  const route = useRoute();
+  const course = COURSES.find((c) => c.id === route.courseId);
+  const loaded = useCourseLabs(course);
+  const lab = loaded && "labs" in loaded ? loaded.labs.find((l) => l.id === route.labId) : undefined;
 
   useEffect(() => {
-    if (currentCourse && currentLab) {
-      document.title = `${currentLab.title} · ${currentCourse.title}`;
-    } else if (currentCourse) {
-      document.title = `${currentCourse.title} · Teaching Hub`;
-    } else {
-      document.title = "Physics Teaching Hub · SRMIST";
-    }
-  }, [currentCourse, currentLab]);
+    document.title = [lab?.title, course?.title, "Physics Teaching Hub"].filter(Boolean).join(" · ");
+  }, [course, lab]);
 
-  if (!currentCourse) {
-    return <CourseHubHome courses={COURSES} />;
-  }
+  if (!route.courseId && route.valid) return <CourseHubHome courses={COURSES} />;
 
-  if (loadedCourseId !== currentCourse.id) {
+  let content: ReactNode;
+  if (!course) content = <NotFound href={homeHref} label="See all courses" />;
+  else if (!loaded) content = <main className="page message" aria-busy="true" />;
+  else if ("failed" in loaded) content = <LoadFailed />;
+  else if (!route.labId) return <CoursePage course={course} allCourses={COURSES} labs={loaded.labs} tab={route.tab} />;
+  else if (!lab) content = <NotFound href={courseHref(course.id)} label={`Go to ${course.title}`} />;
+  else
     return (
-      <main className="st-home">
-        <p className="st-eyebrow">Loading {currentCourse.title}…</p>
-      </main>
+      <Suspense fallback={<main className="page message" aria-busy="true" />}>
+        <LabStudio
+          key={`${course.id}/${lab.id}`}
+          course={course}
+          allCourses={COURSES}
+          lab={lab}
+          tab={route.tab}
+        />
+      </Suspense>
     );
-  }
 
-  if (currentLab) {
-    return (
-      <LabStudio
-        key={`${currentCourse.id}:${currentLab.id}`}
-        course={currentCourse}
-        allCourses={COURSES}
-        lab={currentLab}
-      />
-    );
-  }
-
-  return <CoursePage course={currentCourse} allCourses={COURSES} labs={courseLabs} />;
+  return (
+    <>
+      <GlobalBar courses={COURSES} currentCourse={course} />
+      {content}
+    </>
+  );
 }
 
 export default function App() {
   return (
     <ThemeProvider>
-      <Router />
+      <ErrorBoundary>
+        <CurrentPage />
+      </ErrorBoundary>
     </ThemeProvider>
   );
 }

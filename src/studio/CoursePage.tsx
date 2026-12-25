@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
-import { GlobalBar } from "./Chrome";
+import { useMemo } from "react";
+import { courseHref, labHref } from "../routing";
+import { GlobalBar, PageHeader, TabBar } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
-import type { AnyMechanicsLab, CourseManifest, SketchLayer } from "./types";
-
-type CourseTab = "roadmap" | "demos" | "workbenches";
+import type { AnyMechanicsLab, CourseManifest, SketchLayer, UnitReading } from "./types";
+import { Typeset } from "./Typeset";
+import { Icon } from "./ui/Icon";
 
 function SketchPreview({ compute }: { compute: () => ReadonlyArray<SketchLayer> }) {
   const svgPaths = useMemo(() => {
@@ -16,15 +17,17 @@ function SketchPreview({ compute }: { compute: () => ReadonlyArray<SketchLayer> 
     const xMax = Math.max(...xs);
     const yMin = Math.min(...ys);
     const yMax = Math.max(...ys);
-    const dx = Math.max(1e-6, xMax - xMin);
-    const dy = Math.max(1e-6, yMax - yMin);
+    // One scale for both axes, so circles stay circles
+    const scale = Math.min(444 / Math.max(1e-6, xMax - xMin), 134 / Math.max(1e-6, yMax - yMin));
+    const xMid = (xMin + xMax) / 2;
+    const yMid = (yMin + yMax) / 2;
 
     return layers.map((layer) => ({
       role: layer.role,
       d: layer.points
         .map(([x, y], idx) => {
-          const sx = 18 + ((x - xMin) / dx) * 444;
-          const sy = 152 - ((y - yMin) / dy) * 134;
+          const sx = 240 + (x - xMid) * scale;
+          const sy = 85 - (y - yMid) * scale;
           return `${idx === 0 ? "M" : "L"}${sx.toFixed(1)} ${sy.toFixed(1)}`;
         })
         .join(" "),
@@ -32,9 +35,9 @@ function SketchPreview({ compute }: { compute: () => ReadonlyArray<SketchLayer> 
   }, [compute]);
 
   return (
-    <svg className="st-sketch" viewBox="0 0 480 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <svg className="sketch" viewBox="0 0 480 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       {svgPaths.map((p, i) => (
-        <path key={i} className={`sk-${p.role}`} d={p.d} />
+        <path key={i} data-role={p.role} d={p.d} />
       ))}
     </svg>
   );
@@ -50,31 +53,44 @@ function LabGrid({
   completed: Set<string>;
 }) {
   return (
-    <div className="st-bento">
-      {items.map((lab) => {
-        const isDone = completed.has(`${courseId}:${lab.id}`);
-        return (
-          <a key={lab.id} href={`#/course/${courseId}/${lab.id}`} className="st-card">
-            <SketchPreview compute={lab.sketch} />
-            <div className="st-card-meta">
-              <div className="st-card-kicker-row">
-                <span className="st-card-kicker">{lab.unit}</span>
-                {isDone && <span className="st-done-pill">✓ Completed</span>}
-              </div>
-              <h2>{lab.title}</h2>
-              <p>{lab.subtitle}</p>
-              <div className="st-tag-row">
-                {lab.tags.map((tag) => (
-                  <span key={tag} className="st-tag">
-                    {tag}
-                  </span>
-                ))}
-              </div>
+    <ul className="lab-grid">
+      {items.map((lab) => (
+        <li key={lab.id}>
+          <a href={labHref(courseId, lab.id)} className="lab-card">
+            <div className="lab-thumb">
+              <SketchPreview compute={lab.sketch} />
             </div>
+            <p className="kicker">
+              <Typeset text={lab.unit} />
+              {completed.has(`${courseId}:${lab.id}`) && <span className="done"> · Completed</span>}
+            </p>
+            <h3><Typeset text={lab.title} /></h3>
+            <p><Typeset text={lab.subtitle} /></p>
           </a>
-        );
-      })}
-    </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ReadingLink({ course, reading }: { course: CourseManifest; reading?: UnitReading }) {
+  const resource = course.resources.find((r) => r.id === reading?.resourceId);
+  if (!reading || !resource) return null;
+  return (
+    <li>
+      <a
+        href={`${resource.href}#nameddest=${encodeURIComponent(reading.destination)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="row-link"
+      >
+        <span>
+          Read the notes{reading.topic && `: ${reading.topic}`}
+          <small>{resource.title}</small>
+        </span>
+        <span className="row-end">PDF <Icon name="external" /></span>
+      </a>
+    </li>
   );
 }
 
@@ -82,131 +98,95 @@ export function CoursePage({
   course,
   allCourses,
   labs,
+  tab: requestedTab,
 }: {
   course: CourseManifest;
   allCourses: ReadonlyArray<CourseManifest>;
   labs: ReadonlyArray<AnyMechanicsLab>;
+  tab?: string;
 }) {
-  const [tab, setTab] = useState<CourseTab>("roadmap");
   const completed = loadCompletedKeys();
   const labById = useMemo(() => new Map(labs.map((l) => [l.id, l])), [labs]);
-  const demos = useMemo(() => labs.filter((l) => l.kind === "demo"), [labs]);
-  const workbenches = useMemo(() => labs.filter((l) => l.kind === "exercise"), [labs]);
+  const demos = labs.filter((l) => l.kind === "demo");
+  const workbenches = labs.filter((l) => l.kind === "exercise");
+
+  const tabs = [
+    { id: "syllabus", label: "Syllabus" },
+    { id: "demos", label: "Demos", count: demos.length },
+    { id: "workbenches", label: "Workbenches", count: workbenches.length },
+  ];
+  const tab = tabs.find((t) => t.id === requestedTab)?.id ?? "syllabus";
 
   return (
     <>
       <GlobalBar courses={allCourses} currentCourse={course} />
-      <div className="st-local-bar">
-        <div className="st-bar-inner">
-          <div className="st-local-title">
-            <a href="#/" className="st-back-link">
-              ← Courses
-            </a>
-            <span className="st-unit-pill">{course.level}</span>
-            <h1>{course.title}</h1>
-          </div>
-          <div className="st-tabs" role="tablist" aria-label={course.title}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "roadmap"}
-              onClick={() => setTab("roadmap")}
-            >
-              Roadmap & PDFs
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "demos"}
-              onClick={() => setTab("demos")}
-            >
-              Concept Demos ({demos.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "workbenches"}
-              onClick={() => setTab("workbenches")}
-            >
-              Audit Workbenches ({workbenches.length})
-            </button>
-          </div>
-        </div>
-      </div>
+      <TabBar
+        label={course.title}
+        tabs={tabs}
+        current={tab}
+        hrefFor={(id) => courseHref(course.id, id === "syllabus" ? undefined : id)}
+      />
+      <main className="page">
+        <PageHeader kicker={course.level} title={course.title} lead={course.subtitle} />
 
-      <main className="st-lab-main">
-        <div className="st-lab-intro">
-          <p>{course.subtitle}</p>
-        </div>
-
-        {tab === "roadmap" && (
+        {tab === "syllabus" && (
           <>
-            <section aria-labelledby="res-head">
-              <div className="st-section-head">
-                <h2 id="res-head">Lecture Notes & Question Bank</h2>
-                <span>Compiled PDFs — open in browser or download for offline study</span>
-              </div>
-              <div className="st-resource-grid">
-                {course.resources.map((res) => (
-                  <a
-                    key={res.id}
-                    href={res.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="st-resource-card"
-                  >
-                    <span className="st-unit-pill">{res.badge}</span>
-                    <h3>{res.title}</h3>
-                    <p>{res.subtitle}</p>
-                    <span className="st-course-cta">Open PDF ↗</span>
-                  </a>
+            <section className="block" aria-labelledby="reading-head">
+              <h2 id="reading-head">Reading</h2>
+              <ul className="rows">
+                {course.resources.map((r) => (
+                  <li key={r.id}>
+                    <a href={r.href} target="_blank" rel="noopener noreferrer" className="row-link">
+                      <span>
+                        <strong>{r.title}</strong>
+                        <small>{r.subtitle}</small>
+                      </span>
+                      <span className="row-end">PDF <Icon name="external" /></span>
+                    </a>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
 
-            <section aria-labelledby="units-head">
-              <div className="st-section-head">
-                <h2 id="units-head">Unit-by-Unit Interactive Roadmap</h2>
-                <span>Jump directly to the classroom demo or audit workbench for each unit</span>
-              </div>
-              <div className="st-unit-list">
+            <section className="block" aria-labelledby="units-head">
+              <h2 id="units-head">Units</h2>
+              <ol className="units">
                 {course.units.map((u) => (
-                  <article key={u.number} className="st-unit-card">
+                  <li key={u.number} className="unit">
+                    <p className="kicker">{u.number}</p>
                     <div>
-                      <span className="st-unit-pill">{u.number}</span>
-                      <h3>{u.title}</h3>
-                      <p>{u.summary}</p>
+                      <h3><Typeset text={u.title} /></h3>
+                      <p><Typeset text={u.summary} /></p>
+                      <ul className="unit-labs">
+                        <ReadingLink course={course} reading={u.reading} />
+                        {u.labIds.map((id) => {
+                          const lab = labById.get(id);
+                          if (!lab) return null;
+                          return (
+                            <li key={id}>
+                              <a href={labHref(course.id, id)} className="row-link">
+                                <span>
+                                  <Typeset text={lab.title} />
+                                  <small>{lab.kind === "demo" ? "Demo" : "Workbench"}</small>
+                                </span>
+                                <span className="row-end">
+                                  {completed.has(`${course.id}:${id}`) && <span className="done">Completed</span>}
+                                  <Icon name="chevronRight" />
+                                </span>
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
                     </div>
-                    <div className="st-unit-links">
-                      {u.labIds.map((id) => {
-                        const item = labById.get(id);
-                        if (!item) return null;
-                        const isDone = completed.has(`${course.id}:${item.id}`);
-                        return (
-                          <a
-                            key={item.id}
-                            href={`#/course/${course.id}/${item.id}`}
-                            className="st-unit-chip"
-                          >
-                            <span>
-                              {item.kind === "demo" ? "Demo" : "Audit"} · {item.title}
-                            </span>
-                            <span>{isDone ? "✓" : "→"}</span>
-                          </a>
-                        );
-                      })}
-                    </div>
-                  </article>
+                  </li>
                 ))}
-              </div>
+              </ol>
             </section>
           </>
         )}
-
         {tab === "demos" && <LabGrid courseId={course.id} items={demos} completed={completed} />}
-        {tab === "workbenches" && (
-          <LabGrid courseId={course.id} items={workbenches} completed={completed} />
-        )}
+        {tab === "workbenches" && <LabGrid courseId={course.id} items={workbenches} completed={completed} />}
       </main>
     </>
   );

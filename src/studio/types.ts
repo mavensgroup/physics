@@ -250,10 +250,21 @@ export interface CourseResource {
   href: string;
 }
 
+/** Where a unit's notes begin inside one of the course PDFs. */
+export interface UnitReading {
+  /** id of an entry in the course's resources. */
+  resourceId: string;
+  /** Bookmark name written by LaTeX hyperref, e.g. "chapter.2" or "section.2.4". Survives repagination. */
+  destination: string;
+  /** Set only when the notes cover part of the unit, to say which part. */
+  topic?: string;
+}
+
 export interface CourseUnit {
   number: string;
   title: string;
   summary: string;
+  reading?: UnitReading;
   labIds: ReadonlyArray<string>;
 }
 

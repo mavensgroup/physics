@@ -1,0 +1,69 @@
+/* Home and course pages */
+
+.hero { padding: var(--s8) 0 var(--s9); text-align: center; }
+.hero h1 { margin-top: var(--s3); font-size: var(--text-display); letter-spacing: -0.035em; line-height: 1.05; }
+.hero .lead { max-width: 38rem; margin: var(--s4) auto 0; text-wrap: balance; }
+
+.course-list, .rows, .units, .unit-labs, .lab-grid { list-style: none; }
+.course-list, .rows, .units { margin-top: var(--s4); border-top: 1px solid var(--line); }
+
+.course-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s2) var(--s6);
+  align-items: center;
+  padding: var(--s6) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.course-row > * { grid-column: 1; }
+.course-row h3 { font-size: var(--text-title); letter-spacing: -0.025em; transition: color var(--fast) var(--ease); }
+.course-row p { max-width: var(--measure); color: var(--ink-soft); }
+.course-facts { font-size: var(--text-label); color: var(--ink-muted); }
+.course-row .icon { grid-column: 2; grid-row: 1 / span 4; font-size: var(--text-heading); color: var(--ink-muted); }
+.course-row:hover h3 { color: var(--accent); }
+
+.block + .block { margin-top: var(--s8); }
+
+.row-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s5);
+  min-height: 3.5rem;
+  padding: var(--s3) 0;
+  transition: color var(--fast) var(--ease);
+}
+
+.row-link:hover { color: var(--accent); }
+.row-link strong { font-weight: var(--medium); }
+.row-link small { display: block; font-size: var(--text-label); color: var(--ink-muted); }
+.row-end { flex: none; display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--text-label); color: var(--ink-muted); }
+.rows > li, .unit { border-bottom: 1px solid var(--line); }
+
+.unit { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--s5); padding: var(--s6) 0; }
+.unit .kicker { padding-top: 0.2rem; }
+.unit h3 { font-size: var(--text-heading); letter-spacing: -0.02em; }
+.unit h3 + p { margin-top: var(--s2); max-width: var(--measure); color: var(--ink-soft); }
+.unit-labs { margin-top: var(--s4); }
+.unit-labs li { border-top: 1px solid var(--line); }
+.unit-labs li:last-child .row-link { padding-bottom: 0; }
+
+.lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--s7) var(--s5); }
+.lab-card { display: block; }
+.lab-card h3 { margin-top: var(--s1); font-size: var(--text-lead); transition: color var(--fast) var(--ease); }
+.lab-card h3 + p { margin-top: var(--s2); font-size: var(--text-label); color: var(--ink-soft); }
+.lab-card:hover h3 { color: var(--accent); }
+.lab-thumb { margin-bottom: var(--s4); padding: var(--s5); border-radius: var(--radius-stage); background: var(--surface); }
+
+.sketch { display: block; width: 100%; height: 9rem; }
+.sketch path { fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sketch [data-role="primary"] { stroke: var(--phys-trajectory); }
+.sketch [data-role="secondary"] { stroke: var(--phys-potential); }
+.sketch [data-role="accent"] { stroke: var(--phys-force); stroke-dasharray: 4 4; }
+
+@media (max-width: 720px) {
+  .hero { padding: var(--s7) 0 var(--s8); text-align: left; }
+  .hero .lead { margin-inline: 0; }
+  .unit { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+}

@@ -32,6 +32,7 @@ export const classicalMechanicsCourse: CourseManifest = {
       title: "Recapitulation: What Newton Gives Us (and Where It Breaks)",
       summary:
         "Inertial frames, Galilean invariance, variable-mass traps, systems of particles, and why free-body diagrams turn hostile on coupled constraints.",
+      reading: { resourceId: "notes", destination: "chapter.1" },
       labIds: ["planetary-reference-frames"],
     },
     {
@@ -39,6 +40,7 @@ export const classicalMechanicsCourse: CourseManifest = {
       title: "The Lagrangian Formulation & Central Forces",
       summary:
         "Holonomic vs. non-holonomic constraints, virtual δr vs. real dr, D'Alembert's principle, Noether's theorem, Jacobi integral h vs. E, and Bertrand's central-force orbits.",
+      reading: { resourceId: "notes", destination: "chapter.2" },
       labIds: ["virtual-vs-small-displacement", "virtual-work-rheonomic", "kepler-formalisms"],
     },
     {
@@ -46,6 +48,7 @@ export const classicalMechanicsCourse: CourseManifest = {
       title: "Hamiltonian Mechanics, Phase Space & Liouville's Theorem",
       summary:
         "Legendre transforms, canonical transformations, Poisson brackets, symplectic phase-space area conservation, and Hamilton–Jacobi theory.",
+      reading: { resourceId: "notes", destination: "chapter.3" },
       labIds: ["liouville-phase-flow", "kepler-formalisms"],
     },
     {
@@ -53,6 +56,7 @@ export const classicalMechanicsCourse: CourseManifest = {
       title: "3D Rotations, Euler Angles & Special Relativity",
       summary:
         "SO(3) direction cosines, Proper Euler (ZXZ) vs. Tait–Bryan (ZYX), Line of Nodes, gimbal-lock singularities, Lorentz transformations, and Minkowski spacetime.",
+      reading: { resourceId: "notes", destination: "chapter.4", topic: "Relativity" },
       labIds: ["euler-angles-gimbal"],
     },
   ],
