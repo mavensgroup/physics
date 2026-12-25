@@ -283,7 +283,6 @@ export interface QuestionSet {
   sections: ReadonlyArray<{
     title: string;
     questions: ReadonlyArray<Question>;
-    note: ReadonlyArray<Block>;
   }>;
 }
 

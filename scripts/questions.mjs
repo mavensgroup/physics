@@ -145,14 +145,9 @@ export function parseQuestions(source, file = "questions") {
   const titles = new Set();
   for (skipSpace(); pos < text.length; skipSpace()) {
     expect("\\begin{questions}");
-    const section = { title: braced(), questions: [], note: [] };
+    const section = { title: braced(), questions: [] };
     for (skipSpace(); !accept("\\end{questions}"); skipSpace()) {
       const at = pos;
-      if (accept("\\begin{note}")) {
-        section.note = blocks(["\\end{note}"]);
-        expect("\\end{note}");
-        continue;
-      }
       expect("\\begin{question}");
       expect("[");
       const kind = text.slice(pos, text.indexOf("]", pos));

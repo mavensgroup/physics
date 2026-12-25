@@ -77,9 +77,6 @@ export function QuestionsPage({
                 {section.questions.map((q, i) => (
                   <QuestionItem key={i} question={q} number={before + i + 1} />
                 ))}
-                {section.note.length > 0 && (
-                  <div className="questions-note"><RichText blocks={section.note} /></div>
-                )}
               </section>
               );
             })}

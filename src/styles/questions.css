@@ -33,8 +33,6 @@
 .answer[open] .when-closed, .answer:not([open]) .when-open { display: none; }
 .answer-body { margin-top: var(--s4); padding-left: var(--s4); border-left: 3px solid var(--accent); }
 
-.questions-note { padding-top: var(--s4); border-top: 1px solid var(--line); font-size: var(--text-label); color: var(--ink-muted); }
-
 @media print {
   .answer > summary { display: none; }
 }
