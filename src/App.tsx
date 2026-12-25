@@ -11,6 +11,10 @@ import { ThemeProvider } from "./theme/ThemeProvider";
 // The lab studio carries the maths typesetter, so it is only downloaded when a lab is opened.
 const LabStudio = lazy(() => import("./studio/lab/LabStudio").then((m) => ({ default: m.LabStudio })));
 
+const QuestionsPage = lazy(() =>
+  import("./studio/questions/QuestionsPage").then((m) => ({ default: m.QuestionsPage })),
+);
+
 type LoadState =
   | { courseId: string; labs: ReadonlyArray<AnyMechanicsLab> }
   | { courseId: string; failed: true }
@@ -90,13 +94,24 @@ function CurrentPage() {
   const lab = loaded && "labs" in loaded ? loaded.labs.find((l) => l.id === route.labId) : undefined;
 
   useEffect(() => {
-    document.title = [lab?.title, course?.title, "Physics Courses"].filter(Boolean).join(" · ");
-  }, [course, lab]);
+    const page = lab?.title ?? (route.questionsId && "Practice questions");
+    document.title = [page, course?.title, "Physics Courses"].filter(Boolean).join(" · ");
+  }, [course, lab, route.questionsId]);
 
   if (!route.courseId && route.valid) return <CourseHubHome courses={COURSES} />;
 
+  const unit = course?.units.find((u) => u.questions && u.questions.id === route.questionsId);
+  if (course && unit?.questions) {
+    return (
+      <Suspense fallback={<main className="page message" aria-busy="true" />}>
+        <QuestionsPage key={unit.questions.id} course={course} allCourses={COURSES} unit={unit} source={unit.questions} />
+      </Suspense>
+    );
+  }
+
   let content: ReactNode;
   if (!course) content = <NotFound href={homeHref} label="See all courses" />;
+  else if (route.questionsId) content = <NotFound href={courseHref(course.id)} label={`Go to ${course.title}`} />;
   else if (!loaded) content = <main className="page message" aria-busy="true" />;
   else if ("failed" in loaded) content = <LoadFailed />;
   else if (!route.labId) return <CoursePage course={course} allCourses={COURSES} labs={loaded.labs} tab={route.tab} />;

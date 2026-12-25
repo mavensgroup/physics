@@ -260,11 +260,45 @@ export interface UnitReading {
   topic?: string;
 }
 
+// ---- Practice questions, read from src/questions/<course>/*.tex by scripts/questions.mjs ----
+
+export type Inline =
+  | { type: "text" | "math"; value: string }
+  | { type: "em" | "strong"; content: ReadonlyArray<Inline> }
+  | { type: "link"; href: string; content: ReadonlyArray<Inline> };
+
+export type Block =
+  | { type: "paragraph"; content: ReadonlyArray<Inline> }
+  | { type: "math"; value: string }
+  | { type: "parts" | "choices" | "steps"; items: ReadonlyArray<ReadonlyArray<Block>> };
+
+export interface Question {
+  kind: "conceptual" | "audit" | "lab" | "exam";
+  title: ReadonlyArray<Inline>;
+  body: ReadonlyArray<Block>;
+  answer: ReadonlyArray<Block>;
+}
+
+export interface QuestionSet {
+  sections: ReadonlyArray<{
+    title: string;
+    questions: ReadonlyArray<Question>;
+    note: ReadonlyArray<Block>;
+  }>;
+}
+
+export interface UnitQuestions {
+  /** Used in the page address. */
+  id: string;
+  load: () => Promise<{ default: QuestionSet }>;
+}
+
 export interface CourseUnit {
   number: string;
   title: string;
   summary: string;
   reading?: UnitReading;
+  questions?: UnitQuestions;
   labIds: ReadonlyArray<string>;
 }
 

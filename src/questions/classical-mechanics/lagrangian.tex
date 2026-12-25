@@ -1,0 +1,210 @@
+% Practice questions for Unit 2. See README.md for the format.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{Virtual work and real work on a moving wire}
+A bead slides without friction along a straight wire that is carried upward at constant velocity $v_0\,\vu{k}$ in a gravity-free room.
+\begin{parts}
+\item Does the normal force $\vb{N}$ do \emph{virtual} work, $\vb{N}\cdot\delta\vb{r}$?
+\item Does it do \emph{real} work, $\vb{N}\cdot\dd\vb{r}$, during an actual displacement?
+\item Which of the two vanishes in D'Alembert's principle, and why?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item No. $\delta\vb{r}$ is taken at frozen time, so it lies along the wire.
+\item Yes, in general. $\dd\vb{r}$ also contains $v_0\,\dd t\,\vu{k}$, which has a component along $\vb{N}$.
+\item The virtual work, because an ideal constraint does no work in displacements allowed at a fixed time.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Classify the constraints}
+Classify each system as holonomic or non-holonomic, and as scleronomic or rheonomic, and count its degrees of freedom.
+\begin{parts}
+\item A bead on a rigid circular hoop whose radius grows as $R(t) = R_0 + vt$.
+\item A gas molecule inside a rigid spherical cavity of fixed radius $R$.
+\item A vertical disc that rolls without slipping on a horizontal plane and is free to steer.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Holonomic, rheonomic; 1.
+\item Non-holonomic, because $r \le R$ is an inequality; scleronomic; 3.
+\item Non-holonomic, scleronomic. There are 4 coordinates and 2 velocity constraints that cannot be integrated, leaving 2 independent velocities.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{A symmetry you can see without algebra}
+In the Lagrangian
+\[ \lag = \tfrac{1}{2}m\left(\dot{r}^2 + r^2\dot{\theta}^2 + \dot{z}^2\right) - \alpha r^2 - \beta\cos(\theta - kz), \]
+neither $\theta$ nor $z$ is cyclic.
+\begin{parts}
+\item Find a transformation $(\theta, z) \to (\theta + \epsilon a,\; z + \epsilon b)$ that leaves $\lag$ exactly unchanged.
+\item Write down the conserved Noether quantity in one line.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $a = k$, $b = 1$ leaves $\theta - kz$ unchanged.
+\item $I = kp_\theta + p_z = kmr^2\dot{\theta} + m\dot{z}$.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Is $h$ conserved, and is it the energy?}
+For each system, is the Jacobi integral $h = \sum_j \dot{q}_j p_j - \lag$ conserved, and does it equal $T + V$?
+\begin{parts}
+\item A pendulum whose pivot oscillates vertically as $A\cos\Omega t$.
+\item A bead on a smooth horizontal wire rotating at constant $\omega$.
+\item A charge in a static uniform magnetic field, with no electric field.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Neither. $\lag$ depends on $t$, and the constraint is rheonomic.
+\item Conserved, but $h = \tfrac{1}{2}m\dot{r}^2 - \tfrac{1}{2}mr^2\omega^2 \neq T + V$.
+\item Both. The term $q\vb{A}\cdot\vb{v}$ is linear in $\vb{v}$ and cancels, leaving $h = \tfrac{1}{2}mv^2$.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Reading the effective potential}
+Sketch $V_{\text{eff}}(r) = -\dfrac{k}{r} + \dfrac{l^2}{2\mu r^2}$ for $k > 0$ and $l \neq 0$, and mark the energies of a circular orbit, a bound ellipse, a parabola and a hyperbola. What happens to the stability of circular orbits if the attraction is steeper than $-k/r^2$, say $-k/r^3$?
+\begin{answer}
+Circular: $E = E_{\min} < 0$. Ellipse: $E_{\min} < E < 0$. Parabola: $E = 0$. Hyperbola: $E > 0$.
+
+For $-k/r^3$ the attraction beats the centrifugal barrier at small $r$, so $V_{\text{eff}}$ has a maximum in place of the minimum and circular orbits are unstable.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{Energy on a rotating wire}
+A bead of mass $m$ slides without friction on a horizontal wire forced to rotate at constant angular speed $\omega$. Asked whether its mechanical energy is conserved, an AI writes:
+\begin{steps}
+\item With $\theta = \omega t$, $T = \tfrac{1}{2}m(\dot{r}^2 + r^2\omega^2)$ and $V = 0$.
+\item Thus $\lag(r,\dot{r}) = \tfrac{1}{2}m(\dot{r}^2 + r^2\omega^2)$.
+\item Since $\partial\lag/\partial t = 0$, $\lag$ is invariant under time translation.
+\item By Noether's theorem, $E = T + V = \tfrac{1}{2}m(\dot{r}^2 + r^2\omega^2)$ is therefore conserved.
+\end{steps}
+Pinpoint the invalid step, expose it, and repair it. Where does the extra energy come from?
+\begin{answer}
+Step 4. Noether's theorem conserves $h$, and here $h \neq T + V$ because the constraint $\theta = \omega t$ depends on time.
+
+\emph{Test:} for a bead released from rest relative to the wire, $\ddot{r} = \omega^2r$ gives $r = r_0\cosh\omega t$ and $E = \tfrac{1}{2}mr_0^2\omega^2\cosh 2\omega t$, which grows.
+
+\emph{Repair:} the conserved quantity is $h = \tfrac{1}{2}m\dot{r}^2 - \tfrac{1}{2}mr^2\omega^2$. The motor supplies the energy through the normal force, at the rate $2mr\dot{r}\omega^2$.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{Does the perihelion advance or regress?}
+A planet moves in $V(r) = -k/r + \beta/r^2$ with small $\beta > 0$. Asked which way the perihelion moves, an AI writes:
+\begin{steps}
+\item $V_{\text{eff}}(r) = -\dfrac{k}{r} + \dfrac{l^2 + 2\mu\beta}{2\mu r^2}$.
+\item With $u = 1/r$, the orbit equation becomes $u'' + \gamma^2u = \mu k/l^2$ with $\gamma^2 = 1 + 2\mu\beta/l^2 > 1$.
+\item Its solution is $u(\theta) = \dfrac{\mu k}{l^2\gamma^2}\left[1 + e\cos(\gamma\theta)\right]$.
+\item Since $\gamma > 1$, successive perihelia are $\Delta\theta = 2\pi\gamma > 2\pi$ apart, so the perihelion \emph{advances}, just like Mercury's.
+\end{steps}
+Pinpoint the invalid step, expose it with a limiting case, and repair it.
+\begin{answer}
+Step 4. Successive maxima of $\cos\gamma\theta$ satisfy $\gamma\Delta\theta = 2\pi$, so $\Delta\theta = 2\pi/\gamma < 2\pi$.
+
+\emph{Test:} for $\gamma = 2$ the radius completes a cycle in half a revolution, not in two.
+
+\emph{Repair:} a repulsive $\beta > 0$ makes the perihelion \emph{regress}. Mercury's advance needs an extra attraction.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Kapitza's inverted pendulum}
+\emph{AI and Python are allowed. What counts is your verification, not your code.}
+
+A pendulum of length $\ell$ hangs from a pivot driven vertically as $y(t) = A\cos\Omega t$, with $A \ll \ell$ and $\Omega \gg \omega_0 = \sqrt{g/\ell}$.
+\begin{parts}
+\item Derive the exact equation of motion for the angle $\phi$ measured from the \emph{upright} position.
+\item Integrate it from $\phi(0) = 0.1$~rad, $\dot{\phi}(0) = 0$, and map where the upright position is stable in the $(A/\ell,\; \Omega/\omega_0)$ plane.
+\item Check that $A = 0$ gives an unstable upright position and the hanging frequency $\omega_0$; that your threshold agrees with $A^2\Omega^2 > 2g\ell$; and that halving the time step does not change the results.
+\item Is $T + V$ conserved in the stabilised motion? If not, why does the pendulum not blow up?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $\ddot{\phi} = \left(\omega_0^2 - \dfrac{A\Omega^2}{\ell}\cos\Omega t\right)\sin\phi$.
+\item Stable above the curve $(A/\ell)(\Omega/\omega_0) = \sqrt{2}$.
+\item All three checks should hold. The threshold is accurate only when $A \ll \ell$.
+\item No. The moving pivot does work of either sign. The motion stays bounded because it is trapped in a minimum of the effective potential.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Two bodies without the reduced mass}
+\emph{AI and Python are allowed. What counts is your verification, not your code.}
+
+Simulate two gravitating bodies in a plane, with $m_1 = 1$ and $m_2 = 3$, \emph{without} reducing to the centre-of-mass frame: integrate both position vectors $\vb{r}_1(t)$ and $\vb{r}_2(t)$ directly. Then check:
+\begin{parts}
+\item the centre of mass moves at constant velocity;
+\item the energy and angular momentum stay constant over 50 orbits, comparing RK4 with velocity Verlet;
+\item the separation $\vb{r}_1 - \vb{r}_2$ follows the conic expected for a single particle of reduced mass $\mu = \dfrac{m_1m_2}{m_1+m_2}$.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $\vb{R}(t) = \vb{R}_0 + \vb{V}_0t$, to rounding error.
+\item Velocity Verlet's energy error oscillates but stays bounded. RK4's builds up steadily at a fixed time step.
+\item The semi-latus rectum is $l^2/(\mu k)$ with $\mu = \tfrac{3}{4}$ and $k = Gm_1m_2$.
+\end{parts}
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{A rod on a sphere}
+Two particles joined by a light rigid rod both move on the surface of a fixed sphere. The number of degrees of freedom is
+\begin{choices}
+\item 2
+\item 3
+\item 4
+\item 5
+\end{choices}
+\begin{answer}
+\textbf{(b)}. Six coordinates, less two for the sphere and one for the rod.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{A Lagrangian that depends on time}
+A particle has $\lag = \tfrac{1}{2}t^2\left(\dot{x}^2 - \Omega^2x^2\right)$ for $t > 0$. The solution that stays finite as $t \to 0$ and tends to a non-zero value there is proportional to
+\begin{choices}
+\item $\sin\Omega t$
+\item $t\sin\Omega t$
+\item $\dfrac{\sin\Omega t}{t}$
+\item $\dfrac{\cos\Omega t}{t}$
+\end{choices}
+\begin{answer}
+\textbf{(c)}. The equation of motion is $\ddot{x} + \dfrac{2}{t}\dot{x} + \Omega^2x = 0$. Substituting $x = y/t$ turns it into $\ddot{y} + \Omega^2y = 0$, and only $y \propto \sin\Omega t$ keeps $x$ finite.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Orbits in a logarithmic potential}
+A particle moves in the central potential $V(r) = k\ln r$ with $k > 0$. Find the ratio of the frequency of small radial oscillations to the orbital frequency for a nearly circular orbit. Is the orbit closed?
+\begin{answer}
+$V_{\text{eff}} = k\ln r + \dfrac{l^2}{2\mu r^2}$ has its minimum at $r_0^2 = \dfrac{l^2}{\mu k}$, where $V_{\text{eff}}'' = \dfrac{2k}{r_0^2}$. Hence $\omega_r^2 = \dfrac{2k}{\mu r_0^2} = 2\omega_\theta^2$, and the ratio is $\sqrt{2}$. It is irrational, so the orbit does not close.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{A satellite fires its engine}
+A satellite moves in a circular orbit of radius $r_0$. A brief burn along its direction of motion raises its speed by 20\%. Find the eccentricity of the new orbit and its greatest distance from the centre, in units of $r_0$.
+\begin{answer}
+The burn point is the closest point of the new orbit, where
+\[ e = \frac{r_0v^2}{GM} - 1 = 1.44 - 1 = 0.44. \]
+The greatest distance is $r_0\,\dfrac{1+e}{1-e} = 2.57\,r_0$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{The action of a wrong path}
+A free particle travels from $x = 0$ to $x = x_1$ in time $t_1$. The action for the trial path $x = x_1(t/t_1)^2$, divided by the action for the true path, is
+\begin{choices}
+\item $1$
+\item $4/3$
+\item $3/2$
+\item $2$
+\end{choices}
+\begin{answer}
+\textbf{(b)}. The true path gives $\act = \dfrac{mx_1^2}{2t_1}$. The trial path gives
+\[ \tfrac{1}{2}m\int_0^{t_1}\frac{4x_1^2t^2}{t_1^4}\,\dd t = \frac{2mx_1^2}{3t_1}. \]
+\end{answer}
+\end{question}
+\begin{note}
+For real papers, past CSIR NET, GATE, JEST and TIFR questions are collected by topic at \href{https://snboseplc.com/classical-mechanics-csir-net-gate-jest-and-tifr-gs-questions/}{snboseplc.com}.
+\end{note}
+\end{questions}

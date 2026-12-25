@@ -27,6 +27,11 @@ test("labs may not style, draw or touch the browser", () => {
   accepts(LAB, `const item = { style: "dashed" };`);
 });
 
+test("courses may bring in questions, but not presentation", () => {
+  accepts("courses/c.ts", `const q = () => import("../questions/c/unit.tex");`);
+  rejects("courses/c.ts", `const q = () => import("../studio/questions/QuestionsPage");`);
+});
+
 test("physics may not depend on labs or the studio", () => {
   rejects("physics/x.ts", `import type { X } from "../studio/types";`);
 });

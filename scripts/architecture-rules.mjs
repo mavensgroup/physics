@@ -1,5 +1,6 @@
 // The rules behind `npm run check:arch`, kept free of file access so they can be tested.
 //
+//   questions               = content, in LaTeX. Checked by questions.mjs when it is read.
 //   labs, physics, courses  = content. Pure TypeScript: no markup, colour, canvas or DOM.
 //   studio, theme, styles   = presentation. One template for all content: it may never
 //                             name an individual lab or course.
@@ -10,7 +11,7 @@ import ts from "typescript";
 const ALLOWED_IMPORTS = {
   labs: ["labs/", "physics/", "studio/types"],
   physics: ["physics/"],
-  courses: ["courses/", "labs/", "studio/types"],
+  courses: ["courses/", "labs/", "questions/", "studio/types"],
 };
 
 const FORBIDDEN_IN_CONTENT = [

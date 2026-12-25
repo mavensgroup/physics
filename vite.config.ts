@@ -1,11 +1,13 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+// @ts-expect-error plain JavaScript, shared with its own tests
+import { questionsPlugin } from "./scripts/questions.mjs";
 
 // Relative base ("./") lets the compiled dist/ folder run from any subpath
 // (GitHub Pages /<repo>/, Cloudflare Pages root, or a local campus intranet folder).
 export default defineConfig({
   base: "./",
-  plugins: [react()],
+  plugins: [questionsPlugin(), react()],
   build: {
     target: "es2022",
     sourcemap: false,

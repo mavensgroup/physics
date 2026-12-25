@@ -32,7 +32,7 @@ export const classicalMechanicsCourse: CourseManifest = {
       id: "notes",
       badge: "PDF · Full Book",
       title: "Classical Mechanics Lecture Notes",
-      subtitle: "Units 1–5 with worked examples, exercises, exam practice, and answers at the back.",
+      subtitle: "Units 1–5 with worked examples, exercises, and answers at the back.",
       href: "./courses/classical-mechanics/cmech.pdf",
     },
   ],
@@ -43,6 +43,7 @@ export const classicalMechanicsCourse: CourseManifest = {
       summary:
         "Inertial frames, Galilean invariance, variable-mass traps, systems of particles, and why free-body diagrams turn hostile on coupled constraints.",
       reading: { resourceId: "notes", destination: "chapter.1" },
+      questions: { id: "newton", load: () => import("../questions/classical-mechanics/newton.tex") },
       labIds: ["planetary-reference-frames"],
     },
     {
@@ -51,6 +52,7 @@ export const classicalMechanicsCourse: CourseManifest = {
       summary:
         "Holonomic vs. non-holonomic constraints, virtual δr vs. real dr, D'Alembert's principle, Noether's theorem, Jacobi integral h vs. E, and Bertrand's central-force orbits.",
       reading: { resourceId: "notes", destination: "chapter.2" },
+      questions: { id: "lagrangian", load: () => import("../questions/classical-mechanics/lagrangian.tex") },
       labIds: ["virtual-vs-small-displacement", "virtual-work-rheonomic", "kepler-formalisms"],
     },
     {
@@ -59,6 +61,7 @@ export const classicalMechanicsCourse: CourseManifest = {
       summary:
         "Legendre transforms, canonical transformations, Poisson brackets, symplectic phase-space area conservation, and Hamilton–Jacobi theory.",
       reading: { resourceId: "notes", destination: "chapter.3" },
+      questions: { id: "hamiltonian", load: () => import("../questions/classical-mechanics/hamiltonian.tex") },
       labIds: ["liouville-phase-flow", "kepler-formalisms"],
     },
     {
@@ -67,6 +70,7 @@ export const classicalMechanicsCourse: CourseManifest = {
       summary:
         "SO(3) direction cosines, Proper Euler (ZXZ) vs. Tait–Bryan (ZYX), Line of Nodes, gimbal-lock singularities, Lorentz transformations, and Minkowski spacetime.",
       reading: { resourceId: "notes", destination: "chapter.4", topic: "Relativity" },
+      questions: { id: "relativity", load: () => import("../questions/classical-mechanics/relativity.tex") },
       labIds: ["euler-angles-gimbal"],
     },
   ],

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import macros from "./mathMacros.json";
 
 /** Below this an equation stops being readable, so it scrolls sideways instead. */
 const SMALLEST_SCALE = 0.62;
@@ -40,7 +41,12 @@ function useFitWidth(html: string) {
 
 export function MathTex({ latex, display = false }: { latex: string; display?: boolean }) {
   const html = useMemo(
-    () => katex.renderToString(latex, { displayMode: display, throwOnError: false, strict: "ignore" }),
+    () => katex.renderToString(latex, {
+        displayMode: display,
+        throwOnError: false,
+        strict: "ignore",
+        macros: { ...macros },
+      }),
     [latex, display],
   );
   const ref = useFitWidth(html);

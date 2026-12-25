@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { courseHref, labHref } from "../routing";
+import { courseHref, labHref, questionsHref } from "../routing";
 import { GlobalBar, PageHeader, TabBar } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
 import type { AnyMechanicsLab, CourseManifest, SketchLayer, UnitReading } from "./types";
@@ -182,6 +182,17 @@ export function CoursePage({
                             </li>
                           );
                         })}
+                        {u.questions && (
+                          <li>
+                            <a href={questionsHref(course.id, u.questions.id)} className="row-link">
+                              <span>
+                                Practice questions<span className="sr-only">, {u.number}</span>
+                                <small>With answers</small>
+                              </span>
+                              <span className="row-end"><Icon name="chevronRight" /></span>
+                            </a>
+                          </li>
+                        )}
                       </ul>
                     </div>
                   </li>

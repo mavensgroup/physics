@@ -1,0 +1,160 @@
+% Practice questions for Unit 3. See README.md for the format.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{Which formalism would you choose?}
+Match each task to the formalism that suits it best --- Newtonian, Lagrangian or Hamiltonian --- and justify each choice in one sentence.
+\begin{parts}
+\item The tension in a pendulum string as a function of angle.
+\item The small-oscillation frequencies of a triple pendulum.
+\item Whether a numerical integrator preserves phase-space volume over $10^5$ orbits.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Newtonian (or Lagrange multipliers): generalized coordinates eliminate the tension.
+\item Lagrangian: $T - V$ avoids three coupled free-body diagrams.
+\item Hamiltonian: phase-space volume is the subject of Liouville's theorem.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{The phase portrait of a double well}
+A particle of unit mass moves in the double well $V(x) = -\tfrac{1}{2}x^2 + \tfrac{1}{4}x^4$.
+\begin{parts}
+\item Locate the fixed points in the $(x,p)$ plane and classify each as a centre or a saddle.
+\item Sketch the phase portrait, including the separatrix through $(0,0)$.
+\item Why can two distinct phase-space trajectories never cross?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $V' = -x + x^3 = 0$ gives a saddle at $x = 0$ (where $V'' = -1$) and centres at $x = \pm 1$ (where $V'' = 2$), all with $p = 0$.
+\item A figure of eight at $E = 0$, $p = \pm x\sqrt{1 - x^2/2}$, encloses oscillations within each well. Larger orbits surround both.
+\item Hamilton's equations are first order, so each point $(x,p)$ has exactly one future.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Canonical or not?}
+Without finding a generating function, use $\pbr{Q}{P} = 1$ to decide which of these transformations is canonical.
+\begin{parts}
+\item $Q = q^2$, $P = \dfrac{p}{2q}$, for $q > 0$.
+\item $Q = \ln(1 + \sqrt{q}\cos p)$, $P = 2(1 + \sqrt{q}\cos p)\sqrt{q}\sin p$.
+\end{parts}
+\begin{answer}
+Both are.
+\begin{parts}
+\item $\pbr{Q}{P} = 2q\cdot\dfrac{1}{2q} = 1$.
+\item With $a = \sqrt{q}\cos p$ and $b = \sqrt{q}\sin p$, $\pbr{a}{b} = \tfrac{1}{2}$. So $\pbr{Q}{P} = \dfrac{1}{1+a}\cdot 2(1+a)\pbr{a}{b} = 1$.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Squeezing a beam}
+Magnetic lenses stretch a beam that fills a phase-space rectangle $\Delta x_0 \times \Delta p_0$ into a thin S-shaped filament of width $\Delta x_1 = \tfrac{1}{10}\Delta x_0$. Does this violate Liouville's theorem? What is the smallest possible momentum spread $\Delta p_1$?
+\begin{answer}
+No. The theorem preserves area, not shape. $\Delta p_1 \ge 10\,\Delta p_0$.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The Hamiltonian in a moving frame}
+A particle moves in a potential $V$ that is carried along at constant speed $u$. Asked for the Hamiltonian in terms of $q = x - ut$, an AI writes:
+\begin{steps}
+\item Since $x = q + ut$, $\dot{x} = \dot{q} + u$ and $T = \tfrac{1}{2}m(\dot{q} + u)^2$.
+\item The Lagrangian is $\lag = \tfrac{1}{2}m(\dot{q} + u)^2 - V(q)$.
+\item Since the potential depends only on $q$, the Hamiltonian is the total energy, $\ham = T + V$.
+\item Replacing $\dot{q} = p/m$ gives $\ham = \dfrac{(p + mu)^2}{2m} + V(q)$.
+\end{steps}
+Find \emph{two} separate errors, expose them, and construct the correct $\ham(q,p)$.
+\begin{answer}
+Step 3: $\lag$ contains the linear term $mu\dot{q}$, so $\ham \neq T + V$. Step 4: $p = \partial\lag/\partial\dot{q} = m(\dot{q} + u)$, not $m\dot{q}$.
+
+\emph{Test:} for $V = 0$, a particle at rest in the laboratory has $p = 0$ and must have $\dot{q} = -u$. The AI's Hamiltonian gives $\dot{q} = +u$.
+
+\emph{Repair:} $\ham = p\dot{q} - \lag = \dfrac{p^2}{2m} - up + V(q)$.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Which integrator survives 100 orbits?}
+\emph{AI and Python are allowed. What counts is your verification, not your code.}
+
+Integrate the Kepler problem
+\[ \ham = \frac{p_x^2 + p_y^2}{2\mu} - \frac{k}{\sqrt{x^2 + y^2}} \]
+with $e = 0.6$ over 100 periods, using forward Euler, RK4 and velocity Verlet at the same time step.
+\begin{parts}
+\item Plot the trajectories and the fractional errors in energy and angular momentum.
+\item Check $T^2 \propto a^3$ for three values of $a$, compare how the energy error grows for the three methods, and relate the result to $\det J = 1$.
+\item RK4 is fourth order and velocity Verlet only second. Why can Verlet still be the better choice over very long times?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Forward Euler spirals outwards. The other two stay close to the ellipse.
+\item Forward Euler gains energy quickly; RK4's small error builds up steadily; velocity Verlet's oscillates but stays bounded.
+\item Verlet is symplectic ($\det J = 1$), so its energy error does not accumulate.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{A cloud of pendulums near the separatrix}
+\emph{AI and Python are allowed. What counts is your verification, not your code.}
+
+Start 400 pendulums from a small square in the $(\theta, p_\theta)$ plane near the separatrix, $E \approx 2mg\ell$. Evolve them for a time $20\sqrt{\ell/g}$ with forward Euler and with symplectic Euler, using a time step of $0.05\sqrt{\ell/g}$.
+\begin{parts}
+\item Plot the cloud at the start, the middle and the end, and describe how its shape changes.
+\item Compute the ratio of the final to the initial area for both methods.
+\item Why does the stretching not violate Liouville's theorem?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Near the unstable point $(\pm\pi, 0)$ the square is drawn out into a long thin filament along the separatrix.
+\item The ratio stays close to 1 for symplectic Euler and grows for forward Euler.
+\item The theorem preserves the area of the cloud, not its shape. An incompressible fluid can be stretched as thin as you like.
+\end{parts}
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{Hamilton's equation with a varying mass term}
+For $\lag = \tfrac{1}{2}(1 + q^2)\dot{q}^2 - \tfrac{1}{2}q^2$, Hamilton's equations give $\dot{p}$ equal to
+\begin{choices}
+\item $-q$
+\item $\dfrac{qp^2}{(1+q^2)^2} - q$
+\item $-\dfrac{qp^2}{(1+q^2)^2} - q$
+\item $\dfrac{qp^2}{1+q^2} - q$
+\end{choices}
+\begin{answer}
+\textbf{(b)}. $p = (1+q^2)\dot{q}$ gives $\ham = \dfrac{p^2}{2(1+q^2)} + \tfrac{1}{2}q^2$, and $\dot{p} = -\partial\ham/\partial q$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Find the canonical powers}
+For which constants $b$, $c$ and $d$ is $Q = q^2p^b$, $P = q^cp^d$ a canonical transformation?
+\begin{answer}
+$\pbr{Q}{P} = (2d - bc)\,q^{1+c}p^{b+d-1}$ must equal 1. The powers require $c = -1$ and $d = 1 - b$, and then $2(1-b) + b = 1$ gives $b = 1$ and $d = 0$. So $Q = q^2p$ and $P = 1/q$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{How much of the energy is kinetic?}
+A particle of mass $m$ moves in three dimensions in the potential $V = \lambda r^4$ with $\lambda > 0$. Evaluate $\pbr{\vb{r}\cdot\vb{p}}{\ham}$ and use it to find the time-averaged fraction of the energy that is kinetic.
+\begin{answer}
+\[ \pbr{\vb{r}\cdot\vb{p}}{\ham} = \frac{p^2}{m} - \vb{r}\cdot\grad V = 2T - 4V. \]
+For bounded motion its time average vanishes, so $\langle T\rangle = 2\langle V\rangle$ and the fraction is $2/3$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{A bouncing ball in phase space}
+A ball of mass $m$ bounces elastically on a floor under gravity with energy $E$. Find the area enclosed by its orbit in the $(z,p)$ plane, and obtain the period from it.
+\begin{answer}
+\[ A(E) = 2\int_0^{E/mg}\sqrt{2m(E - mgz)}\,\dd z = \frac{4\sqrt{2}}{3}\,\frac{E^{3/2}}{g\sqrt{m}}. \]
+The period is $\dv{A}{E} = \dfrac{2}{g}\sqrt{\dfrac{2E}{m}} = \dfrac{2v_0}{g}$, with $v_0$ the speed at the floor.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{When friction shrinks phase space}
+The equations $\dot{x} = v$, $\dot{v} = -\omega^2x - 2\beta v$ describe a damped oscillator with $\beta = 0.10\units{s^{-1}}$. After what time has a small patch of initial conditions in the $(x,v)$ plane shrunk to half its area? Does the answer depend on $\omega$?
+\begin{answer}
+The phase flow has divergence $-2\beta$, so areas shrink as $e^{-2\beta t}$. The time is $\dfrac{\ln 2}{2\beta} = 3.5$~s, whatever the value of $\omega$. Liouville's theorem does not apply, because friction is not Hamiltonian in these variables.
+\end{answer}
+\end{question}
+\begin{note}
+For real papers, past CSIR NET, GATE, JEST and TIFR questions are collected by topic at \href{https://snboseplc.com/classical-mechanics-csir-net-gate-jest-and-tifr-gs-questions/}{snboseplc.com}.
+\end{note}
+\end{questions}

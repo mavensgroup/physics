@@ -1,0 +1,40 @@
+/* Practice questions: one reading column, answers folded away */
+
+.questions > section + section { margin-top: var(--s8); }
+.questions > .btn { margin-top: var(--s7); }
+
+.question { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+.questions h2 + .question { margin-top: var(--s4); }
+.question h3 { margin: var(--s1) 0 var(--s4); font-size: var(--text-lead); line-height: 1.35; }
+.question p:not(.kicker) { color: var(--ink-soft); line-height: 1.65; }
+.question p + p, .question p + ol, .question ol + p { margin-top: var(--s3); }
+
+.question-list { display: grid; gap: var(--s2); margin-top: var(--s3); padding-left: 1.75rem; color: var(--ink-soft); }
+.question-list > li::marker { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.question-list[data-list="parts"], .question-list[data-list="choices"] { list-style: none; padding-left: 0; counter-reset: part; }
+.question-list[data-list="parts"] > li, .question-list[data-list="choices"] > li { counter-increment: part; position: relative; padding-left: 2rem; }
+
+.question-list[data-list="parts"] > li::before, .question-list[data-list="choices"] > li::before {
+  content: "(" counter(part, lower-alpha) ")";
+  position: absolute;
+  left: 0;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.question-list[data-list="choices"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: center; }
+
+/* What the AI wrote, set apart from the question itself */
+.question-list[data-list="steps"] { padding: var(--s4) var(--s4) var(--s4) 2.5rem; border-radius: var(--radius-card); background: var(--surface); }
+
+.answer { margin-top: var(--s5); }
+.answer > summary { list-style: none; cursor: pointer; }
+.answer > summary::-webkit-details-marker { display: none; }
+.answer[open] .when-closed, .answer:not([open]) .when-open { display: none; }
+.answer-body { margin-top: var(--s4); padding-left: var(--s4); border-left: 3px solid var(--accent); }
+
+.questions-note { padding-top: var(--s4); border-top: 1px solid var(--line); font-size: var(--text-label); color: var(--ink-muted); }
+
+@media print {
+  .answer > summary { display: none; }
+}

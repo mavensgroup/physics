@@ -15,7 +15,7 @@ export function CourseHubHome({ courses }: { courses: ReadonlyArray<CourseManife
           <p className="kicker">Department of Physics &amp; Nanotechnology, SRMIST</p>
           <h1>Physics Courses</h1>
           <p className="lead">
-            Lecture notes with exercises, classroom demonstrations and numerical workbenches, in one place.
+            Lecture notes, classroom demonstrations, numerical workbenches and practice questions, in one place.
           </p>
         </header>
 

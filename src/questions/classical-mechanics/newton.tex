@@ -1,0 +1,135 @@
+% Practice questions for Unit 1. See README.md for the format.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{Can this wedge formula be right?}
+A student claims that a wedge of mass $M$ and angle $\alpha$, resting on a frictionless floor, accelerates at
+\[ \ddot{X} = \frac{mg\sin\alpha\cos\alpha}{M + m\cos^2\alpha} \]
+when a block of mass $m$ slides down its frictionless face. Without re-deriving anything, test three limits and decide whether the formula survives all of them:
+\begin{parts}
+\item $M \to \infty$;
+\item $\alpha \to 0$;
+\item $M \to 0$ for a nearly vertical face, $\alpha \to \pi/2$.
+\end{parts}
+\begin{answer}
+It fails the third. In (a) and (b) it gives $\ddot{X} \to 0$, as it should. For $M \to 0$ it gives $\ddot{X} \to g\tan\alpha$, which diverges as $\alpha \to \pi/2$, although a nearly vertical face should hardly be pushed at all. The correct denominator is $M + m\sin^2\alpha$, giving $g\cot\alpha \to 0$.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The railcar in the rain}
+A railcar of mass $m(t)$ rolls along a frictionless track at speed $v(t)$ while rain falls vertically into it at a constant rate $\dot{m} = \lambda > 0$. An AI writes:
+\begin{steps}
+\item No horizontal external force acts on the car, so $F_x = 0$.
+\item By Newton's second law for variable mass, $F_x = \dv{(mv)}{t} = m\dot{v} + \dot{m}v = 0$.
+\item Hence $\dot{v} = -(\lambda/m)v$: the car slows down as it fills.
+\item If a tailwind gives the rain a horizontal speed $u_w$, the external force is still zero, so $\dot{v} = -(\lambda/m)v$ is unchanged.
+\end{steps}
+Pinpoint the invalid step, expose it with a limiting case or a change of frame, and repair the result.
+\begin{answer}
+Step 2 applies $F = \dv{(mv)}{t}$ to an open system. That breaks Galilean invariance: boosting by $V_0$ shifts $\dot{m}v$ by $-\lambda V_0$.
+
+\emph{Test:} set $u_w = v$. Rain already moving with the car cannot slow it, yet step 4 says it does.
+
+\emph{Repair:} what matters is the rain's velocity relative to the car, so $m\dot{v} = \lambda(u_w - v)$. This reduces to step 3 only when $u_w = 0$.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The growing raindrop}
+A raindrop of mass $m(t)$ falls vertically through stationary mist, gaining mass at a constant rate $\dot{m} = \lambda > 0$. An AI writes:
+\begin{steps}
+\item By Newton's second law, $mg = \dv{(mv)}{t} = m\dot{v} + \lambda v$.
+\item So $\dot{v} = g - (\lambda/m)v$.
+\end{steps}
+\begin{parts}
+\item Surprisingly, the final equation \emph{is} right in the rest frame of the mist. Explain why the derivation is still not allowed, by viewing it from a frame moving vertically at constant velocity $V_0$.
+\item Now let the mist be blown downward at constant speed $u_w$. Derive the correct equation.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Under $v \to v - V_0$ the expression $m\dot{v} + \lambda v$ shifts by $-\lambda V_0$, so it cannot equal a frame-independent force in every inertial frame. It worked only because the incoming mist happened to have zero velocity in this frame.
+\item The mist arrives with velocity $u_w - v$ relative to the drop, so $m\dot{v} = mg + \lambda(u_w - v)$. This depends only on a velocity difference, which every inertial observer agrees on.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{A movable wedge with friction}
+\emph{AI and Python are allowed. What counts is your verification, not your code.}
+
+A block of mass $m$ slides down a wedge of mass $M$ and angle $\alpha$ that is free to move on a frictionless floor. This time there is kinetic friction $\mu_k$ between the block and the wedge. Simulate the motion. Before trusting your plots, check three things:
+\begin{parts}
+\item With $\mu_k = 0$, the wedge's acceleration must have magnitude $\frac{mg\sin\alpha\cos\alpha}{M + m\sin^2\alpha}$, to one part in $10^6$.
+\item The total horizontal momentum must stay zero even when $\mu_k > 0$.
+\item $T + V$ must fall at exactly the rate $\mu_k N\dot{s}$, where $\dot{s}$ is the speed of the block relative to the wedge.
+\end{parts}
+\begin{answer}
+What a correct simulation shows:
+\begin{parts}
+\item Agreement with the frictionless formula. If it fails here, nothing later can be trusted.
+\item Friction between block and wedge is internal to the pair, so the horizontal momentum is zero throughout.
+\item $\dv{(T+V)}{t} = -\mu_k N\dot{s} \le 0$. The relative slip speed matters, not the speed seen in the laboratory.
+\end{parts}
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{When is this force conservative?}
+The force $\vb{F} = (y^2 + 2axz)\,\vu{i} + 2xy\,\vu{j} + (x^2 + bz)\,\vu{k}$ is conservative for
+\begin{choices}
+\item $a = 1$, $b = 1$ only
+\item $a = 1$ and any $b$
+\item $a = 2$ and any $b$
+\item any $a$ with $b = 0$
+\end{choices}
+For the conservative case with $b = 4$, find the work done from the origin to $(1,1,1)$.
+\begin{answer}
+\textbf{(b)}. The $y$-component of $\grad\times\vb{F}$ is $2ax - 2x$, which vanishes only for $a = 1$. The other components are zero anyway, and $bz\,\vu{k}$ is conservative by itself.
+
+With $V = -(xy^2 + x^2z + \tfrac{1}{2}bz^2)$, the work is $1 + 1 + 2 = 4$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{How far does the wedge move?}
+A block of mass $m$ slides down the frictionless face of a wedge of mass $3m$ and angle $30^\circ$, which is free to slide on a frictionless floor. Both start from rest. How far has the wedge moved when the block has descended a height of 1.0~m?
+\begin{answer}
+No horizontal external force acts, so the centre of mass does not move horizontally. The block moves $h\cot\alpha$ relative to the wedge, so the wedge moves
+\[ \frac{m}{M+m}\,h\cot\alpha = \tfrac{1}{4}(1.0\units{m})\cot 30^\circ = 0.43\units{m}. \]
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Energy available in a collision}
+A particle of mass $m$ and kinetic energy $T$ strikes a particle of mass $3m$ at rest. The largest fraction of $T$ that can be converted into internal energy is
+\begin{choices}
+\item $1/4$
+\item $1/3$
+\item $2/3$
+\item $3/4$
+\end{choices}
+\begin{answer}
+\textbf{(d)}. The energy of the centre-of-mass motion, $T/4$, cannot be lost. The rest, $\tfrac{1}{2}\mu v^2$ with $\mu = \tfrac{3}{4}m$, is $\tfrac{3}{4}T$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{When does a rocket have the most momentum?}
+A rocket starts from rest in free space with mass $m_0$ and constant exhaust speed $u$. At what remaining mass is the \emph{momentum} of the rocket largest, and how fast is it then moving?
+\begin{answer}
+The momentum is $p = mu\ln(m_0/m)$, so
+\[ \dv{p}{m} = u\left[\ln\frac{m_0}{m} - 1\right] = 0 \quad\text{at}\quad m = \frac{m_0}{e} \approx 0.37\,m_0, \]
+where $v = u$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{A disc rocking in a trough}
+A uniform disc of radius $a$ rolls without slipping near the bottom of a fixed cylindrical trough of radius $R > a$. The angular frequency of small oscillations is
+\begin{choices}
+\item $\sqrt{\dfrac{g}{R-a}}$
+\item $\sqrt{\dfrac{2g}{3(R-a)}}$
+\item $\sqrt{\dfrac{2g}{3R}}$
+\item $\sqrt{\dfrac{g}{2(R-a)}}$
+\end{choices}
+\begin{answer}
+\textbf{(b)}. The centre moves on a circle of radius $R - a$, and rolling adds half as much kinetic energy again: $T = \tfrac{3}{4}m(R-a)^2\dot{\theta}^2$ and $V \approx \tfrac{1}{2}mg(R-a)\theta^2$. Setting $\dv{(T+V)}{t} = 0$ gives $\omega^2 = \frac{2g}{3(R-a)}$.
+\end{answer}
+\end{question}
+\begin{note}
+For real papers, past CSIR NET, GATE, JEST and TIFR questions are collected by topic at \href{https://snboseplc.com/classical-mechanics-csir-net-gate-jest-and-tifr-gs-questions/}{snboseplc.com}.
+\end{note}
+\end{questions}

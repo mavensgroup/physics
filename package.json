@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc -b",
-    "check:arch": "node --test scripts/architecture-rules.test.mjs && node scripts/verify-architecture.mjs",
+    "check:arch": "node --test scripts/architecture-rules.test.mjs scripts/questions.test.mjs && node scripts/verify-architecture.mjs",
     "check": "npm run check:arch && npm run typecheck",
     "build": "npm run check && vite build",
     "preview": "vite preview"
