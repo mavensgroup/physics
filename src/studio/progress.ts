@@ -39,6 +39,89 @@ export function loadCompletedKeys(): Set<string> {
   }
 }
 
+/** One committed or pending prediction. */
+export interface Answer {
+  choiceId: string;
+  committed: boolean;
+}
+
+export interface LogEntry {
+  /** ISO date and time. */
+  at: string;
+  summary: string;
+  detail: string;
+}
+
+/** Everything a student has done in one lab. */
+export interface LabRecord {
+  answers: Readonly<Record<string, Answer>>;
+  entries: ReadonlyArray<LogEntry>;
+}
+
+export const EMPTY_RECORD: LabRecord = { answers: {}, entries: [] };
+
+const LAB_PREFIX = "course-hub:lab:";
+export const labRecordKey = (courseId: string, labId: string) => `${LAB_PREFIX}${courseId}/${labId}`;
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+
+export function loadLabRecord(key: string): LabRecord {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? "null");
+    if (!isObject(parsed)) return EMPTY_RECORD;
+    const answers: Record<string, Answer> = {};
+    if (isObject(parsed.answers)) {
+      for (const [id, a] of Object.entries(parsed.answers)) {
+        if (isObject(a) && typeof a.choiceId === "string") {
+          answers[id] = { choiceId: a.choiceId, committed: a.committed === true };
+        }
+      }
+    }
+    const entries = Array.isArray(parsed.entries)
+      ? parsed.entries.filter(
+          (e): e is LogEntry =>
+            isObject(e) &&
+            typeof e.at === "string" &&
+            typeof e.summary === "string" &&
+            typeof e.detail === "string",
+        )
+      : [];
+    return { answers, entries };
+  } catch {
+    return EMPTY_RECORD;
+  }
+}
+
+/** Returns false when the browser refuses to store it (private mode, or storage is full). */
+export function saveLabRecord(key: string, record: LabRecord): boolean {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(record));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearLab(courseId: string, labId: string): void {
+  try {
+    window.localStorage.removeItem(labRecordKey(courseId, labId));
+    const rest = [...loadCompletedKeys()].filter((k) => k !== `${courseId}:${labId}`);
+    window.localStorage.setItem(COMPLETED_KEY, JSON.stringify(rest));
+  } catch {
+    // Nothing was stored, so there is nothing to clear
+  }
+}
+
+/** Removes every trace of the student: all labs, progress marks, name and roll number. */
+export function clearAllWork(): void {
+  try {
+    const keys = Object.keys(window.localStorage).filter((k) => k.startsWith(LAB_PREFIX));
+    for (const k of [...keys, PROFILE_KEY, COMPLETED_KEY]) window.localStorage.removeItem(k);
+  } catch {
+    // Nothing was stored, so there is nothing to clear
+  }
+}
+
 export function markCompleted(courseId: string, labId: string): Set<string> {
   const next = loadCompletedKeys();
   next.add(`${courseId}:${labId}`);

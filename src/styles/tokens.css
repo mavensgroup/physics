@@ -87,6 +87,7 @@
   --phys-muted: #67676c;
 
   --shadow-menu: 0 12px 40px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --scrim: rgba(0, 0, 0, 0.32);
 }
 
 [data-theme="dark"] {
@@ -123,4 +124,5 @@
   --phys-muted: #a1a1a8;
 
   --shadow-menu: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --scrim: rgba(0, 0, 0, 0.6);
 }

@@ -1,12 +1,9 @@
+import type { ReactNode } from "react";
 import { MathTex } from "../MathTex";
+import type { Answer } from "../progress";
 import type { AnyMechanicsLab, ParamRecord } from "../types";
 import { Typeset } from "../Typeset";
 import { Button } from "../ui/Button";
-
-export interface Answer {
-  choiceId: string;
-  committed: boolean;
-}
 
 export function PredictView({
   lab,
@@ -14,12 +11,14 @@ export function PredictView({
   onPick,
   onCommit,
   onTest,
+  footer,
 }: {
   lab: AnyMechanicsLab;
   answers: Readonly<Record<string, Answer>>;
   onPick: (challengeId: string, choiceId: string) => void;
   onCommit: (challengeId: string) => void;
   onTest: (patch: Partial<ParamRecord>) => void;
+  footer?: ReactNode;
 }) {
   return (
     <div className="reading-column">
@@ -73,6 +72,7 @@ export function PredictView({
           </article>
         );
       })}
+      {footer && <div className="reading-footer">{footer}</div>}
     </div>
   );
 }

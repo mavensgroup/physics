@@ -1,11 +1,22 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { labHref } from "../../routing";
 import { GlobalBar, PageHeader, TabBar } from "../Chrome";
-import { loadStudentProfile, markCompleted, saveStudentProfile, type StudentProfile } from "../progress";
+import {
+  clearAllWork,
+  clearLab,
+  loadStudentProfile,
+  markCompleted,
+  saveStudentProfile,
+  type Answer,
+  type LogEntry,
+  type StudentProfile,
+} from "../progress";
 import type { AnyMechanicsLab, CourseManifest, ParamRecord } from "../types";
-import { LogView, type LogEntry } from "./LogView";
-import { PredictView, type Answer } from "./PredictView";
+import { ClearWork } from "./ClearWork";
+import { formatTime, LogView } from "./LogView";
+import { PredictView } from "./PredictView";
 import { TheoryView } from "./TheoryView";
+import { useLabRecord } from "./useLabRecord";
 import { useLectureMode } from "./useLectureMode";
 import { Workbench } from "./Workbench";
 
@@ -25,10 +36,20 @@ export function LabStudio({
     () => ({ ...lab.defaultParams, ...lab.steps?.[0]?.patch }) as ParamRecord,
   );
   const [stepIndex, setStepIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, Answer>>({});
-  const [entries, setEntries] = useState<LogEntry[]>([]);
+  const { record: work, saved, update, forget } = useLabRecord(course.id, lab.id);
+  const { entries } = work;
   const [profile, setProfile] = useState<StudentProfile>(loadStudentProfile);
   const [lecture, setLecture] = useLectureMode();
+
+  // Ignore saved answers to questions or choices that have since been edited out of the lab
+  const answers = useMemo(() => {
+    const current: Record<string, Answer> = {};
+    for (const ch of lab.challenges) {
+      const a = work.answers[ch.id];
+      if (a && ch.choices.some((c) => c.id === a.choiceId)) current[ch.id] = a;
+    }
+    return current;
+  }, [lab, work.answers]);
 
   const isDemo = lab.kind === "demo";
   const tabs = [
@@ -46,23 +67,42 @@ export function LabStudio({
   }, [tab, setLecture]);
 
   const record = useCallback(
-    (entry: Omit<LogEntry, "timestamp">) => {
-      const timestamp = new Date().toLocaleTimeString("en-GB", { hour12: false });
-      setEntries((prev) => [{ timestamp, ...entry }, ...prev]);
+    (entry: Omit<LogEntry, "at">, answered?: Record<string, Answer>) => {
+      update((w) => ({
+        answers: { ...w.answers, ...answered },
+        entries: [{ at: new Date().toISOString(), ...entry }, ...w.entries],
+      }));
       markCompleted(course.id, lab.id);
     },
-    [course.id, lab.id],
+    [course.id, lab.id, update],
   );
 
   const commit = (challengeId: string) => {
     const challenge = lab.challenges.find((c) => c.id === challengeId);
     const answer = answers[challengeId];
     if (!challenge || !answer) return;
-    setAnswers((prev) => ({ ...prev, [challengeId]: { ...answer, committed: true } }));
     const verdict = answer.choiceId === challenge.correctId ? "Verified" : "Revised after check";
     const chosen = challenge.choices.find((c) => c.id === answer.choiceId)?.text ?? answer.choiceId;
-    record({ summary: `Prediction, ${challenge.kicker}: ${verdict}`, detail: `Committed to: "${chosen}"` });
+    record(
+      { summary: `${challenge.kicker}: ${verdict}`, detail: `Committed to: "${chosen}"` },
+      { [challengeId]: { ...answer, committed: true } },
+    );
   };
+
+  const hasWork = entries.length > 0 || Object.keys(answers).length > 0;
+  const clearWork = (hasWork || profile.name || profile.rollNo) && (
+    <ClearWork
+      onClearLab={() => {
+        clearLab(course.id, lab.id);
+        forget();
+      }}
+      onClearAll={() => {
+        clearAllWork();
+        forget();
+        setProfile(loadStudentProfile());
+      }}
+    />
+  );
 
   const downloadLog = () => {
     const lines = [
@@ -73,7 +113,7 @@ export function LabStudio({
       `- **Exported:** ${new Date().toISOString()}`,
       "",
       "## Recorded predictions and observations",
-      ...entries.map((l, i) => `${i + 1}. **[${l.timestamp}] ${l.summary}**  \n   ${l.detail}`),
+      ...entries.map((l, i) => `${i + 1}. **[${formatTime(l.at)}] ${l.summary}**  \n   ${l.detail}`),
       "",
     ];
     const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" }));
@@ -107,12 +147,13 @@ export function LabStudio({
           <PredictView
             lab={lab}
             answers={answers}
-            onPick={(id, choiceId) => setAnswers((prev) => ({ ...prev, [id]: { choiceId, committed: false } }))}
+            onPick={(id, choiceId) => update((w) => ({ ...w, answers: { ...w.answers, [id]: { choiceId, committed: false } } }))}
             onCommit={commit}
             onTest={(patch) => {
               setParams((prev) => ({ ...prev, ...patch }) as ParamRecord);
               window.location.hash = hrefFor("workbench");
             }}
+            footer={hasWork && clearWork}
           />
         )}
         {tab === "theory" && <TheoryView sections={lab.notes} />}
@@ -126,6 +167,8 @@ export function LabStudio({
               saveStudentProfile(next);
             }}
             onDownload={downloadLog}
+            saved={saved}
+            footer={clearWork}
           />
         )}
       </main>

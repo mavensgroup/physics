@@ -1,31 +1,39 @@
-import type { StudentProfile } from "../progress";
+import type { ReactNode } from "react";
+import type { LogEntry, StudentProfile } from "../progress";
 import { Typeset } from "../Typeset";
 import { Button } from "../ui/Button";
 
-export interface LogEntry {
-  timestamp: string;
-  summary: string;
-  detail: string;
-}
+export const formatTime = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 export function LogView({
   entries,
   profile,
   onProfile,
   onDownload,
+  saved,
+  footer,
 }: {
   entries: ReadonlyArray<LogEntry>;
   profile: StudentProfile;
   onProfile: (patch: Partial<StudentProfile>) => void;
   onDownload: () => void;
+  /** False when this browser refuses to keep the work. */
+  saved: boolean;
+  footer?: ReactNode;
 }) {
   return (
     <article className="log">
       <h2>Verification report</h2>
       <p className="no-print">
-        Your name and roll number are saved in this browser only. Export the report as a PDF or
+        Your answers, log and details are saved in this browser only. Export the report as a PDF or
         Markdown file to submit it.
       </p>
+      {!saved && (
+        <p className="notice no-print" data-tone="warn" role="alert">
+          This browser isn’t saving your work. Export your report before you leave this page.
+        </p>
+      )}
 
       <div className="profile">
         <label className="text-field">
@@ -63,7 +71,7 @@ export function LogView({
               <tbody>
                 {entries.map((e, i) => (
                   <tr key={i}>
-                    <td>{e.timestamp}</td>
+                    <td>{formatTime(e.at)}</td>
                     <td><Typeset text={e.summary} /></td>
                     <td><Typeset text={e.detail} /></td>
                   </tr>
@@ -73,6 +81,7 @@ export function LogView({
           </div>
         </>
       )}
+      {footer && <div className="reading-footer no-print">{footer}</div>}
     </article>
   );
 }

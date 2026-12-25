@@ -27,8 +27,12 @@ const STORAGE_KEY = "cmech-studio:appearance";
 
 function readInitialAppearance(): Appearance {
   if (typeof window === "undefined") return "light";
-  const saved = window.localStorage.getItem(STORAGE_KEY);
-  if (saved === "light" || saved === "dark") return saved;
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // Storage is blocked: follow the system setting
+  }
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
@@ -61,7 +65,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", appearance);
-    window.localStorage.setItem(STORAGE_KEY, appearance);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, appearance);
+    } catch {
+      // Storage is blocked: the choice lasts until the page closes
+    }
     setPalette(readComputedPalette());
   }, [appearance]);
 

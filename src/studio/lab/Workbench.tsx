@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { LogEntry } from "../progress";
 import type { AnyMechanicsLab, ParamRecord } from "../types";
 import { Typeset } from "../Typeset";
 import { withMinus, withUnit } from "../typesetText";
@@ -7,7 +8,6 @@ import { ToggleGroup } from "../ui/ToggleGroup";
 import { ControlPanel } from "./ControlPanel";
 import { Figure } from "./Figure";
 import { GuidePanel } from "./GuidePanel";
-import type { LogEntry } from "./LogView";
 import { useSimulation } from "./useSimulation";
 
 const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -29,7 +29,7 @@ export function Workbench({
   onStepIndex: (index: number) => void;
   lecture: boolean;
   onLecture: (on: boolean) => void;
-  onRecord: (entry: Omit<LogEntry, "timestamp">) => void;
+  onRecord: (entry: Omit<LogEntry, "at">) => void;
 }) {
   const steps = lab.steps ?? [];
   const activeStep = steps[stepIndex];
