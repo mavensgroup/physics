@@ -8,7 +8,7 @@ export function CourseHubHome({ courses }: { courses: ReadonlyArray<CourseManife
   const completed = [...loadCompletedKeys()];
 
   return (
-    <>
+    <div className="home">
       <GlobalBar courses={courses} />
       <main className="page">
         <header className="hero">
@@ -37,6 +37,6 @@ export function CourseHubHome({ courses }: { courses: ReadonlyArray<CourseManife
           </a>
         </footer>
       </main>
-    </>
+    </div>
   );
 }

@@ -4,6 +4,8 @@
 :root {
   /* Inter is bundled, so the site and its figures look the same on every device. */
   --font-sans: "Inter Variable", system-ui, sans-serif;
+  /* The home page shares the typeface and text sizes of the MAVENs group site it is linked from. */
+  --font-group: "Fira Sans Extra Condensed", var(--font-sans);
 
   /* Seven text sizes, three weights */
   --text-display: clamp(2.5rem, 1.5rem + 4vw, 4.25rem);
@@ -14,9 +16,15 @@
   --text-label: 0.875rem;
   --text-caption: 0.8125rem;
   --text-sub: 0.72em;
+  --text-group-title: clamp(2.75rem, 2rem + 2.6vw, 3.625rem);
+  --text-group-lead: 1.4375rem;
+  --text-group-heading: 1.375rem;
+  --text-group-body: 1.15625rem;
+  --light: 300;
   --regular: 400;
   --medium: 500;
   --semibold: 600;
+  --bold: 700;
 
   /* Spacing, on a 4px grid */
   --s1: 0.25rem;

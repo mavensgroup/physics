@@ -1,8 +1,11 @@
-/* Home and course pages */
+/* Home page: set in the group's typeface, so it reads as one site with the MAVENs pages */
+.home { font-family: var(--font-group); font-weight: var(--light); }
+.home .brand { font-size: var(--text-group-heading); font-weight: var(--bold); }
 
 .hero { padding: var(--s6) 0 var(--s7); text-align: center; }
-.hero h1 { margin-top: var(--s3); font-size: var(--text-display); letter-spacing: -0.035em; line-height: 1.05; }
-.hero .lead { max-width: 38rem; margin: var(--s4) auto 0; text-wrap: balance; }
+.hero h1 { margin-top: var(--s1); font-size: var(--text-group-title); font-weight: var(--light); letter-spacing: 0; line-height: 1.15; }
+.hero .kicker { font-size: var(--text-group-body); }
+.hero .lead { max-width: 38rem; margin: var(--s3) auto 0; font-size: var(--text-group-lead); text-wrap: balance; }
 
 .course-list, .rows, .units, .unit-labs, .lab-grid { list-style: none; }
 .rows, .units { margin-top: var(--s4); border-top: 1px solid var(--line); }
@@ -33,13 +36,13 @@
 .course-cover [data-role="accent"] { stroke: var(--ink-muted); stroke-dasharray: 4 4; }
 
 .course-body { display: flex; flex-direction: column; gap: var(--s2); flex: 1; padding: 1.25rem; }
-.course-body h3 { font-size: var(--text-heading); letter-spacing: -0.02em; color: var(--accent); }
-.course-body p { font-size: var(--text-label); color: var(--ink-soft); }
+.course-body h3 { font-size: var(--text-group-heading); font-weight: var(--regular); letter-spacing: 0; line-height: 1.3; color: var(--accent); }
+.course-body p { font-size: var(--text-group-body); color: var(--ink-soft); }
 .course-body .course-facts { margin-top: auto; padding-top: var(--s2); color: var(--ink-muted); }
 .course-card:hover h3 { text-decoration: underline; text-underline-offset: 0.15em; }
 .course-card:hover [data-role="primary"] { stroke: var(--accent); }
 
-.credit { margin-top: var(--s8); text-align: center; font-size: var(--text-label); color: var(--ink-muted); }
+.credit { margin-top: var(--s8); text-align: center; font-size: var(--text-group-body); color: var(--ink-muted); }
 .credit a { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--target); transition: color var(--fast) var(--ease); }
 .credit a:hover { color: var(--ink); }
 
