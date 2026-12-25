@@ -23,6 +23,10 @@
 .course-row .icon { grid-column: 2; grid-row: 1 / span 4; font-size: var(--text-heading); color: var(--ink-muted); }
 .course-row:hover h3 { color: var(--accent); }
 
+.credit { margin-top: var(--s8); font-size: var(--text-label); color: var(--ink-muted); }
+.credit a { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--target); transition: color var(--fast) var(--ease); }
+.credit a:hover { color: var(--ink); }
+
 .block + .block { margin-top: var(--s8); }
 
 .row-link {

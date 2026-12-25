@@ -4,16 +4,7 @@ import { useAppearance } from "../theme/ThemeProvider";
 import type { CourseManifest } from "./types";
 import { Typeset } from "./Typeset";
 import { IconButton } from "./ui/Button";
-
-function BrandMark() {
-  return (
-    <svg className="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <ellipse cx="12" cy="12" rx="9.5" ry="5.4" transform="rotate(-24 12 12)" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="8.4" cy="13.6" r="1.8" fill="var(--accent)" />
-      <circle cx="17.8" cy="8.7" r="1.4" fill="currentColor" />
-    </svg>
-  );
-}
+import { GroupLogo } from "./ui/GroupLogo";
 
 function CourseSwitcher({ courses, current }: { courses: ReadonlyArray<CourseManifest>; current?: CourseManifest }) {
   const [open, setOpen] = useState(false);
@@ -75,9 +66,9 @@ export function GlobalBar({
   return (
     <header className="global-bar">
       <div className={wide ? "bar-inner bar-wide" : "bar-inner"}>
-        <a href={homeHref} className="brand" data-compact={currentCourse ? "" : undefined} aria-label="Teaching Hub home">
-          <BrandMark />
-          <span>Teaching Hub</span>
+        <a href={homeHref} className="brand" data-compact={currentCourse ? "" : undefined} aria-label="Physics Courses home">
+          <GroupLogo />
+          <span>Physics Courses</span>
         </a>
         {currentCourse && (
           <>

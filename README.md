@@ -1,4 +1,4 @@
-# Physics Teaching Hub (`course-hub`)
+# Physics Courses (`course-hub`)
 
 Unified, static multi-course hub for **Dr. Rudra Banerjee (Department of Physics & Nanotechnology, SRMIST)** — hosting lecture notes PDFs, 2027 AI-resilient question banks, guided classroom demos, and prediction-gated numerical workbenches on **GitHub Pages** at zero cost.
 

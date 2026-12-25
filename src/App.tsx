@@ -90,7 +90,7 @@ function CurrentPage() {
   const lab = loaded && "labs" in loaded ? loaded.labs.find((l) => l.id === route.labId) : undefined;
 
   useEffect(() => {
-    document.title = [lab?.title, course?.title, "Physics Teaching Hub"].filter(Boolean).join(" · ");
+    document.title = [lab?.title, course?.title, "Physics Courses"].filter(Boolean).join(" · ");
   }, [course, lab]);
 
   if (!route.courseId && route.valid) return <CourseHubHome courses={COURSES} />;
