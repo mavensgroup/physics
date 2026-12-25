@@ -108,6 +108,7 @@ function CurrentPage() {
           key={`${course.id}/${lab.id}`}
           course={course}
           allCourses={COURSES}
+          labs={loaded.labs}
           lab={lab}
           tab={route.tab}
         />

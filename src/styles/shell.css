@@ -56,7 +56,22 @@
   border-bottom: 1px solid var(--line);
 }
 
-.tab-bar .bar-inner { gap: var(--s5); overflow-x: auto; scrollbar-width: none; }
+.tab-bar .bar-inner { justify-content: space-between; gap: var(--s6); }
+.tabs { display: flex; gap: var(--s5); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+
+.tab-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-label);
+  font-weight: var(--semibold);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--fast) var(--ease), visibility var(--fast);
+}
+
+.tab-title[data-visible] { opacity: 1; visibility: visible; }
 
 .tab {
   display: inline-flex;
@@ -97,6 +112,16 @@
 .message h1 { font-size: var(--text-title); }
 
 @media (max-width: 640px) {
+  /* No room beside the tabs: hang the title below them, out of the layout so nothing jumps */
+  .tab-title {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: var(--s1) var(--gutter) var(--s2);
+    border-bottom: 1px solid var(--line);
+    background: var(--page-bg);
+  }
   .page { padding-top: var(--s6); }
   .brand[data-compact] span { display: none; }
 }

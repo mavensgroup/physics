@@ -97,29 +97,57 @@ export function GlobalBar({
   );
 }
 
-/** Tabs are links, so every tab has its own address and the Back button works. */
+const PAGE_TITLE_ID = "page-title";
+
+/** True once the page's main heading has scrolled up behind the tab bar. */
+function useTitleHidden(): boolean {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const heading = document.getElementById(PAGE_TITLE_ID);
+    if (!heading) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => entry && setHidden(!entry.isIntersecting && entry.boundingClientRect.top < 48),
+      { rootMargin: "-48px 0px 0px 0px" },
+    );
+    observer.observe(heading);
+    return () => observer.disconnect();
+  }, []);
+  return hidden;
+}
+
+/**
+ * Tabs are links, so every tab has its own address and the Back button works.
+ * The bar stays in view, and takes over the page title when the heading scrolls away.
+ */
 export function TabBar({
-  label,
+  title,
   tabs,
   current,
   hrefFor,
   wide,
 }: {
-  label: string;
+  title: string;
   tabs: ReadonlyArray<{ id: string; label: string; count?: number }>;
   current: string;
   hrefFor: (id: string) => string;
   wide?: boolean;
 }) {
+  const titleHidden = useTitleHidden();
   return (
-    <nav className="tab-bar" aria-label={label}>
+    <nav className="tab-bar" aria-label={title}>
       <div className={wide ? "bar-inner bar-wide" : "bar-inner"}>
-        {tabs.map((t) => (
-          <a key={t.id} href={hrefFor(t.id)} className="tab" aria-current={t.id === current ? "page" : undefined}>
-            {t.label}
-            {t.count ? <small>{t.count}</small> : null}
-          </a>
-        ))}
+        <div className="tabs">
+          {tabs.map((t) => (
+            <a key={t.id} href={hrefFor(t.id)} className="tab" aria-current={t.id === current ? "page" : undefined}>
+              {t.label}
+              {t.count ? <small>{t.count}</small> : null}
+            </a>
+          ))}
+        </div>
+        {/* Repeats the h1 for sighted readers only */}
+        <p className="tab-title" data-visible={titleHidden || undefined} aria-hidden="true">
+          <Typeset text={title} />
+        </p>
       </div>
     </nav>
   );
@@ -129,7 +157,7 @@ export function PageHeader({ kicker, title, lead }: { kicker: string; title: str
   return (
     <header className="page-header">
       <p className="kicker"><Typeset text={kicker} /></p>
-      <h1><Typeset text={title} /></h1>
+      <h1 id={PAGE_TITLE_ID}><Typeset text={title} /></h1>
       <p className="lead"><Typeset text={lead} /></p>
     </header>
   );

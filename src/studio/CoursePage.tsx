@@ -121,7 +121,7 @@ export function CoursePage({
     <>
       <GlobalBar courses={allCourses} currentCourse={course} />
       <TabBar
-        label={course.title}
+        title={course.title}
         tabs={tabs}
         current={tab}
         hrefFor={(id) => courseHref(course.id, id === "syllabus" ? undefined : id)}

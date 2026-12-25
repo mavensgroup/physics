@@ -6,6 +6,7 @@ const PATHS = {
   expand: "M4.5 9.5v-5h5M19.5 14.5v5h-5M14.5 4.5h5v5M9.5 19.5h-5v-5",
   collapse: "M9.5 4.5v5h-5M14.5 19.5v-5h5M19.5 9.5h-5v-5M4.5 14.5h5v5",
   chevronDown: "M7 10l5 5 5-5",
+  chevronLeft: "M14 7l-5 5 5 5",
   chevronRight: "M10 7l5 5-5 5",
   external: "M8 16L16.5 7.5M9.5 7.5h7v7",
   check: "M5.5 12.5l4.2 4.2 8.8-9.4",

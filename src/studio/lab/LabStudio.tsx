@@ -13,6 +13,7 @@ import {
 } from "../progress";
 import type { AnyMechanicsLab, CourseManifest, ParamRecord } from "../types";
 import { ClearWork } from "./ClearWork";
+import { LabPager } from "./LabPager";
 import { formatTime, LogView } from "./LogView";
 import { PredictView } from "./PredictView";
 import { TheoryView } from "./TheoryView";
@@ -24,11 +25,13 @@ import { Workbench } from "./Workbench";
 export function LabStudio({
   course,
   allCourses,
+  labs,
   lab,
   tab: requestedTab,
 }: {
   course: CourseManifest;
   allCourses: ReadonlyArray<CourseManifest>;
+  labs: ReadonlyArray<AnyMechanicsLab>;
   lab: AnyMechanicsLab;
   tab?: string;
 }) {
@@ -127,7 +130,7 @@ export function LabStudio({
   return (
     <>
       {!lecture && <GlobalBar courses={allCourses} currentCourse={course} wide />}
-      {!lecture && <TabBar label={lab.title} tabs={tabs} current={tab} hrefFor={hrefFor} wide />}
+      {!lecture && <TabBar title={lab.title} tabs={tabs} current={tab} hrefFor={hrefFor} wide />}
       <main className="page page-wide">
         {!lecture && <PageHeader kicker={lab.unit} title={lab.title} lead={lab.subtitle} />}
 
@@ -171,6 +174,7 @@ export function LabStudio({
             footer={clearWork}
           />
         )}
+        {!lecture && <LabPager course={course} labs={labs} lab={lab} />}
       </main>
     </>
   );
