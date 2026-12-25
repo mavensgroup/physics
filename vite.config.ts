@@ -10,6 +10,9 @@ import { questionsPlugin } from "./scripts/questions.mjs";
 export default defineConfig({
   base: "./",
   plugins: [coursesPlugin(), questionsPlugin(), react()],
+  server: {
+    watch: { ignored: ["**/Courses/*/notes/**"] },
+  },
   build: {
     target: "es2022",
     sourcemap: false,

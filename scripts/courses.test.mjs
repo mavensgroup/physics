@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import { checkCourse } from "./courses.mjs";
+import { checkCourse, updatePdfs } from "./courses.mjs";
 
 const info = (extra = {}) => ({
   id: "c",
@@ -33,4 +36,29 @@ test("only warns about files the site does not use", () => {
   const r = checkCourse("Courses/C", files("old.pdf", "todo.txt"), info());
   assert.equal(r.errors.length, 0);
   assert.equal(r.warnings.length, 2);
+});
+
+test("copies a newly compiled PDF out of notes/, but never a half-written or older one", async () => {
+  const root = mkdtempSync(join(tmpdir(), "courses-"));
+  try {
+    const dir = join(root, "C");
+    mkdirSync(join(dir, "notes"), { recursive: true });
+    writeFileSync(join(dir, "course.ts"), 'export default { id: "c", reading: [{ file: "n.pdf" }], units: [] };');
+    const put = (path, text, seconds) => {
+      writeFileSync(join(dir, path), text);
+      utimesSync(join(dir, path), seconds, seconds);
+    };
+    const published = () => readFileSync(join(dir, "n.pdf"), "utf8");
+    put("n.pdf", "old %%EOF", 1000);
+    put("notes/n.pdf", "half", 2000);
+    assert.deepEqual(await updatePdfs(root), []);
+    put("notes/n.pdf", "new %%EOF", 2000);
+    assert.equal((await updatePdfs(root)).length, 1);
+    assert.equal(published(), "new %%EOF");
+    put("notes/n.pdf", "stale %%EOF", 500);
+    assert.deepEqual(await updatePdfs(root), []);
+    assert.equal(published(), "new %%EOF");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -3,3 +3,10 @@ dist
 .DS_Store
 *.local
 *.tsbuildinfo
+
+# Private: the LaTeX source of each course's notes stays on this computer
+Courses/*/notes/
+
+# Editor leftovers
+.*.sw?
+*~

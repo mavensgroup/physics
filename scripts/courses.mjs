@@ -1,5 +1,5 @@
 // Checks the folders in Courses/ and puts their PDFs on the site.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -74,6 +74,31 @@ export async function readCourses(root = ROOT) {
   return courses;
 }
 
+/**
+ * Brings each course's PDF up to date with the one last compiled in its private notes/ folder.
+ * Returns the files it replaced.
+ */
+export async function updatePdfs(root = ROOT) {
+  const updated = [];
+  for (const { name, dir, info } of await readCourses(root)) {
+    for (const { file } of info?.reading ?? []) {
+      const compiled = join(dir, "notes", file);
+      const published = join(dir, file);
+      if (!existsSync(compiled)) continue;
+      const fresh = readFileSync(compiled);
+      // LaTeX may still be writing: a finished PDF ends with this marker
+      if (!fresh.subarray(-1024).includes("%%EOF")) continue;
+      if (existsSync(published)) {
+        if (statSync(compiled).mtimeMs <= statSync(published).mtimeMs) continue;
+        if (fresh.equals(readFileSync(published))) continue;
+      }
+      copyFileSync(compiled, published);
+      updated.push(`${name}/${file}`);
+    }
+  }
+  return updated;
+}
+
 export async function checkCourses() {
   const courses = await readCourses();
   const results = courses.map((c) => checkCourse(c.name, c.files, c.info));
@@ -92,7 +117,10 @@ export function coursesPlugin() {
   return {
     name: "courses",
     configureServer(server) {
-      checkCourses().then(({ errors, warnings }) => [...errors, ...warnings].forEach((m) => server.config.logger.warn(m)));
+      updatePdfs()
+        .then((files) => files.forEach((f) => server.config.logger.info(`Updated ${f} from notes/`)))
+        .then(checkCourses)
+        .then(({ errors, warnings }) => [...errors, ...warnings].forEach((m) => server.config.logger.warn(m)));
       server.middlewares.use(async (req, res, next) => {
         const url = decodeURIComponent((req.url ?? "").split("?")[0]).slice(1);
         const pdf = url.endsWith(".pdf") && (await listed()).find((f) => f.url === url);
