@@ -45,8 +45,6 @@ export function CourseCard({ course, done }: { course: CourseManifest; done: num
         <p>{course.subtitle}</p>
         <p className="course-facts">
           {course.level}
-          <br />
-          {course.units.length} units, {labs} interactive labs, {course.resources.length} PDFs
           {done > 0 && (
             <>
               <br />
