@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { courseHref, labHref } from "../routing";
 import { GlobalBar, PageHeader, TabBar } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
-import type { AnyMechanicsLab, CourseManifest, CourseUnit, SketchLayer } from "./types";
+import type { AnyMechanicsLab, CourseManifest, SketchLayer, UnitReading } from "./types";
 import { Typeset } from "./Typeset";
 import { Icon } from "./ui/Icon";
 
@@ -73,8 +73,13 @@ function LabGrid({
   );
 }
 
-function ReadingLink({ course, unit }: { course: CourseManifest; unit: CourseUnit }) {
-  const { reading } = unit;
+/** "chapter.2" becomes "Chapter 2". Many PDF apps open at page 1, so the link also says where to go. */
+function placeInNotes(destination: string): string {
+  const [kind = "", ...number] = destination.split(".");
+  return `${kind.charAt(0).toUpperCase()}${kind.slice(1)} ${number.join(".")}`;
+}
+
+function ReadingLink({ course, reading }: { course: CourseManifest; reading?: UnitReading }) {
   const resource = course.resources.find((r) => r.id === reading?.resourceId);
   if (!reading || !resource) return null;
   return (
@@ -86,8 +91,7 @@ function ReadingLink({ course, unit }: { course: CourseManifest; unit: CourseUni
         className="row-link"
       >
         <span>
-          Read the notes{reading.topic && `: ${reading.topic}`}
-          <span className="sr-only">, {unit.number}</span>
+          Read {placeInNotes(reading.destination)} of the notes{reading.topic && ` (${reading.topic})`}
         </span>
         <span className="row-end">PDF <Icon name="external" /></span>
       </a>
@@ -159,7 +163,7 @@ export function CoursePage({
                       <h3><Typeset text={u.title} /></h3>
                       <p><Typeset text={u.summary} /></p>
                       <ul className="unit-labs">
-                        <ReadingLink course={course} unit={u} />
+                        <ReadingLink course={course} reading={u.reading} />
                         {u.labIds.map((id) => {
                           const lab = labById.get(id);
                           if (!lab) return null;
