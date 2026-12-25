@@ -24,7 +24,7 @@ export const classicalMechanicsCourse: CourseManifest = {
   title: "Classical Mechanics",
   subtitle:
     "From Newtonian breakdown to Lagrangian symmetries, Hamiltonian phase-space geometry, rigid-body rotations, and Special Relativity — paired with interactive demos and numerical workbenches.",
-  tags: ["Lecture Notes PDF", "Question Bank", "3 Concept Demos", "3 Workbenches"],
+  tags: ["Lecture Notes PDF", "3 Concept Demos", "3 Workbenches"],
   demoCount: 3,
   workbenchCount: 3,
   resources: [
@@ -32,15 +32,8 @@ export const classicalMechanicsCourse: CourseManifest = {
       id: "notes",
       badge: "PDF · Full Book",
       title: "Classical Mechanics Lecture Notes",
-      subtitle: "Units 1–5 complete notes with worked examples, conceptual checks, and numerical exercises.",
+      subtitle: "Units 1–5 with worked examples, exercises, exam practice, and answers at the back.",
       href: "./courses/classical-mechanics/cmech.pdf",
-    },
-    {
-      id: "qb-2027",
-      badge: "PDF · Assessment",
-      title: "Question Bank & Problem Set (Units 1–3)",
-      subtitle: "Conceptual inspection questions, derivation audits, and numerical modeling labs.",
-      href: "./courses/classical-mechanics/CMech_QB_2027.pdf",
     },
   ],
   units: [

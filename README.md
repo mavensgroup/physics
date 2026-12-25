@@ -1,6 +1,6 @@
 # Physics Courses (`course-hub`)
 
-Unified, static multi-course hub for **Dr. Rudra Banerjee (Department of Physics & Nanotechnology, SRMIST)** — hosting lecture notes PDFs, 2027 AI-resilient question banks, guided classroom demos, and prediction-gated numerical workbenches on **GitHub Pages** at zero cost.
+Unified, static multi-course hub for **Dr. Rudra Banerjee (Department of Physics & Nanotechnology, SRMIST)** — hosting lecture notes PDFs with exercises and answers, guided classroom demos, and prediction-gated numerical workbenches on **GitHub Pages** at zero cost.
 
 ## Directory Architecture
 
@@ -9,7 +9,7 @@ shared template decides how every lab looks. No lab or course has its own view.
 
 ```text
 course-hub/
-├── public/courses/<course-id>/   # Compiled lecture notes & question bank PDFs
+├── public/courses/<course-id>/   # Compiled lecture notes, exercises included
 ├── src/
 │   ├── courses/                  # CONTENT  Course manifests (units, PDFs, lazy loader)
 │   ├── labs/<course-id>/         # CONTENT  Demos & workbenches as pure data and physics
