@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Icon, type IconName } from "./Icon";
 
 type NativeProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "type">;
@@ -14,6 +14,23 @@ export function Button({
       {icon && <Icon name={icon} />}
       {children}
     </button>
+  );
+}
+
+/** Looks like a button, but goes to another address. */
+export function ButtonLink({
+  variant = "tonal",
+  href,
+  children,
+}: {
+  variant?: "filled" | "tonal" | "text";
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <a href={href} className="btn" data-variant={variant}>
+      {children}
+    </a>
   );
 }
 

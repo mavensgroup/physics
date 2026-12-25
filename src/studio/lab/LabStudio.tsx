@@ -64,6 +64,9 @@ export function LabStudio({
   const tab = tabs.find((t) => t.id === requestedTab)?.id ?? "workbench";
   const hrefFor = (id: string) => labHref(course.id, lab.id, id === "workbench" ? undefined : id);
 
+  const following = tabs[tabs.findIndex((t) => t.id === tab) + 1];
+  const nextTab = following && { label: following.label, href: hrefFor(following.id) };
+
   // Lecture view belongs to the workbench; leaving the tab leaves it too
   useEffect(() => {
     if (tab !== "workbench") setLecture(false);
@@ -144,6 +147,7 @@ export function LabStudio({
             lecture={lecture}
             onLecture={setLecture}
             onRecord={record}
+            nextTab={nextTab}
           />
         )}
         {tab === "predict" && (
@@ -174,7 +178,7 @@ export function LabStudio({
             footer={clearWork}
           />
         )}
-        {!lecture && <LabPager course={course} labs={labs} lab={lab} />}
+        {!lecture && <LabPager course={course} labs={labs} lab={lab} nextTab={nextTab} />}
       </main>
     </>
   );

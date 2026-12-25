@@ -151,6 +151,7 @@ figcaption strong { font-weight: var(--semibold); }
 
 /* Previous and next lab */
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); margin-top: var(--s8); padding-top: var(--s4); border-top: 1px solid var(--line); }
+.pager-continue { grid-column: 1 / -1; padding: var(--s2) 0 var(--s4); border-bottom: 1px solid var(--line); text-align: center; }
 .pager-link { display: flex; align-items: center; gap: var(--s3); min-height: var(--target); padding: var(--s2) 0; font-weight: var(--medium); transition: color var(--fast) var(--ease); }
 .pager-link small { display: block; font-size: var(--text-label); font-weight: var(--regular); color: var(--ink-muted); }
 .pager-link:hover { color: var(--accent); }

@@ -8,6 +8,7 @@ import { ToggleGroup } from "../ui/ToggleGroup";
 import { ControlPanel } from "./ControlPanel";
 import { Figure } from "./Figure";
 import { GuidePanel } from "./GuidePanel";
+import type { NextTab } from "./nextTab";
 import { useSimulation } from "./useSimulation";
 
 const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,6 +22,7 @@ export function Workbench({
   lecture,
   onLecture,
   onRecord,
+  nextTab,
 }: {
   lab: AnyMechanicsLab;
   params: ParamRecord;
@@ -30,6 +32,7 @@ export function Workbench({
   lecture: boolean;
   onLecture: (on: boolean) => void;
   onRecord: (entry: Omit<LogEntry, "at">) => void;
+  nextTab?: NextTab;
 }) {
   const steps = lab.steps ?? [];
   const activeStep = steps[stepIndex];
@@ -81,7 +84,15 @@ export function Workbench({
 
   return (
     <div className="workbench">
-      {activeStep && <GuidePanel steps={steps} index={stepIndex} onStep={goToStep} />}
+      {activeStep && (
+        <GuidePanel
+          steps={steps}
+          index={stepIndex}
+          onStep={goToStep}
+          // In class, one click too many must not leave the simulation
+          onward={lecture ? undefined : nextTab}
+        />
+      )}
 
       <section className="stage" aria-label="Simulation">
         <div className="stage-bar">
