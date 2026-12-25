@@ -34,6 +34,7 @@ If something looks wrong in one lab, fix the shared template, never the lab.
 2. Add pure-TS demos/workbenches in `src/labs/<course-id>/` and export an array from `index.ts`.
 3. Create `src/courses/<course-id>.ts` (units, PDFs, `loadLabs: () => import(...)`) and add it to `src/courses/registry.ts`.
    To link a unit to its chapter in the PDF, give it `reading: { resourceId: "notes", destination: "chapter.2" }` (the bookmark name LaTeX `hyperref` creates).
+   Give it a `cover` (a few curves, as plain points) and its card on the home page gets a picture.
 4. Run `npm run build` — courses are automatically code-split per subject and verified by `verify-architecture.mjs`.
 
 ## Commands

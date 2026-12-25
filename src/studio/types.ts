@@ -279,5 +279,7 @@ export interface CourseManifest {
   workbenchCount: number;
   resources: ReadonlyArray<CourseResource>;
   units: ReadonlyArray<CourseUnit>;
+  /** Drawing for the course's card on the home page. Kept out of the labs so the home page stays light. */
+  cover?: () => ReadonlyArray<SketchLayer>;
   loadLabs: () => Promise<ReadonlyArray<AnyMechanicsLab>>;
 }

@@ -1,29 +1,45 @@
 /* Home and course pages */
 
-.hero { padding: var(--s8) 0 var(--s9); text-align: center; }
+.hero { padding: var(--s6) 0 var(--s7); text-align: center; }
 .hero h1 { margin-top: var(--s3); font-size: var(--text-display); letter-spacing: -0.035em; line-height: 1.05; }
 .hero .lead { max-width: 38rem; margin: var(--s4) auto 0; text-wrap: balance; }
 
 .course-list, .rows, .units, .unit-labs, .lab-grid { list-style: none; }
-.course-list, .rows, .units { margin-top: var(--s4); border-top: 1px solid var(--line); }
+.rows, .units { margin-top: var(--s4); border-top: 1px solid var(--line); }
 
-.course-row {
+/* Course cards: the same pattern as the lectures page on the MAVENs group site */
+.course-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--s2) var(--s6);
-  align-items: center;
-  padding: var(--s6) 0;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 22.5rem));
+  justify-content: center;
+  gap: var(--s5);
+  max-width: 47rem;
+  margin: 0 auto;
 }
 
-.course-row > * { grid-column: 1; }
-.course-row h3 { font-size: var(--text-title); letter-spacing: -0.025em; transition: color var(--fast) var(--ease); }
-.course-row p { max-width: var(--measure); color: var(--ink-soft); }
-.course-facts { font-size: var(--text-label); color: var(--ink-muted); }
-.course-row .icon { grid-column: 2; grid-row: 1 / span 4; font-size: var(--text-heading); color: var(--ink-muted); }
-.course-row:hover h3 { color: var(--accent); }
+.course-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
 
-.credit { margin-top: var(--s8); font-size: var(--text-label); color: var(--ink-muted); }
+.course-cover { position: relative; aspect-ratio: 16 / 9; background: var(--surface-strong); }
+.course-cover svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.course-cover path { fill: none; stroke: var(--ink); stroke-width: 1.25; vector-effect: non-scaling-stroke; transition: stroke var(--fast) var(--ease); }
+.course-cover [data-role="secondary"] { stroke: var(--ink-muted); }
+.course-cover [data-role="accent"] { stroke: var(--ink-muted); stroke-dasharray: 4 4; }
+
+.course-body { display: flex; flex-direction: column; gap: var(--s2); flex: 1; padding: 1.25rem; }
+.course-body h3 { font-size: var(--text-heading); letter-spacing: -0.02em; color: var(--accent); }
+.course-body p { font-size: var(--text-label); color: var(--ink-soft); }
+.course-body .course-facts { margin-top: auto; padding-top: var(--s2); color: var(--ink-muted); }
+.course-card:hover h3 { text-decoration: underline; text-underline-offset: 0.15em; }
+.course-card:hover [data-role="primary"] { stroke: var(--accent); }
+
+.credit { margin-top: var(--s8); text-align: center; font-size: var(--text-label); color: var(--ink-muted); }
 .credit a { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--target); transition: color var(--fast) var(--ease); }
 .credit a:hover { color: var(--ink); }
 
@@ -67,7 +83,6 @@
 .sketch [data-role="accent"] { stroke: var(--phys-force); stroke-dasharray: 4 4; }
 
 @media (max-width: 720px) {
-  .hero { padding: var(--s7) 0 var(--s8); text-align: left; }
-  .hero .lead { margin-inline: 0; }
+  .hero { padding: var(--s4) 0 var(--s6); }
   .unit { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
 }

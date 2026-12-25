@@ -1,9 +1,8 @@
-import { courseHref } from "../routing";
 import { GlobalBar } from "./Chrome";
+import { CourseCard } from "./CourseCard";
 import { loadCompletedKeys } from "./progress";
 import type { CourseManifest } from "./types";
 import { GroupLogo } from "./ui/GroupLogo";
-import { Icon } from "./ui/Icon";
 
 export function CourseHubHome({ courses }: { courses: ReadonlyArray<CourseManifest> }) {
   const completed = [...loadCompletedKeys()];
@@ -23,24 +22,11 @@ export function CourseHubHome({ courses }: { courses: ReadonlyArray<CourseManife
         <section aria-labelledby="courses-head">
           <h2 id="courses-head" className="sr-only">All courses</h2>
           <ul className="course-list">
-            {courses.map((c) => {
-              const labs = c.demoCount + c.workbenchCount;
-              const done = completed.filter((k) => k.startsWith(`${c.id}:`)).length;
-              return (
-                <li key={c.id}>
-                  <a href={courseHref(c.id)} className="course-row">
-                    <span className="kicker">{c.level}</span>
-                    <h3>{c.title}</h3>
-                    <p>{c.subtitle}</p>
-                    <span className="course-facts">
-                      {c.units.length} units, {labs} interactive labs, {c.resources.length} PDFs
-                      {done > 0 && ` (${done} of ${labs} labs completed)`}
-                    </span>
-                    <Icon name="chevronRight" />
-                  </a>
-                </li>
-              );
-            })}
+            {courses.map((c) => (
+              <li key={c.id}>
+                <CourseCard course={c} done={completed.filter((k) => k.startsWith(`${c.id}:`)).length} />
+              </li>
+            ))}
           </ul>
         </section>
 
