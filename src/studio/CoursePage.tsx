@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { courseHref, labHref } from "../routing";
 import { GlobalBar, PageHeader, TabBar } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
-import type { AnyMechanicsLab, CourseManifest, SketchLayer, UnitReading } from "./types";
+import type { AnyMechanicsLab, CourseManifest, CourseUnit, SketchLayer } from "./types";
 import { Typeset } from "./Typeset";
 import { Icon } from "./ui/Icon";
 
@@ -73,7 +73,8 @@ function LabGrid({
   );
 }
 
-function ReadingLink({ course, reading }: { course: CourseManifest; reading?: UnitReading }) {
+function ReadingLink({ course, unit }: { course: CourseManifest; unit: CourseUnit }) {
+  const { reading } = unit;
   const resource = course.resources.find((r) => r.id === reading?.resourceId);
   if (!reading || !resource) return null;
   return (
@@ -86,7 +87,7 @@ function ReadingLink({ course, reading }: { course: CourseManifest; reading?: Un
       >
         <span>
           Read the notes{reading.topic && `: ${reading.topic}`}
-          <small>{resource.title}</small>
+          <span className="sr-only">, {unit.number}</span>
         </span>
         <span className="row-end">PDF <Icon name="external" /></span>
       </a>
@@ -158,7 +159,7 @@ export function CoursePage({
                       <h3><Typeset text={u.title} /></h3>
                       <p><Typeset text={u.summary} /></p>
                       <ul className="unit-labs">
-                        <ReadingLink course={course} reading={u.reading} />
+                        <ReadingLink course={course} unit={u} />
                         {u.labIds.map((id) => {
                           const lab = labById.get(id);
                           if (!lab) return null;
