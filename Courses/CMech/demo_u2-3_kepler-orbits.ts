@@ -2,8 +2,8 @@ import {
   stepSeparable2D,
   type IntegratorKind,
   type PhasePoint2D,
-} from "../../physics/integrators";
-import { defineLab, type Scene2DItem, type SketchLayer, type ViewDescriptor } from "../../studio/types";
+} from "../../src/physics/integrators";
+import { defineLab, type Scene2DItem, type SketchLayer, type ViewDescriptor } from "../../src/studio/types";
 
 type KeplerParams = {
   eccentricity: number;
@@ -69,7 +69,7 @@ function buildHeroSketch(): ReadonlyArray<SketchLayer> {
   ];
 }
 
-export const keplerFormalismsLab = defineLab<KeplerParams, KeplerState>({
+export default defineLab<KeplerParams, KeplerState>({
   id: "kepler-formalisms",
   kind: "exercise",
   unit: "Units 2–3 · Central Force & Formalisms",

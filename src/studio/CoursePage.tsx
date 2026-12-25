@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { courseHref, labHref, questionsHref } from "../routing";
 import { GlobalBar, PageHeader, TabBar } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
-import type { AnyMechanicsLab, CourseManifest, SketchLayer, UnitReading } from "./types";
+import type { AnyMechanicsLab, CourseLabs, CourseManifest, CourseUnit, SketchLayer } from "./types";
 import { Typeset } from "./Typeset";
 import { Icon } from "./ui/Icon";
 
@@ -73,26 +73,15 @@ function LabGrid({
   );
 }
 
-/** "chapter.2" becomes "Chapter 2". Many PDF apps open at page 1, so the link also says where to go. */
-function placeInNotes(destination: string): string {
-  const [kind = "", ...number] = destination.split(".");
-  return `${kind.charAt(0).toUpperCase()}${kind.slice(1)} ${number.join(".")}`;
-}
-
-function ReadingLink({ course, reading }: { course: CourseManifest; reading?: UnitReading }) {
-  const resource = course.resources.find((r) => r.id === reading?.resourceId);
-  if (!reading || !resource) return null;
+/** Many PDF apps ignore the position in a link and open at page 1, so it also says where to go. */
+function ReadingLink({ course, unit }: { course: CourseManifest; unit: CourseUnit }) {
+  const notes = course.reading[0];
+  if (!notes || !unit.chapter) return null;
   return (
     <li>
-      <a
-        href={`${resource.href}#nameddest=${encodeURIComponent(reading.destination)}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="row-link"
-      >
-        <span>
-          Read {placeInNotes(reading.destination)} of the notes{reading.topic && ` (${reading.topic})`}
-        </span>
+      {/* LaTeX hyperref names every chapter's start "chapter.N", wherever its page ends up */}
+      <a href={`${notes.href}#nameddest=chapter.${unit.chapter}`} target="_blank" rel="noopener noreferrer" className="row-link">
+        <span>Read Chapter {unit.chapter} of the notes{unit.chapterTopic && ` (${unit.chapterTopic})`}</span>
         <span className="row-end">PDF <Icon name="external" /></span>
       </a>
     </li>
@@ -107,13 +96,12 @@ export function CoursePage({
 }: {
   course: CourseManifest;
   allCourses: ReadonlyArray<CourseManifest>;
-  labs: ReadonlyArray<AnyMechanicsLab>;
+  labs: CourseLabs;
   tab?: string;
 }) {
   const completed = loadCompletedKeys();
-  const labById = useMemo(() => new Map(labs.map((l) => [l.id, l])), [labs]);
-  const demos = labs.filter((l) => l.kind === "demo");
-  const workbenches = labs.filter((l) => l.kind === "exercise");
+  const demos = labs.all.filter((l) => l.kind === "demo");
+  const workbenches = labs.all.filter((l) => l.kind === "exercise");
 
   const tabs = [
     { id: "syllabus", label: "Syllabus" },
@@ -139,8 +127,8 @@ export function CoursePage({
             <section className="block" aria-labelledby="reading-head">
               <h2 id="reading-head">Reading</h2>
               <ul className="rows">
-                {course.resources.map((r) => (
-                  <li key={r.id}>
+                {course.reading.map((r) => (
+                  <li key={r.href}>
                     <a href={r.href} target="_blank" rel="noopener noreferrer" className="row-link">
                       <span>
                         <strong>{r.title}</strong>
@@ -156,35 +144,31 @@ export function CoursePage({
             <section className="block" aria-labelledby="units-head">
               <h2 id="units-head">Units</h2>
               <ol className="units">
-                {course.units.map((u) => (
-                  <li key={u.number} className="unit">
+                {course.units.map((u, i) => (
+                  <li key={u.id} className="unit">
                     <p className="kicker">{u.number}</p>
                     <div>
                       <h3><Typeset text={u.title} /></h3>
                       <p><Typeset text={u.summary} /></p>
                       <ul className="unit-labs">
-                        <ReadingLink course={course} reading={u.reading} />
-                        {u.labIds.map((id) => {
-                          const lab = labById.get(id);
-                          if (!lab) return null;
-                          return (
-                            <li key={id}>
-                              <a href={labHref(course.id, id)} className="row-link">
-                                <span>
-                                  <Typeset text={lab.title} />
-                                  <small>{lab.kind === "demo" ? "Demo" : "Workbench"}</small>
-                                </span>
-                                <span className="row-end">
-                                  {completed.has(`${course.id}:${id}`) && <span className="done">Completed</span>}
-                                  <Icon name="chevronRight" />
-                                </span>
-                              </a>
-                            </li>
-                          );
-                        })}
-                        {u.questions && (
+                        <ReadingLink course={course} unit={u} />
+                        {labs.byUnit[i]?.map((lab) => (
+                          <li key={lab.id}>
+                            <a href={labHref(course.id, lab.id)} className="row-link">
+                              <span>
+                                <Typeset text={lab.title} />
+                                <small>{lab.kind === "demo" ? "Demo" : "Workbench"}</small>
+                              </span>
+                              <span className="row-end">
+                                {completed.has(`${course.id}:${lab.id}`) && <span className="done">Completed</span>}
+                                <Icon name="chevronRight" />
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                        {u.loadQuestions && (
                           <li>
-                            <a href={questionsHref(course.id, u.questions.id)} className="row-link">
+                            <a href={questionsHref(course.id, u.id)} className="row-link">
                               <span>
                                 Practice questions<span className="sr-only">, {u.number}</span>
                                 <small>With answers</small>

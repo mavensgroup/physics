@@ -3,7 +3,7 @@ import {
   type Scene2DItem,
   type SemanticTone,
   type SketchLayer,
-} from "../../studio/types";
+} from "../../src/studio/types";
 
 type FrameParams = {
   observer: string;
@@ -94,7 +94,7 @@ function activeBodies(params: FrameParams): ReadonlyArray<CelestialBody> {
   return params.showHalley === "on" ? BODIES : BODIES.filter((b) => b.id !== "halley");
 }
 
-export const planetaryReferenceFramesDemo = defineLab<FrameParams, PlanetaryState>({
+export default defineLab<FrameParams, PlanetaryState>({
   id: "planetary-reference-frames",
   kind: "demo",
   unit: "Unit 1.2 · Reference Frames & Coordinate Choice",

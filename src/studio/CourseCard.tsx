@@ -32,7 +32,6 @@ function Cover({ draw }: { draw: () => ReadonlyArray<SketchLayer> }) {
 }
 
 export function CourseCard({ course, done }: { course: CourseManifest; done: number }) {
-  const labs = course.demoCount + course.workbenchCount;
   return (
     <a href={courseHref(course.id)} className="course-card">
       {course.cover && (
@@ -48,7 +47,7 @@ export function CourseCard({ course, done }: { course: CourseManifest; done: num
           {done > 0 && (
             <>
               <br />
-              <span className="done">{done} of {labs} labs completed</span>
+              <span className="done">{done} of {course.labCount} labs completed</span>
             </>
           )}
         </p>

@@ -1,5 +1,4 @@
 import { courseHref, labHref } from "../../routing";
-import { inSyllabusOrder } from "../syllabus";
 import type { AnyMechanicsLab, CourseManifest } from "../types";
 import { Typeset } from "../Typeset";
 import { ButtonLink } from "../ui/Button";
@@ -18,10 +17,9 @@ export function LabPager({
   lab: AnyMechanicsLab;
   nextTab?: NextTab;
 }) {
-  const order = inSyllabusOrder(course, labs);
-  const at = order.findIndex((l) => l.id === lab.id);
-  const previous = order[at - 1];
-  const next = order[at + 1];
+  const at = labs.findIndex((l) => l.id === lab.id);
+  const previous = labs[at - 1];
+  const next = labs[at + 1];
 
   return (
     <nav className="pager" aria-label="Continue">

@@ -1,4 +1,4 @@
-import { defineLab, type Scene2DItem, type SketchLayer } from "../../studio/types";
+import { defineLab, type Scene2DItem, type SketchLayer } from "../../src/studio/types";
 
 type RheonomicParams = {
   curvature: number;
@@ -66,7 +66,7 @@ function buildHeroSketch(): ReadonlyArray<SketchLayer> {
   ];
 }
 
-export const virtualWorkRheonomicLab = defineLab<RheonomicParams, RheonomicState>({
+export default defineLab<RheonomicParams, RheonomicState>({
   id: "virtual-work-rheonomic",
   kind: "exercise",
   unit: "Unit 2 · Constraints, D'Alembert & Jacobi Integral",

@@ -1,4 +1,4 @@
-import { defineLab, type Scene2DItem, type SketchLayer } from "../../studio/types";
+import { defineLab, type Scene2DItem, type SketchLayer } from "../../src/studio/types";
 
 type DisplacementParams = {
   system: string;
@@ -148,7 +148,7 @@ function buildHeroSketch(): ReadonlyArray<SketchLayer> {
   ];
 }
 
-export const virtualVsSmallDisplacementDemo = defineLab<DisplacementParams, DisplacementState>({
+export default defineLab<DisplacementParams, DisplacementState>({
   id: "virtual-vs-small-displacement",
   kind: "demo",
   unit: "Unit 2.1–2.2 · Virtual Work & D'Alembert's Principle",

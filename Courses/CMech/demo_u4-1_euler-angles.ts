@@ -8,8 +8,8 @@ import {
   rotZ,
   type Mat3,
   type Vec3,
-} from "../../physics/linalg3d";
-import { defineLab, type Scene3DItem, type SketchLayer } from "../../studio/types";
+} from "../../src/physics/linalg3d";
+import { defineLab, type Scene3DItem, type SketchLayer } from "../../src/studio/types";
 
 type EulerParams = {
   convention: string;
@@ -85,7 +85,7 @@ function buildHeroSketch(): ReadonlyArray<SketchLayer> {
   ];
 }
 
-export const eulerAnglesGimbalDemo = defineLab<EulerParams, EulerState>({
+export default defineLab<EulerParams, EulerState>({
   id: "euler-angles-gimbal",
   kind: "demo",
   unit: "Rigid Body Kinematics · 3D Orientation",

@@ -238,29 +238,7 @@ export function defineLab<P extends ParamRecord, S>(lab: MechanicsLab<P, S>): An
   return lab as unknown as AnyMechanicsLab;
 }
 
-// ============================================================================
-//  Multi-Course Hub Manifests (Pure Declarative Metadata)
-// ============================================================================
-
-export interface CourseResource {
-  id: string;
-  badge: string;
-  title: string;
-  subtitle: string;
-  href: string;
-}
-
-/** Where a unit's notes begin inside one of the course PDFs. */
-export interface UnitReading {
-  /** id of an entry in the course's resources. */
-  resourceId: string;
-  /** Bookmark name written by LaTeX hyperref, e.g. "chapter.2" or "section.2.4". Survives repagination. */
-  destination: string;
-  /** Set only when the notes cover part of the unit, to say which part. */
-  topic?: string;
-}
-
-// ---- Practice questions, read from src/questions/<course>/*.tex by scripts/questions.mjs ----
+// ---- Practice questions, read from Courses/<course>/pc_u*.tex by scripts/questions.mjs ----
 
 export type Inline =
   | { type: "text" | "math"; value: string }
@@ -286,33 +264,50 @@ export interface QuestionSet {
   }>;
 }
 
-export interface UnitQuestions {
-  /** Used in the page address. */
-  id: string;
-  load: () => Promise<{ default: QuestionSet }>;
-}
+// ---- What you write in Courses/<course>/course.ts ----
 
-export interface CourseUnit {
+export interface UnitInfo {
+  /** Web address of the unit's practice questions. Links in the notes use it, so keep it. */
+  id: string;
   number: string;
   title: string;
   summary: string;
-  reading?: UnitReading;
-  questions?: UnitQuestions;
-  labIds: ReadonlyArray<string>;
+  /** Chapter of the first PDF where this unit's notes begin. */
+  chapter?: number;
+  /** Set only when that chapter covers part of the unit, to say which part. */
+  chapterTopic?: string;
+  /** Demos of other units to list here too, by number: "u2-3". */
+  alsoShow?: ReadonlyArray<string>;
 }
 
-export interface CourseManifest {
+export interface CourseInfo {
   id: string;
   code: string;
   level: string;
   title: string;
   subtitle: string;
-  tags: ReadonlyArray<string>;
-  demoCount: number;
-  workbenchCount: number;
-  resources: ReadonlyArray<CourseResource>;
+  reading: ReadonlyArray<{ file: string; title: string; subtitle: string }>;
+  units: ReadonlyArray<UnitInfo>;
+}
+
+// ---- What the site makes of the whole folder (src/courses.ts) ----
+
+export interface CourseUnit extends UnitInfo {
+  loadQuestions?: () => Promise<QuestionSet>;
+}
+
+export interface CourseLabs {
+  /** Every demo and workbench once, in teaching order. */
+  all: ReadonlyArray<AnyMechanicsLab>;
+  /** What each unit lists, in the order of the course's units. */
+  byUnit: ReadonlyArray<ReadonlyArray<AnyMechanicsLab>>;
+}
+
+export interface CourseManifest extends Omit<CourseInfo, "reading" | "units"> {
+  reading: ReadonlyArray<{ href: string; title: string; subtitle: string }>;
   units: ReadonlyArray<CourseUnit>;
-  /** Drawing for the course's card on the home page. Kept out of the labs so the home page stays light. */
+  labCount: number;
+  /** Drawing for the course's card on the home page. */
   cover?: () => ReadonlyArray<SketchLayer>;
-  loadLabs: () => Promise<ReadonlyArray<AnyMechanicsLab>>;
+  loadLabs: () => Promise<CourseLabs>;
 }

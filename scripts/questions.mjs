@@ -1,4 +1,4 @@
-// Turns src/questions/**/*.tex into data for the studio's questions page.
+// Turns Courses/*/pc_u*.tex into data for the studio's questions page.
 //
 // The files use a small, strict part of LaTeX. Anything else stops the build with the file
 // and line, so a mistake can never reach students as raw code.
@@ -176,7 +176,7 @@ export function questionsPlugin() {
     name: "questions",
     transform(code, id) {
       if (!id.endsWith(".tex")) return null;
-      return { code: `export default ${JSON.stringify(parseQuestions(code, id.split("/src/")[1]))}`, map: null };
+      return { code: `export default ${JSON.stringify(parseQuestions(code, `Courses/${id.split("/Courses/")[1]}`))}`, map: null };
     },
   };
 }

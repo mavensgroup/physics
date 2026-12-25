@@ -1,0 +1,110 @@
+// Checks the folders in Courses/ and puts their PDFs on the site.
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { basename, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = fileURLToPath(new URL("../Courses/", import.meta.url));
+
+/**
+ * @param {string} folder  shown in messages, e.g. "Courses/CMech"
+ * @param {Record<string, number>} files  file name -> size in bytes
+ * @param {any} info  what course.ts exports
+ * @returns {{ errors: string[], warnings: string[] }}
+ */
+export function checkCourse(folder, files, info) {
+  const errors = [];
+  const warnings = [];
+  const wrong = (file, message) => errors.push(`${folder}/${file}: ${message}`);
+
+  if (!info) {
+    wrong("course.ts", "is missing. Copy one from another course and change the text");
+    return { errors, warnings };
+  }
+  if (!/^[a-z0-9-]+$/.test(info.id ?? "")) wrong("course.ts", `id "${info.id}" may use only a-z, 0-9 and -`);
+  const unitIds = info.units.map((u) => u.id);
+  if (new Set(unitIds).size !== unitIds.length) wrong("course.ts", "two units have the same id");
+
+  const demos = new Map();
+  for (const [file, size] of Object.entries(files)) {
+    if (file.startsWith(".") || file.endsWith("~") || file === "README.md") continue;
+    if (size === 0) wrong(file, "is empty");
+    const inUnits = (n) =>
+      (n >= 1 && n <= info.units.length) ||
+      wrong(file, `course.ts has no unit ${n}, only 1 to ${info.units.length}`);
+    const demo = /^demo_u(\d+)-(\d+)(_[\w-]+)?\.ts$/.exec(file);
+    const questions = /^pc_u(\d+)\.tex$/.exec(file);
+    if (demo) {
+      const key = `u${demo[1]}-${demo[2]}`;
+      if (demos.has(key)) wrong(file, `has the same number as ${demos.get(key)}`);
+      demos.set(key, file);
+      inUnits(Number(demo[1]));
+    } else if (questions) inUnits(Number(questions[1]));
+    else if (file.startsWith("demo")) wrong(file, "demos are named like demo_u2-1_any-name.ts");
+    else if (file.startsWith("pc")) wrong(file, "practice questions are named like pc_u2.tex");
+    else if (file.endsWith(".pdf")) {
+      if (!info.reading.some((r) => r.file === file)) warnings.push(`${folder}/${file}: not listed under "reading" in course.ts, so students won't see it`);
+    } else if (file !== "course.ts" && file !== "cover.ts") warnings.push(`${folder}/${file}: not used by the site`);
+  }
+
+  for (const r of info.reading) if (!(r.file in files)) wrong("course.ts", `lists ${r.file}, which is not in the folder`);
+  for (const u of info.units) {
+    if (u.chapter && info.reading.length === 0) wrong("course.ts", `"${u.title}" names a chapter, but there is no PDF`);
+    for (const key of u.alsoShow ?? []) {
+      if (!demos.has(key)) wrong("course.ts", `"${u.title}" also shows ${key}, but there is no demo_${key} file`);
+    }
+  }
+  return { errors, warnings };
+}
+
+export async function readCourses(root = ROOT) {
+  const courses = [];
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
+    const dir = join(root, entry.name);
+    const files = Object.fromEntries(
+      readdirSync(dir, { withFileTypes: true }).filter((f) => f.isFile()).map((f) => [f.name, statSync(join(dir, f.name)).size]),
+    );
+    const source = join(dir, "course.ts");
+    // Node reads course.ts directly: it is plain data once the types are ignored
+    const info = files["course.ts"]
+      ? (await import(`${pathToFileURL(source).href}?${statSync(source).mtimeMs}`)).default
+      : undefined;
+    courses.push({ name: `Courses/${entry.name}`, dir, files, info });
+  }
+  return courses;
+}
+
+export async function checkCourses() {
+  const courses = await readCourses();
+  const results = courses.map((c) => checkCourse(c.name, c.files, c.info));
+  const errors = results.flatMap((r) => r.errors);
+  const ids = courses.map((c) => c.info?.id);
+  if (new Set(ids).size !== ids.length) errors.push("Courses: two courses have the same id");
+  return { errors, warnings: results.flatMap((r) => r.warnings), count: courses.length };
+}
+
+/** Vite plugin: serves each course's listed PDFs at courses/<course id>/<file>. */
+export function coursesPlugin() {
+  const listed = async () =>
+    (await readCourses()).flatMap(({ dir, info }) =>
+      (info?.reading ?? []).map((r) => ({ url: `courses/${info.id}/${basename(r.file)}`, path: join(dir, basename(r.file)) })),
+    );
+  return {
+    name: "courses",
+    configureServer(server) {
+      checkCourses().then(({ errors, warnings }) => [...errors, ...warnings].forEach((m) => server.config.logger.warn(m)));
+      server.middlewares.use(async (req, res, next) => {
+        const url = decodeURIComponent((req.url ?? "").split("?")[0]).slice(1);
+        const pdf = url.endsWith(".pdf") && (await listed()).find((f) => f.url === url);
+        if (!pdf || !existsSync(pdf.path)) return next();
+        res.setHeader("Content-Type", "application/pdf");
+        res.end(readFileSync(pdf.path));
+      });
+    },
+    async generateBundle() {
+      for (const pdf of await listed()) {
+        this.emitFile({ type: "asset", fileName: pdf.url, source: readFileSync(pdf.path) });
+      }
+    },
+  };
+}

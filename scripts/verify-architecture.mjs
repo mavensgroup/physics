@@ -1,20 +1,26 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { checkSource } from "./architecture-rules.mjs";
+import { checkCourses } from "./courses.mjs";
 
-const src = new URL("../src/", import.meta.url);
-const files = readdirSync(src, { recursive: true })
-  .map((f) => String(f).replaceAll("\\", "/"))
-  .filter((f) => /\.(tsx?|jsx?|css)$/.test(f));
+const root = new URL("../", import.meta.url);
+const read = (f) => readFileSync(new URL(f, root), "utf8");
+const files = ["src", "Courses"].flatMap((dir) =>
+  readdirSync(new URL(`${dir}/`, root), { recursive: true })
+    .map((f) => `${dir}/${String(f).replaceAll("\\", "/")}`)
+    .filter((f) => /\.(tsx?|jsx?|css)$/.test(f)),
+);
 
+// The ids of every course and lab: the shared code may not mention any of them
 const contentIds = files
-  .filter((f) => /^(labs|courses)\/.+\.ts$/.test(f))
-  .map((f) => f.split("/").pop().replace(/\.ts$/, ""))
-  .filter((id) => id !== "index" && id !== "registry");
+  .filter((f) => /^Courses\/.*\/(course|demo_[^/]*)\.ts$/.test(f))
+  .flatMap((f) => /^  id: "([^"]+)"/m.exec(read(f))?.[1] ?? []);
 
-const violations = files.flatMap((f) => checkSource(f, readFileSync(new URL(f, src), "utf8"), contentIds));
+const courses = await checkCourses();
+const problems = [...courses.errors, ...files.flatMap((f) => checkSource(f, read(f), contentIds))];
 
-if (violations.length > 0) {
-  console.error(`Architecture check failed:\n${violations.map((v) => `  - ${v}`).join("\n")}`);
+for (const w of courses.warnings) console.warn(`Note: ${w}`);
+if (problems.length > 0) {
+  console.error(`Please fix:\n${problems.map((v) => `  - ${v}`).join("\n")}`);
   process.exit(1);
 }
-console.log(`Architecture check passed: ${files.length} files, content and presentation are separate.`);
+console.log(`Check passed: ${courses.count} course(s), ${contentIds.length - courses.count} demos, ${files.length} files.`);

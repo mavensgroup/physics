@@ -1,10 +1,10 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
-import { COURSES } from "./courses/registry";
+import { COURSES } from "./courses";
 import { courseHref, homeHref, useRoute } from "./routing";
 import { GlobalBar } from "./studio/Chrome";
 import { CourseHubHome } from "./studio/CourseHubHome";
 import { CoursePage } from "./studio/CoursePage";
-import type { AnyMechanicsLab, CourseManifest } from "./studio/types";
+import type { CourseLabs, CourseManifest } from "./studio/types";
 import { Button } from "./studio/ui/Button";
 import { ThemeProvider } from "./theme/ThemeProvider";
 
@@ -16,7 +16,7 @@ const QuestionsPage = lazy(() =>
 );
 
 type LoadState =
-  | { courseId: string; labs: ReadonlyArray<AnyMechanicsLab> }
+  | { courseId: string; labs: CourseLabs }
   | { courseId: string; failed: true }
   | null;
 
@@ -91,7 +91,7 @@ function CurrentPage() {
   const route = useRoute();
   const course = COURSES.find((c) => c.id === route.courseId);
   const loaded = useCourseLabs(course);
-  const lab = loaded && "labs" in loaded ? loaded.labs.find((l) => l.id === route.labId) : undefined;
+  const lab = loaded && "labs" in loaded ? loaded.labs.all.find((l) => l.id === route.labId) : undefined;
 
   useEffect(() => {
     const page = lab?.title ?? (route.questionsId && "Practice questions");
@@ -100,11 +100,11 @@ function CurrentPage() {
 
   if (!route.courseId && route.valid) return <CourseHubHome courses={COURSES} />;
 
-  const unit = course?.units.find((u) => u.questions && u.questions.id === route.questionsId);
-  if (course && unit?.questions) {
+  const unit = course?.units.find((u) => u.loadQuestions && u.id === route.questionsId);
+  if (course && unit?.loadQuestions) {
     return (
       <Suspense fallback={<main className="page message" aria-busy="true" />}>
-        <QuestionsPage key={unit.questions.id} course={course} allCourses={COURSES} unit={unit} source={unit.questions} />
+        <QuestionsPage key={unit.id} course={course} allCourses={COURSES} unit={unit} load={unit.loadQuestions} />
       </Suspense>
     );
   }
@@ -123,7 +123,7 @@ function CurrentPage() {
           key={`${course.id}/${lab.id}`}
           course={course}
           allCourses={COURSES}
-          labs={loaded.labs}
+          labs={loaded.labs.all}
           lab={lab}
           tab={route.tab}
         />

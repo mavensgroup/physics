@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { courseHref } from "../../routing";
 import { GlobalBar, PageHeader } from "../Chrome";
-import type { CourseManifest, CourseUnit, Question, QuestionSet, UnitQuestions } from "../types";
+import type { CourseManifest, CourseUnit, Question, QuestionSet } from "../types";
 import { Typeset } from "../Typeset";
 import { Button, ButtonLink } from "../ui/Button";
 import { InlineText, RichText } from "./RichText";
@@ -36,24 +36,24 @@ export function QuestionsPage({
   course,
   allCourses,
   unit,
-  source,
+  load,
 }: {
   course: CourseManifest;
   allCourses: ReadonlyArray<CourseManifest>;
   unit: CourseUnit;
-  source: UnitQuestions;
+  load: () => Promise<QuestionSet>;
 }) {
   const [set, setSet] = useState<QuestionSet | "failed" | null>(null);
   useEffect(() => {
     let cancelled = false;
-    source.load().then(
-      (m) => !cancelled && setSet(m.default),
+    load().then(
+      (loaded) => !cancelled && setSet(loaded),
       () => !cancelled && setSet("failed"),
     );
     return () => {
       cancelled = true;
     };
-  }, [source]);
+  }, [load]);
 
   return (
     <>

@@ -1,5 +1,5 @@
-import { polygonArea, stepPhase1D, type IntegratorKind } from "../../physics/integrators";
-import { defineLab, type Scene2DItem, type SketchLayer, type ViewDescriptor } from "../../studio/types";
+import { polygonArea, stepPhase1D, type IntegratorKind } from "../../src/physics/integrators";
+import { defineLab, type Scene2DItem, type SketchLayer, type ViewDescriptor } from "../../src/studio/types";
 
 type LiouvilleParams = {
   centerTheta: number;
@@ -61,7 +61,7 @@ function buildHeroSketch(): ReadonlyArray<SketchLayer> {
   ];
 }
 
-export const liouvillePhaseFlowLab = defineLab<LiouvilleParams, LiouvilleState>({
+export default defineLab<LiouvilleParams, LiouvilleState>({
   id: "liouville-phase-flow",
   kind: "exercise",
   unit: "Unit 3 · Phase Space & Liouville's Theorem",
