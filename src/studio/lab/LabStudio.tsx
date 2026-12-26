@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { labHref } from "../../routing";
-import { GlobalBar, PageHeader, TabBar } from "../Chrome";
+import { backToCourseHref, labHref } from "../../routing";
+import { GlobalBar, PageBar, PageHeader } from "../Chrome";
 import {
   clearAllWork,
   clearLab,
@@ -133,7 +133,16 @@ export function LabStudio({
   return (
     <>
       {!lecture && <GlobalBar courses={allCourses} currentCourse={course} wide />}
-      {!lecture && <TabBar title={lab.title} tabs={tabs} current={tab} hrefFor={hrefFor} wide />}
+      {!lecture && (
+        <PageBar
+          title={lab.title}
+          back={{ href: backToCourseHref(course.id), label: "Course", to: course.title }}
+          tabs={tabs}
+          current={tab}
+          hrefFor={hrefFor}
+          wide
+        />
+      )}
       <main className="page page-wide">
         {!lecture && <PageHeader kicker={lab.unit} title={lab.title} lead={lab.subtitle} />}
 

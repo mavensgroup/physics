@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { courseHref } from "../../routing";
-import { GlobalBar, PageHeader } from "../Chrome";
+import { backToCourseHref } from "../../routing";
+import { GlobalBar, PageBar, PageHeader } from "../Chrome";
 import type { CourseManifest, CourseUnit, Question, QuestionSet } from "../types";
 import { Typeset } from "../Typeset";
 import { Button, ButtonLink } from "../ui/Button";
@@ -58,6 +58,10 @@ export function QuestionsPage({
   return (
     <>
       <GlobalBar courses={allCourses} currentCourse={course} />
+      <PageBar
+        title={`${unit.number}: Practice Questions`}
+        back={{ href: backToCourseHref(course.id), label: "Course", to: course.title }}
+      />
       <main className="page" aria-busy={set === null}>
         <PageHeader kicker={unit.number} title="Practice Questions" lead={unit.title} />
         {set === "failed" && (
@@ -80,7 +84,7 @@ export function QuestionsPage({
               </section>
               );
             })}
-            <ButtonLink href={courseHref(course.id)}>Back to {course.title}</ButtonLink>
+            <ButtonLink href={backToCourseHref(course.id)}>Back to {course.title}</ButtonLink>
           </div>
         )}
       </main>

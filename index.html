@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Physics Courses</title>
     <meta name="description" content="Lecture notes, demonstrations, numerical workbenches and practice questions for physics courses at SRMIST." />
+    <meta name="theme-color" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <script>
       // Set the appearance before first paint so dark mode never flashes white
       try {
-        const saved = localStorage.getItem("cmech-studio:appearance");
+        const saved = localStorage.getItem("cmech-studio:appearance-choice");
         const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme = dark ? "dark" : "light";
       } catch {}

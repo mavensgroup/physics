@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 
 export type Appearance = "light" | "dark";
 
@@ -23,17 +23,46 @@ interface ThemeContextValue {
   palette: StudioPalette;
 }
 
-const STORAGE_KEY = "cmech-studio:appearance";
+// Holds a choice only when it differs from the device. index.html reads it too.
+const STORAGE_KEY = "cmech-studio:appearance-choice";
+// Earlier versions saved the device's setting here as if the reader had chosen it
+const OLD_STORAGE_KEY = "cmech-studio:appearance";
 
-function readInitialAppearance(): Appearance {
-  if (typeof window === "undefined") return "light";
+const deviceDark = window.matchMedia("(prefers-color-scheme: dark)");
+const readDevice = (): Appearance => (deviceDark.matches ? "dark" : "light");
+
+function subscribeToDevice(onChange: () => void) {
+  deviceDark.addEventListener("change", onChange);
+  return () => deviceDark.removeEventListener("change", onChange);
+}
+
+function readChoice(): Appearance | null {
   try {
+    window.localStorage.removeItem(OLD_STORAGE_KEY);
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === "light" || saved === "dark") return saved;
   } catch {
-    // Storage is blocked: follow the system setting
+    // Storage is blocked: follow the device
   }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return null;
+}
+
+function saveChoice(choice: Appearance | null) {
+  try {
+    if (choice) window.localStorage.setItem(STORAGE_KEY, choice);
+    else window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage is blocked: the choice lasts until the page closes
+  }
+}
+
+/** Colours the page, and the browser's own bar on phones to match. */
+function applyAppearance(appearance: Appearance) {
+  const root = document.documentElement;
+  root.setAttribute("data-theme", appearance);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", getComputedStyle(root).getPropertyValue("--page-bg").trim());
 }
 
 function readComputedPalette(): StudioPalette {
@@ -57,29 +86,32 @@ function readComputedPalette(): StudioPalette {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [appearance, setAppearance] = useState<Appearance>(readInitialAppearance);
+  const [choice, setChoice] = useState(readChoice);
+  const device = useSyncExternalStore(subscribeToDevice, readDevice);
+  const appearance = choice ?? device;
   const [palette, setPalette] = useState<StudioPalette>(() => {
-    document.documentElement.setAttribute("data-theme", readInitialAppearance());
+    applyAppearance(appearance);
     return readComputedPalette();
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", appearance);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, appearance);
-    } catch {
-      // Storage is blocked: the choice lasts until the page closes
-    }
+    applyAppearance(appearance);
     setPalette(readComputedPalette());
   }, [appearance]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
       appearance,
-      toggleAppearance: () => setAppearance((prev) => (prev === "light" ? "dark" : "light")),
+      toggleAppearance: () => {
+        const wanted: Appearance = appearance === "light" ? "dark" : "light";
+        // Back in step with the device: go on following it
+        const next = wanted === device ? null : wanted;
+        saveChoice(next);
+        setChoice(next);
+      },
       palette,
     }),
-    [appearance, palette],
+    [appearance, device, palette],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

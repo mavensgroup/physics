@@ -63,7 +63,8 @@
 }
 
 [data-theme="light"] {
-  color-scheme: light;
+  /* "only" stops Android browsers from darkening the light page themselves */
+  color-scheme: only light;
 
   --page-bg: #ffffff;
   --page-bg-blur: rgba(255, 255, 255, 0.8);

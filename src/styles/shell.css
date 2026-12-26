@@ -57,7 +57,23 @@
 }
 
 .tab-bar .bar-inner { justify-content: space-between; gap: var(--s6); }
-.tabs { display: flex; gap: var(--s5); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+
+.back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 3rem;
+  min-width: var(--target);
+  font-size: var(--text-label);
+  font-weight: var(--medium);
+  color: var(--accent);
+}
+
+.back:hover span { text-decoration: underline; }
+.back:focus-visible { outline-offset: -4px; }
+
+.tabs { flex: 1; display: flex; gap: var(--s5); min-width: 0; overflow-x: auto; scrollbar-width: none; }
 
 .tab-title {
   min-width: 0;
@@ -122,6 +138,12 @@
     border-bottom: 1px solid var(--line);
     background: var(--page-bg);
   }
+  .tab-bar .bar-inner, .tabs { gap: var(--s4); }
   .page { padding-top: var(--s6); }
   .brand[data-compact] span { display: none; }
+}
+
+/* The smallest phones: the arrow alone, so that every tab stays in view */
+@media (max-width: 400px) {
+  .back:has(+ .tabs:not(:empty)) span { display: none; }
 }

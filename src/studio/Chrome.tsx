@@ -5,6 +5,7 @@ import type { CourseManifest } from "./types";
 import { Typeset } from "./Typeset";
 import { IconButton } from "./ui/Button";
 import { GroupLogo } from "./ui/GroupLogo";
+import { Icon } from "./ui/Icon";
 
 function CourseSwitcher({ courses, current }: { courses: ReadonlyArray<CourseManifest>; current?: CourseManifest }) {
   const [open, setOpen] = useState(false);
@@ -107,29 +108,37 @@ function useTitleHidden(): boolean {
 }
 
 /**
- * Tabs are links, so every tab has its own address and the Back button works.
- * The bar stays in view, and takes over the page title when the heading scrolls away.
+ * On every page below the home page, and always in view: the way back up, then the page's tabs if it has any.
+ * Tabs are links, so every tab has its own address and the browser's Back button works too.
+ * The bar takes over the page title when the heading scrolls away.
  */
-export function TabBar({
+export function PageBar({
   title,
-  tabs,
+  back,
+  tabs = [],
   current,
   hrefFor,
   wide,
 }: {
   title: string;
-  tabs: ReadonlyArray<{ id: string; label: string; count?: number }>;
-  current: string;
-  hrefFor: (id: string) => string;
+  /** `label` is what shows; `to` names the page for screen readers and the tooltip. */
+  back: { href: string; label: string; to: string };
+  tabs?: ReadonlyArray<{ id: string; label: string; count?: number }>;
+  current?: string;
+  hrefFor?: (id: string) => string;
   wide?: boolean;
 }) {
   const titleHidden = useTitleHidden();
   return (
     <nav className="tab-bar" aria-label={title}>
       <div className={wide ? "bar-inner bar-wide" : "bar-inner"}>
+        <a href={back.href} className="back" aria-label={`${back.label}: back to ${back.to}`} title={`Back to ${back.to}`}>
+          <Icon name="arrowLeft" />
+          <span>{back.label}</span>
+        </a>
         <div className="tabs">
           {tabs.map((t) => (
-            <a key={t.id} href={hrefFor(t.id)} className="tab" aria-current={t.id === current ? "page" : undefined}>
+            <a key={t.id} href={hrefFor?.(t.id)} className="tab" aria-current={t.id === current ? "page" : undefined}>
               {t.label}
               {t.count ? <small>{t.count}</small> : null}
             </a>

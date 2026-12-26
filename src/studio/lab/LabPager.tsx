@@ -1,4 +1,4 @@
-import { courseHref, labHref } from "../../routing";
+import { backToCourseHref, labHref } from "../../routing";
 import type { AnyMechanicsLab, CourseManifest } from "../types";
 import { Typeset } from "../Typeset";
 import { ButtonLink } from "../ui/Button";
@@ -41,7 +41,7 @@ export function LabPager({
         </a>
       )}
       <a
-        href={next ? labHref(course.id, next.id) : courseHref(course.id)}
+        href={next ? labHref(course.id, next.id) : backToCourseHref(course.id)}
         className="pager-link"
         data-end
         rel={next && "next"}

@@ -8,6 +8,7 @@ const PATHS = {
   chevronDown: "M7 10l5 5 5-5",
   chevronLeft: "M14 7l-5 5 5 5",
   chevronRight: "M10 7l5 5-5 5",
+  arrowLeft: "M19 12H5.5M11.5 6l-6 6 6 6",
   external: "M8 16L16.5 7.5M9.5 7.5h7v7",
   check: "M5.5 12.5l4.2 4.2 8.8-9.4",
   moon: "M20 13.5A8 8 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5z",
