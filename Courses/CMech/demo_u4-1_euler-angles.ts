@@ -62,6 +62,15 @@ function buildRotationMatrix(
   };
 }
 
+/** Goldstein's R, as in the notes: row i holds the space components of body axis i, so R is the transpose of the turning matrix. */
+function directionCosines(turn: Mat3): Mat3 {
+  return [
+    [turn[0][0], turn[1][0], turn[2][0]],
+    [turn[0][1], turn[1][1], turn[2][1]],
+    [turn[0][2], turn[1][2], turn[2][2]],
+  ];
+}
+
 type LockTone = "ok" | "warn" | "err";
 
 /** Lock is exact only where the two axes coincide; close to it the angles are still valid, but badly behaved. */
@@ -139,8 +148,8 @@ export default defineLab<EulerParams, EulerState>({
       id: "spin-psi",
       title: "3rd Rotation (ψ): Intrinsic Spin About Body e₃",
       prose:
-        "Finally spin the rigid body about its own tilted figure axis e₃! The body triad (e₁, e₂) revolves around e₃ while the tilt θ and Line of Nodes stay fixed.",
-      equationLatex: "R(\\phi,\\theta,\\psi) = R_Z(\\phi)\\,R_X(\\theta)\\,R_Z(\\psi)",
+        "Finally spin the rigid body about its own tilted figure axis e₃! The body triad (e₁, e₂) revolves around e₃ while the tilt θ and Line of Nodes stay fixed. NB: R follows Goldstein and the notes. It takes components from the space axes to the body axes, so the first rotation, φ, stands on the right. Some books write the opposite order, φ on the left and ψ on the right. That matrix turns the body itself, and it is the transpose of this R.",
+      equationLatex: "R(\\phi,\\theta,\\psi) = R_3(\\psi)\\,R_2(\\theta)\\,R_1(\\phi)",
       patch: { convention: "zxz", alphaDeg: 45, betaDeg: 45, gammaDeg: 35, autoSpin: "on" },
     },
     {
@@ -306,8 +315,8 @@ export default defineLab<EulerParams, EulerState>({
         id: "matrix-singularity",
         title: "Direction Cosine Matrix R & Axis Independence",
         caption: "Gimbal lock strikes when |Axis₁ × Axis₃| → 0",
-        symbolLatex: "R (Body → Space Orthogonal Matrix, det R = +1)",
-        rows: rTotal,
+        symbolLatex: "R (Space → Body Orthogonal Matrix, det R = +1)",
+        rows: directionCosines(rTotal),
         gauge: {
           label: "Gimbal Axis Independence   |Axis₁ × Axis₃|",
           value: independence,

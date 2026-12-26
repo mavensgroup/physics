@@ -13,7 +13,7 @@ export default {
     {
       file: "cmech.pdf",
       title: "Classical Mechanics Lecture Notes",
-      subtitle: "Units 1–5 with worked examples, exercises, and answers at the back.",
+      subtitle: "Units 1–6 with worked examples, exercises, and answers at the back.",
       web: [1, 2, 3], // chapters that are web pages too
     },
   ],
@@ -46,13 +46,20 @@ export default {
       alsoShow: ["u2-3"], // Kepler orbits belong to Unit 2, but are useful here too
     },
     {
-      id: "relativity",
-      number: "Rigid Body & Relativity",
-      title: "3D Rotations, Euler Angles & Special Relativity",
+      id: "rigid-body",
+      number: "Unit 4",
+      title: "Rigid Body Dynamics & Rotating Frames",
       summary:
-        "SO(3) direction cosines, Proper Euler (ZXZ) vs. Tait–Bryan (ZYX), Line of Nodes, gimbal-lock singularities, Lorentz transformations, and Minkowski spacetime.",
+        "Degrees of freedom, SO(3) and Euler angles, the inertia tensor and principal axes, Euler's equations, the tennis-racket flip, the heavy top, and Coriolis forces on the rotating Earth.",
       chapter: 4,
-      chapterTopic: "Relativity",
+    },
+    {
+      id: "relativity",
+      number: "Units 5–6", // chapters 5 and 6 of the notes; files are still u5
+      title: "Special Relativity",
+      summary:
+        "Galilean relativity and the ether, the Michelson–Morley experiment, Einstein's postulates, Lorentz transformations, and relativistic momentum and energy.",
+      chapter: 5,
     },
   ],
 } satisfies CourseInfo;

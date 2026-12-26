@@ -1,0 +1,151 @@
+% Practice questions for unit 5. The format is explained in Courses/README.md.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{Why a medium for light would be a problem}
+Sound travels at a fixed speed relative to the air. Using that analogy, explain why a preferred medium for light would violate the principle of relativity for \emph{optical} experiments, even though mechanical experiments would still obey it.
+\begin{answer}
+With a medium, light would have speed $c$ only for observers at rest in it. Anyone else could measure the speed of light in different directions and so find their own velocity through the medium, inside a closed room. Mechanical experiments involve only forces and accelerations, which are the same in every inertial frame, so they could never reveal it. One class of experiment would then single out a special frame, which the principle of relativity forbids.
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Why the Earth cannot drag the ether along}
+One way to explain the Michelson--Morley result is that the Earth carries the ether with it. Explain in your own words why stellar aberration rules this out. No calculation is needed.
+\begin{answer}
+Aberration is the small tilt a telescope needs because it moves sideways while starlight travels down the tube, as an umbrella must be tilted when you walk through falling rain. It is seen, and it changes direction through the year with the Earth's velocity. If the ether moved with the Earth, light near the ground would be carried along too, there would be no sideways motion relative to it, and no tilt would be needed.
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{What each postulate rules out}
+State, in one sentence each, what the two postulates of special relativity rule out that Newtonian relativity permitted.
+\begin{answer}
+The first rules out a special frame that could be found by optical or electromagnetic experiments, not only by mechanical ones. The second rules out the simple addition of velocities for light: its speed does not depend on the motion of the source or of the observer.
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Light from a departing spaceship}
+A spaceship recedes from the Earth at $0.6c$ and sends a light pulse back toward the Earth. According to the second postulate, at what speed does an observer on Earth measure the pulse travelling? What would Galilean addition have predicted?
+\begin{answer}
+The speed is $c$. Galilean addition would give $c - 0.6c = 0.4c$. The motion of the ship does change the light, but through its frequency, not its speed.
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Why time cannot be universal}
+Explain why the second postulate, on its own, already implies that $t' = t$ cannot hold for two frames in relative motion. You are not asked to derive the replacement.
+\begin{answer}
+If $t' = t$, then two observers moving relative to each other agree on how long a light pulse takes but not on how far it has travelled, because each measures distance from a different moving origin. Dividing distance by time, they must find different speeds. Since both must find $c$, they cannot agree on the time.
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{The argument that leads to the postulates}
+In a short paragraph, explain how Galilean relativity, the ether hypothesis and the Michelson--Morley null result each form a necessary step toward the postulates. What would be missing if the experiment had never been performed?
+\begin{answer}
+Galilean relativity says that no mechanical experiment can find an absolute velocity, and that velocities add. Maxwell's equations give light one definite speed, which under Galilean addition can hold in only one frame: that of the ether. The Michelson--Morley experiment looked for our motion through that frame and found none. So either the ether is somehow hidden, or velocities do not simply add.
+
+Without the experiment, the conflict between Maxwell's equations and Galilean relativity would remain as a matter of principle, but there would be much weaker evidence that the ether frame cannot be found.
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice: the road to relativity}
+\begin{question}[exam]{Two swimmers in a river}
+Two identical swimmers, each of speed $c$ in still water, start together in a river flowing at $0.6c$. One swims a distance $L$ downstream and back; the other swims a distance $L$ straight across and back. The ratio of their times (downstream swimmer to cross-stream swimmer) is
+\begin{choices}
+\item 1
+\item 1.25
+\item 1.56
+\item 1.67
+\end{choices}
+\begin{answer}
+\textbf{(b)}. With $\beta = 0.6$ the times are $\dfrac{2L/c}{1-\beta^2}$ and $\dfrac{2L/c}{\sqrt{1-\beta^2}}$, so the ratio is $\dfrac{1}{\sqrt{1 - 0.36}} = 1.25$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{The fringe shift that never came}
+A Michelson--Morley interferometer has arms of length 5.0~m and uses light of wavelength 500~nm. What fringe shift does the ether theory predict when the apparatus is rotated through $90^\circ$, for an ether wind of $30\units{km\,s^{-1}}$?
+\begin{answer}
+\[ \Delta N = \frac{2Lv^2}{\lambda c^2} = \frac{2(5.0)(10^{-8})}{5.0\times 10^{-7}} = 0.20 \]
+of a fringe.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{What do both observers agree on?}
+Two bodies collide and stick together. In two inertial frames related by a Galilean transformation, which of these has the same value in both?
+\begin{choices}
+\item The total momentum
+\item The total kinetic energy before the collision
+\item The kinetic energy lost
+\item The final speed
+\end{choices}
+\begin{answer}
+\textbf{(c)}. A boost by $V$ changes the kinetic energy lost by $V$ times the change in total momentum, which is zero.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{The wave equation in a moving frame}
+Under the Galilean transformation $x' = x - vt$, $t' = t$, show that the wave equation
+\[ \frac{\partial^2\psi}{\partial x^2} - \frac{1}{c^2}\frac{\partial^2\psi}{\partial t^2} = 0 \]
+gains the mixed term $\dfrac{2v}{c^2}\,\dfrac{\partial^2\psi}{\partial x'\,\partial t'}$. What does this say about electromagnetism and Galilean relativity?
+\begin{answer}
+$\dfrac{\partial}{\partial x} = \dfrac{\partial}{\partial x'}$ and $\dfrac{\partial}{\partial t} = \dfrac{\partial}{\partial t'} - v\dfrac{\partial}{\partial x'}$, so the equation becomes
+\[ \left(1 - \frac{v^2}{c^2}\right)\frac{\partial^2\psi}{\partial x'^2} + \frac{2v}{c^2}\frac{\partial^2\psi}{\partial x'\,\partial t'} - \frac{1}{c^2}\frac{\partial^2\psi}{\partial t'^2} = 0. \]
+The equation changes form, so either electromagnetism has a preferred frame or the transformation is wrong.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Tilting a telescope}
+Starlight arrives perpendicular to the Earth's orbital velocity of $30\units{km\,s^{-1}}$. By what angle, in arcseconds, must a telescope be tilted to follow the star?
+\begin{answer}
+$\tan\theta = v/c = 10^{-4}$, so $\theta = 10^{-4}$~rad, which is 21~arcseconds.
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice: special relativity}
+\begin{question}[exam]{How far does a muon get?}
+Muons with a proper mean lifetime of $2.2\units{\mu s}$ travel at $0.98c$. How far, on average, do they travel in the laboratory before decaying? What would the answer be without time dilation?
+\begin{answer}
+$\gamma = 5.03$, so the distance is $\gamma v\tau = 3.2$~km. Without time dilation it would be $v\tau = 0.65$~km.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Two events in one place}
+Two events are separated by $\Delta x = 900$~m and $\Delta t = 5.0\units{\mu s}$ in frame $S$. Find the velocity of the frame in which they happen at the same place, and the time between them in that frame.
+\begin{answer}
+$c\Delta t = 1500$~m exceeds $\Delta x$, so the separation is timelike. The frame moves at $v = \Delta x/\Delta t = 0.60c$, and the proper time is
+\[ \frac{1}{c}\sqrt{(1500\units{m})^2 - (900\units{m})^2} = 4.0\units{\mu s}. \]
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Decay into two equal parts}
+A particle of mass $M$ at rest decays into two particles, each of mass $0.30M$. The speed of each is
+\begin{choices}
+\item $0.60c$
+\item $0.70c$
+\item $0.80c$
+\item $0.95c$
+\end{choices}
+\begin{answer}
+\textbf{(c)}. Each carries energy $\tfrac{1}{2}Mc^2 = \gamma(0.30M)c^2$, so $\gamma = 5/3$ and $v = 0.80c$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Kinetic energy from momentum}
+A particle has momentum of magnitude $mc$. Its kinetic energy is
+\begin{choices}
+\item $\tfrac{1}{2}mc^2$
+\item $(\sqrt{2} - 1)mc^2$
+\item $mc^2$
+\item $\sqrt{2}\,mc^2$
+\end{choices}
+\begin{answer}
+\textbf{(b)}. $E = \sqrt{p^2c^2 + m^2c^4} = \sqrt{2}\,mc^2$; subtract $mc^2$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Flashes from a receding ship}
+A spaceship moving directly away from the Earth emits a flash every 1.0~s by its own clock. The flashes reach the Earth every 3.0~s. How fast is it moving?
+\begin{answer}
+\[ \sqrt{\frac{1+\beta}{1-\beta}} = 3 \quad\text{gives}\quad \beta = \frac{9-1}{9+1}, \]
+so $v = 0.80c$.
+\end{answer}
+\end{question}
+\end{questions}

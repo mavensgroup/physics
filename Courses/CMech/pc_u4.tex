@@ -1,151 +1,256 @@
 % Practice questions for unit 4. The format is explained in Courses/README.md.
 \begin{questions}{Test yourself}
-\begin{question}[conceptual]{Why a medium for light would be a problem}
-Sound travels at a fixed speed relative to the air. Using that analogy, explain why a preferred medium for light would violate the principle of relativity for \emph{optical} experiments, even though mechanical experiments would still obey it.
+\begin{question}[conceptual]{Plates, dumbbells and linked bodies}
+State the number of degrees of freedom of each system.
+\begin{parts}
+\item A flat triangular plate sliding freely on a frozen pond.
+\item A rigid tetrahedron made of four atoms, free in space.
+\item A thin rigid dumbbell whose two ends are confined to the $x$-axis and the $y$-axis. Ignore any turning about its own line.
+\item Two rigid bodies in space joined by a ball-and-socket joint, when one of them also has a point fixed to the laboratory bench.
+\end{parts}
 \begin{answer}
-With a medium, light would have speed $c$ only for observers at rest in it. Anyone else could measure the speed of light in different directions and so find their own velocity through the medium, inside a closed room. Mechanical experiments involve only forces and accelerations, which are the same in every inertial frame, so they could never reveal it. One class of experiment would then single out a special frame, which the principle of relativity forbids.
+\begin{parts}
+\item 3: two coordinates in the plane and one angle.
+\item 6, as for any rigid body that is not a line of particles.
+\item 1: the ends obey $x_1^2 + y_2^2 = \ell^2$, which leaves one angle.
+\item 6: three angles for the body with the fixed point, and three for the other body about the joint. \emph{Check:} $6 + 6 - 3 - 3 = 6$.
+\end{parts}
 \end{answer}
 \end{question}
 
-\begin{question}[conceptual]{Why the Earth cannot drag the ether along}
-One way to explain the Michelson--Morley result is that the Earth carries the ether with it. Explain in your own words why stellar aberration rules this out. No calculation is needed.
+\begin{question}[conceptual]{An upright body in Euler angles}
+A rigid body turns with angular velocity $\boldsymbol{\omega}$, described first by the $ZXZ$ Euler angles $(\phi, \theta, \psi)$ of the notes.
+\begin{parts}
+\item At the instant when $\theta = 0$, which directions of $\boldsymbol{\omega}$ can finite rates $\dot{\phi}$, $\dot{\theta}$, $\dot{\psi}$ produce, and which can they not?
+\item Does the same trouble arise for the yaw, pitch and roll angles when all three are zero?
+\item Does anything unusual happen to the body itself at $\theta = 0$?
+\end{parts}
 \begin{answer}
-Aberration is the small tilt a telescope needs because it moves sideways while starlight travels down the tube, as an umbrella must be tilted when you walk through falling rain. It is seen, and it changes direction through the year with the Earth's velocity. If the ether moved with the Earth, light near the ground would be carried along too, there would be no sideways motion relative to it, and no tilt would be needed.
+\begin{parts}
+\item Only directions in the plane of the vertical and the line of nodes. Both $\dot{\phi}$ and $\dot{\psi}$ turn the body about the vertical, and $\dot{\theta}$ turns it about the line of nodes. No finite rates give a rotation about the horizontal direction perpendicular to the line of nodes.
+\item No. The three axes are then mutually perpendicular, so every $\boldsymbol{\omega}$ can be produced.
+\item No. The failure belongs to the coordinates, like longitude at the North Pole. The body passes through $\theta = 0$ smoothly.
+\end{parts}
 \end{answer}
 \end{question}
 
-\begin{question}[conceptual]{What each postulate rules out}
-State, in one sentence each, what the two postulates of special relativity rule out that Newtonian relativity permitted.
+\begin{question}[conceptual]{Four sets of principal moments}
+Four students each report the principal moments of inertia of a rigid body about its centre of mass, in the same units. Which sets are possible? For each possible set, say what kind of body it describes.
+\begin{parts}
+\item $(2, 3, 4)$
+\item $(1, 2, 4)$
+\item $(1, 1, 2)$
+\item $(0, 3, 3)$
+\end{parts}
 \begin{answer}
-The first rules out a special frame that could be found by optical or electromagnetic experiments, not only by mechanical ones. The second rules out the simple addition of velocities for light: its speed does not depend on the motion of the source or of the observer.
+No principal moment can exceed the sum of the other two, because $I_1 + I_2 - I_3 = 2\int\rho z^2\,\dd V \ge 0$.
+\begin{parts}
+\item Possible: an asymmetric top.
+\item Impossible, since $1 + 2 < 4$.
+\item Possible: $1 + 1 = 2$ exactly, so all the mass lies in one plane. The two equal moments make it a symmetric plate, such as a disc or a square.
+\item Possible: all the mass lies on one line, as in an ideal dumbbell.
+\end{parts}
 \end{answer}
 \end{question}
 
-\begin{question}[conceptual]{Light from a departing spaceship}
-A spaceship recedes from the Earth at $0.6c$ and sends a light pulse back toward the Earth. According to the second postulate, at what speed does an observer on Earth measure the pulse travelling? What would Galilean addition have predicted?
+\begin{question}[conceptual]{Changing a gyroscope}
+A fast-spinning wheel has a light horizontal axle, supported at one end only. Seen from above, it precesses slowly and steadily anticlockwise. What happens to the slow steady precession if, with everything else unchanged,
+\begin{parts}
+\item the wheel spins the other way at the same rate;
+\item the wheel spins twice as fast;
+\item the wheel is replaced by one of the same size and shape but twice the mass;
+\item the experiment is done on the Moon, where gravity is one sixth as strong?
+\end{parts}
 \begin{answer}
-The speed is $c$. Galilean addition would give $c - 0.6c = 0.4c$. The motion of the ship does change the light, but through its frequency, not its speed.
+The slow precession rate is $\Omega_p = Mg\ell/(I_3\omega_3)$.
+\begin{parts}
+\item It reverses, to clockwise at the same rate. The torque is the same, but the angular momentum it must turn points the other way.
+\item It halves.
+\item It does not change: $M$ and $I_3$ both double.
+\item It falls to one sixth.
+\end{parts}
+This holds for a fast wheel, with $(I_3\omega_3)^2$ much larger than $Mg\ell I_1$.
 \end{answer}
 \end{question}
 
-\begin{question}[conceptual]{Why time cannot be universal}
-Explain why the second postulate, on its own, already implies that $t' = t$ cannot hold for two frames in relative motion. You are not asked to derive the replacement.
+\begin{question}[audit]{A rod about a point a quarter of the way along}
+A uniform thin rod has mass $M$ and length $L$. Asked for its moment of inertia about a perpendicular axis at a distance $L/4$ from one end, an AI writes:
+\begin{steps}
+\item About a perpendicular axis through the end, $I_{\text{end}} = \tfrac{1}{3}ML^2$.
+\item The required axis is parallel to that one, at a distance $d = L/4$ from it.
+\item By the parallel-axis theorem, $I = I_{\text{end}} + Md^2$.
+\item Hence $I = \tfrac{1}{3}ML^2 + \tfrac{1}{16}ML^2 = \tfrac{19}{48}ML^2$.
+\end{steps}
+Pinpoint the invalid step, expose it without calculating the right answer, and repair it.
 \begin{answer}
-If $t' = t$, then two observers moving relative to each other agree on how long a light pulse takes but not on how far it has travelled, because each measures distance from a different moving origin. Dividing distance by time, they must find different speeds. Since both must find $c$, they cannot agree on the time.
+Step 3. The theorem relates an axis to the parallel axis through the \emph{centre of mass}, not to any other parallel axis.
+
+\emph{Test:} the new axis is closer to the centre of mass than the end is, so $I$ must be smaller than $\tfrac{1}{3}ML^2$. The AI's answer is larger.
+
+\emph{Repair:} the new axis is $L/2 - L/4 = L/4$ from the centre, so
+\[ I = \tfrac{1}{12}ML^2 + \tfrac{1}{16}ML^2 = \tfrac{7}{48}ML^2. \]
 \end{answer}
 \end{question}
 
-\begin{question}[conceptual]{The argument that leads to the postulates}
-In a short paragraph, explain how Galilean relativity, the ether hypothesis and the Michelson--Morley null result each form a necessary step toward the postulates. What would be missing if the experiment had never been performed?
+\begin{question}[audit]{How fast must this top spin?}
+A top is a thin uniform disc of mass $M = 0.20$~kg and radius $R = 4.0$~cm on a light stem. The stem is perpendicular to the disc and passes through its centre, which is $\ell = 5.0$~cm above the fixed tip. Asked for the smallest spin at which the top can stand upright and stable, an AI writes:
+\begin{steps}
+\item An upright top is stable if $\omega_3^2 > 4Mg\ell I_1/I_3^2$.
+\item About the symmetry axis, $I_3 = \tfrac{1}{2}MR^2 = 1.6\times 10^{-4}\units{kg\,m^2}$.
+\item About a perpendicular axis, a disc has $I_1 = \tfrac{1}{4}MR^2 = 0.80\times 10^{-4}\units{kg\,m^2}$.
+\item With $g = 9.8\units{m\,s^{-2}}$, the smallest spin is $\omega_3 = 35\units{rad\,s^{-1}}$, about 330 revolutions per minute.
+\end{steps}
+Pinpoint the invalid step, expose it with a one-line estimate, and repair it.
 \begin{answer}
-Galilean relativity says that no mechanical experiment can find an absolute velocity, and that velocities add. Maxwell's equations give light one definite speed, which under Galilean addition can hold in only one frame: that of the ether. The Michelson--Morley experiment looked for our motion through that frame and found none. So either the ether is somehow hidden, or velocities do not simply add.
+Step 3. The formula needs $I_1$ about the fixed tip, but $\tfrac{1}{4}MR^2$ is the value about the centre of the disc.
 
-Without the experiment, the conflict between Maxwell's equations and Galilean relativity would remain as a matter of principle, but there would be much weaker evidence that the ether frame cannot be found.
+\emph{Test:} about the tip, $I_1$ must exceed $M\ell^2 = 5.0\times 10^{-4}\units{kg\,m^2}$, whatever the shape of the body. The AI's value is six times smaller than that.
+
+\emph{Repair:} $I_1 = \tfrac{1}{4}MR^2 + M\ell^2 = 5.8\times 10^{-4}\units{kg\,m^2}$, which gives $\omega_3 = 94\units{rad\,s^{-1}}$, about 900 revolutions per minute. $I_3$ is unchanged, because the tip lies on the symmetry axis.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{A wobbling plate with no torque on it}
+A dinner plate is thrown spinning into the air with a slight wobble. Air resistance is negligible. Asked how its angular velocity changes during the flight, an AI writes:
+\begin{steps}
+\item Gravity exerts no torque about the centre of mass, so the angular momentum $\vb{L}$ about it is constant in space.
+\item $\vb{L} = \mathsf{I}\,\boldsymbol{\omega}$, where the inertia tensor $\mathsf{I}$ is a property of the plate.
+\item The plate is rigid, so $\mathsf{I}$ is constant.
+\item Therefore $\boldsymbol{\omega} = \mathsf{I}^{-1}\vb{L}$ is also constant in space: the plate turns steadily about a fixed axis.
+\end{steps}
+Pinpoint the invalid step, show that the conclusion contradicts step 1, and repair it.
+\begin{answer}
+Step 3. The components of $\mathsf{I}$ are constant only along axes fixed in the \emph{plate}. Along axes fixed in space they change as the plate turns.
+
+\emph{Test:} suppose $\boldsymbol{\omega}$ were fixed in space. Then $\vb{L}$ would be carried round with the plate at the rate $\dd\vb{L}/\dd t = \boldsymbol{\omega}\times\vb{L}$. For a wobbling plate $\boldsymbol{\omega}$ is not along a principal axis, so this is not zero, and $\vb{L}$ would not be constant.
+
+\emph{Repair:} $\vb{L}$ is fixed, while $\boldsymbol{\omega}$ and the plate's axis both circle around it at the rate $L/I_1$. The angular velocity is constant only when it lies along a principal axis, that is, when there is no wobble.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{How long before the book flips?}
+\emph{AI and Python are allowed. What counts is your verification, not your code.}
+
+A body with principal moments $(I_1, I_2, I_3) = (1, 2, 3)$ moves with no torque on it. It starts with $\boldsymbol{\omega} = (\varepsilon, 1, 0)$ along its principal axes: a spin about the intermediate axis, with a small wobble $\varepsilon$. Integrate Euler's equations.
+\begin{parts}
+\item Check that $T$ and $L^2$ stay constant. Then start close to axis 1, and close to axis 3, and compare the frequency of the small wobble with the linear theory.
+\item Let $t_1$ be the time at which $\omega_2$ first passes through zero, halfway through the first flip. Find $t_1$ for $\varepsilon = 10^{-1}, 10^{-2}, 10^{-3}$ and $10^{-4}$.
+\item How does $t_1$ depend on $\varepsilon$? Explain the result with the growth rate $\Gamma$ of the linear theory.
+\item What does your program give for $\varepsilon = 0$? Does this show that the spin is stable?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item For a spin of 1 the wobble has angular frequency $1/\sqrt{3} = 0.577$ about axis 1 and $1.00$ about axis 3, and stays as small as it began. A forward Euler program fails the first check: with a time step of 0.05, $T$ has grown by about 20\% at $t = 80$.
+\item $t_1 = 6.38$, $10.38$, $14.37$ and $18.35$.
+\item It grows as $\ln(1/\varepsilon)$. The wobble grows as $e^{\Gamma t}$ with $\Gamma = 1/\sqrt{3}$, so a wobble ten times smaller needs an extra time $(\ln 10)/\Gamma = 3.99$ to reach the same size. The flips then repeat, with $\omega_2$ passing through zero every $2t_1$.
+\item It never flips, because $\boldsymbol{\omega} = (0, 1, 0)$ is an exact solution. This is an equilibrium, not a stable one: stability is about what happens to a small disturbance, and here every one grows. No real throw has $\varepsilon = 0$.
+\end{parts}
 \end{answer}
 \end{question}
 \end{questions}
 
-\begin{questions}{Exam practice: the road to relativity}
-\begin{question}[exam]{Two swimmers in a river}
-Two identical swimmers, each of speed $c$ in still water, start together in a river flowing at $0.6c$. One swims a distance $L$ downstream and back; the other swims a distance $L$ straight across and back. The ratio of their times (downstream swimmer to cross-stream swimmer) is
+\begin{questions}{Exam practice}
+\begin{question}[exam]{A square plate about its diagonal}
+A thin uniform square plate has mass $M$ and side $a$. Its moment of inertia about a diagonal is
 \begin{choices}
-\item 1
-\item 1.25
-\item 1.56
-\item 1.67
+\item $\tfrac{1}{24}Ma^2$
+\item $\tfrac{1}{12}Ma^2$
+\item $\tfrac{1}{6}Ma^2$
+\item $\tfrac{1}{3}Ma^2$
 \end{choices}
 \begin{answer}
-\textbf{(b)}. With $\beta = 0.6$ the times are $\dfrac{2L/c}{1-\beta^2}$ and $\dfrac{2L/c}{\sqrt{1-\beta^2}}$, so the ratio is $\dfrac{1}{\sqrt{1 - 0.36}} = 1.25$.
+\textbf{(b)}. The two axes through the centre parallel to the sides are principal axes with equal moments $\tfrac{1}{12}Ma^2$. Every axis through the centre in the plane of the plate then has the same moment.
+
+Choice (c) is the moment about the axis perpendicular to the plate, and (d) is the moment about an edge.
 \end{answer}
 \end{question}
 
-\begin{question}[exam]{The fringe shift that never came}
-A Michelson--Morley interferometer has arms of length 5.0~m and uses light of wavelength 500~nm. What fringe shift does the ether theory predict when the apparatus is rotated through $90^\circ$, for an ether wind of $30\units{km\,s^{-1}}$?
+\begin{question}[exam]{Faster than free fall}
+A uniform rod is hinged at one end and held horizontal. It is released from rest and swings down without friction. What fraction of the rod's length begins to move with an acceleration greater than $g$?
 \begin{answer}
-\[ \Delta N = \frac{2Lv^2}{\lambda c^2} = \frac{2(5.0)(10^{-8})}{5.0\times 10^{-7}} = 0.20 \]
-of a fringe.
+One third. The torque about the hinge gives $Mg\,\tfrac{1}{2}L = \tfrac{1}{3}ML^2\alpha$, so $\alpha = 3g/(2L)$. A point at a distance $x$ from the hinge starts with acceleration $\alpha x$, which exceeds $g$ for $x > \tfrac{2}{3}L$.
+
+\emph{Check:} the centre of mass starts with $\tfrac{3}{4}g$, less than $g$, because the hinge pushes up.
 \end{answer}
 \end{question}
 
-\begin{question}[exam]{What do both observers agree on?}
-Two bodies collide and stick together. In two inertial frames related by a Galilean transformation, which of these has the same value in both?
+\begin{question}[exam]{Enough friction to roll}
+A thin hoop is released from rest on a plane inclined at $30^\circ$. What is the smallest coefficient of static friction for which it rolls without slipping?
+\begin{answer}
+0.29. For a hoop, $Mg\sin\alpha - f = Ma$ and $fR = MR^2(a/R)$ give $f = \tfrac{1}{2}Mg\sin\alpha$. With $N = Mg\cos\alpha$,
+\[ \mu_{\min} = \tfrac{1}{2}\tan 30^\circ = 0.29. \]
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{A disc on a tilted axle}
+A thin uniform disc rotates about a fixed axle through its centre. The axle makes an angle of $45^\circ$ with the normal to the disc. The angle between the angular momentum about the centre and the angular velocity is closest to
 \begin{choices}
-\item The total momentum
-\item The total kinetic energy before the collision
-\item The kinetic energy lost
-\item The final speed
+\item $0^\circ$
+\item $18^\circ$
+\item $27^\circ$
+\item $45^\circ$
 \end{choices}
 \begin{answer}
-\textbf{(c)}. A boost by $V$ changes the kinetic energy lost by $V$ times the change in total momentum, which is zero.
+\textbf{(b)}. A disc has $I_3 = 2I_1$ along its normal. The components of $\vb{L}$ along the disc and along the normal are in the ratio $I_1\sin 45^\circ : I_3\cos 45^\circ = 1 : 2$, so $\vb{L}$ makes $26.6^\circ$ with the normal. The angle with $\boldsymbol{\omega}$ is $45^\circ - 26.6^\circ = 18.4^\circ$.
+
+Choice (c) is the angle from the normal, not from the axle.
 \end{answer}
 \end{question}
 
-\begin{question}[exam]{The wave equation in a moving frame}
-Under the Galilean transformation $x' = x - vt$, $t' = t$, show that the wave equation
-\[ \frac{\partial^2\psi}{\partial x^2} - \frac{1}{c^2}\frac{\partial^2\psi}{\partial t^2} = 0 \]
-gains the mixed term $\dfrac{2v}{c^2}\,\dfrac{\partial^2\psi}{\partial x'\,\partial t'}$. What does this say about electromagnetism and Galilean relativity?
+\begin{question}[exam]{A satellite settles down}
+A long thin satellite has principal moments $I$, $4I$ and $4I$. It is set spinning about its long axis, the one with moment $I$, and no external torque acts. Flexing parts slowly turn kinetic energy into heat until the satellite rotates steadily about a perpendicular axis. What fraction of its rotational kinetic energy has been lost?
 \begin{answer}
-$\dfrac{\partial}{\partial x} = \dfrac{\partial}{\partial x'}$ and $\dfrac{\partial}{\partial t} = \dfrac{\partial}{\partial t'} - v\dfrac{\partial}{\partial x'}$, so the equation becomes
-\[ \left(1 - \frac{v^2}{c^2}\right)\frac{\partial^2\psi}{\partial x'^2} + \frac{2v}{c^2}\frac{\partial^2\psi}{\partial x'\,\partial t'} - \frac{1}{c^2}\frac{\partial^2\psi}{\partial t'^2} = 0. \]
-The equation changes form, so either electromagnetism has a preferred frame or the transformation is wrong.
+Three quarters. With no external torque $L$ is constant, and $T = L^2/(2I)$ for rotation about a principal axis of moment $I$. When the moment becomes four times larger, $T$ falls to one quarter.
 \end{answer}
 \end{question}
 
-\begin{question}[exam]{Tilting a telescope}
-Starlight arrives perpendicular to the Earth's orbital velocity of $30\units{km\,s^{-1}}$. By what angle, in arcseconds, must a telescope be tilted to follow the star?
-\begin{answer}
-$\tan\theta = v/c = 10^{-4}$, so $\theta = 10^{-4}$~rad, which is 21~arcseconds.
-\end{answer}
-\end{question}
-\end{questions}
-
-\begin{questions}{Exam practice: special relativity}
-\begin{question}[exam]{How far does a muon get?}
-Muons with a proper mean lifetime of $2.2\units{\mu s}$ travel at $0.98c$. How far, on average, do they travel in the laboratory before decaying? What would the answer be without time dilation?
-\begin{answer}
-$\gamma = 5.03$, so the distance is $\gamma v\tau = 3.2$~km. Without time dilation it would be $v\tau = 0.65$~km.
-\end{answer}
-\end{question}
-
-\begin{question}[exam]{Two events in one place}
-Two events are separated by $\Delta x = 900$~m and $\Delta t = 5.0\units{\mu s}$ in frame $S$. Find the velocity of the frame in which they happen at the same place, and the time between them in that frame.
-\begin{answer}
-$c\Delta t = 1500$~m exceeds $\Delta x$, so the separation is timelike. The frame moves at $v = \Delta x/\Delta t = 0.60c$, and the proper time is
-\[ \frac{1}{c}\sqrt{(1500\units{m})^2 - (900\units{m})^2} = 4.0\units{\mu s}. \]
-\end{answer}
-\end{question}
-
-\begin{question}[exam]{Decay into two equal parts}
-A particle of mass $M$ at rest decays into two particles, each of mass $0.30M$. The speed of each is
+\begin{question}[exam]{What does a nodding top conserve?}
+A symmetric top spins with its tip fixed, under uniform gravity and without friction. It precesses and its axis nods up and down. Let $L$ be the magnitude of its angular momentum about the tip, $L_z$ the vertical component, $L_3$ the component along the axis of the top, and $E$ the energy. Which of these are all constant?
 \begin{choices}
-\item $0.60c$
-\item $0.70c$
-\item $0.80c$
-\item $0.95c$
+\item $E$, $L_z$ and $L$
+\item $E$, $L_3$ and $L$
+\item $E$, $L_z$ and $L_3$
+\item $E$, $L_z$, $L_3$ and $L$
 \end{choices}
 \begin{answer}
-\textbf{(c)}. Each carries energy $\tfrac{1}{2}Mc^2 = \gamma(0.30M)c^2$, so $\gamma = 5/3$ and $v = 0.80c$.
+\textbf{(c)}. The torque of gravity is perpendicular both to the vertical and to the axis of the top, so $L_z$ and $L_3$ are constant. In the Lagrangian, $\phi$ and $\psi$ are cyclic.
+
+The torque lies along the line of nodes, where $\vb{L}$ has the component $I_1\dot{\theta}$. So $\dd(L^2)/\dd t = 2\vb{L}\cdot\boldsymbol{\tau} = 2I_1\dot{\theta}\,Mg\ell\sin\theta$, which is not zero while the top nods.
 \end{answer}
 \end{question}
 
-\begin{question}[exam]{Kinetic energy from momentum}
-A particle has momentum of magnitude $mc$. Its kinetic energy is
+\begin{question}[exam]{A puck seen from a turntable}
+A puck of mass $m$ lies at rest on frictionless ice, at a distance $r$ from the axis of a turntable that rotates at a constant rate $\Omega$ about a vertical axis. In the frame of the turntable, the sum of the centrifugal and Coriolis forces on the puck is
 \begin{choices}
-\item $\tfrac{1}{2}mc^2$
-\item $(\sqrt{2} - 1)mc^2$
-\item $mc^2$
-\item $\sqrt{2}\,mc^2$
+\item $m\Omega^2r$ outward
+\item zero
+\item $m\Omega^2r$ inward
+\item $2m\Omega^2r$ inward
 \end{choices}
 \begin{answer}
-\textbf{(b)}. $E = \sqrt{p^2c^2 + m^2c^4} = \sqrt{2}\,mc^2$; subtract $mc^2$.
+\textbf{(c)}. In this frame the puck moves in a circle of radius $r$ at speed $\Omega r$. The centrifugal force is $m\Omega^2r$ outward and the Coriolis force is $2m\Omega^2r$ inward.
+
+\emph{Check:} the sum is exactly the centripetal force for that circular motion. Choices (a) and (d) each forget one of the two forces.
 \end{answer}
 \end{question}
 
-\begin{question}[exam]{Flashes from a receding ship}
-A spaceship moving directly away from the Earth emits a flash every 1.0~s by its own clock. The flashes reach the Earth every 3.0~s. How fast is it moving?
+\begin{question}[exam]{Weighing a passenger over the equator}
+An aircraft flies level along the equator at $250\units{m\,s^{-1}}$ relative to the ground, first due east and then due west. By how much does the scale reading of a 70~kg passenger differ between the two flights? Take $\Omega = 7.29\times 10^{-5}\units{rad\,s^{-1}}$ for the Earth.
 \begin{answer}
-\[ \sqrt{\frac{1+\beta}{1-\beta}} = 3 \quad\text{gives}\quad \beta = \frac{9-1}{9+1}, \]
-so $v = 0.80c$.
+5.1~N, lighter when flying east. The Coriolis force $2m\Omega v$ points up for eastward flight and down for westward flight, so the readings differ by
+\[ 4m\Omega v = 4(70)(7.29\times 10^{-5})(250) = 5.1\units{N}. \]
+The term $mv^2/R$ from the curved path is the same in both directions and cancels.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{A hidden constant of a tossed plate}
+A thin flat plate of any shape is thrown spinning into the air. Take axis 3 perpendicular to the plate and axes 1 and 2 as the principal axes in its plane, through the centre of mass. Neglecting air resistance, show that $\omega_1^2 + \omega_2^2$ is constant, even if $I_1 \neq I_2$. Is $\omega_3$ constant as well?
+\begin{answer}
+For a flat plate $I_3 = I_1 + I_2$, so $I_2 - I_3 = -I_1$ and $I_3 - I_1 = I_2$. With no torque about the centre of mass, the first two of Euler's equations become
+\[ \dot{\omega}_1 = -\omega_2\omega_3, \qquad \dot{\omega}_2 = \omega_3\omega_1. \]
+Hence $\omega_1\dot{\omega}_1 + \omega_2\dot{\omega}_2 = 0$, and $\omega_1^2 + \omega_2^2$ is constant.
+
+In general $\omega_3$ is not, because $I_3\dot{\omega}_3 = (I_1 - I_2)\omega_1\omega_2$. It is constant if $I_1 = I_2$, as for a disc or a square.
 \end{answer}
 \end{question}
 \end{questions}
