@@ -79,9 +79,9 @@ export default defineLab<SlowParams, SlowState>({
   id: "slowly-changing-pendulum",
   kind: "demo",
   unit: "Unit 3.4 · Action–Angle Variables",
-  title: "What Survives When a Pendulum Is Slowly Shortened?",
+  title: "What Survives When a Pendulum's Length Slowly Changes?",
   subtitle:
-    "Pull in the string while the pendulum swings. Its energy and its frequency both change, but if you pull slowly enough, their ratio does not.",
+    "Pull the string in, or let it out, while the pendulum swings. Its energy and its frequency both change, but if the change is slow enough, their ratio does not.",
   tags: ["Adiabatic Invariant", "Action", "Phase Space"],
   sketch: buildSketch,
 
@@ -300,7 +300,7 @@ export default defineLab<SlowParams, SlowState>({
       id: "let-out-slowly",
       kicker: "Concept Check · Letting the String Out",
       question:
-        "Now the string is let out slowly, from 1 m to 1.55 m, while the pendulum swings. The frequency falls by 20%. What happens to the energy of the swing?",
+        "In the steps the string was pulled in. Now do the opposite: let it out slowly, from 1 m to 1.55 m, while the pendulum swings. The frequency falls by 20%. What happens to the energy of the swing?",
       setupPatch: { finalLength: 1.55, changeTime: 30, moment: "end" },
       choices: [
         { id: "conserved", text: "It stays the same, because the change is slow and there is no friction." },
