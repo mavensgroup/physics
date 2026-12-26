@@ -21,6 +21,9 @@ how every demo looks. `npm run check` fails if a file in `Courses/` touches pres
 particular course or demo, or if a colour or font size appears outside `tokens.css`. If something looks wrong in one demo,
 fix the template, never the demo.
 
+**Starting a course, or adding to one?** The design principles for notes, demos, questions and answers, and the checks to make
+before publishing, are in [Courses/README.md](Courses/README.md#design-principles). They apply to every course.
+
 ## Commands
 
 ```bash

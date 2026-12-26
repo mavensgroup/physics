@@ -1,6 +1,20 @@
 # Your courses
 
-Everything you write is here, one folder per course. The file names tell the site where things go.
+Everything you write is here, one folder per course. This page has two parts: **how to** change things, and the
+**design principles** that every course follows. The principles are written for all courses, not only for the first one.
+
+- [How to](#how-to): [files](#files) · [everyday tasks](#everyday-tasks) · [writing questions](#writing-questions)
+- [Design principles](#design-principles): [the parts of a course](#1-the-parts-of-a-course) ·
+  [where each question lives](#2-where-each-question-lives) · [questions](#3-questions) · [answers](#4-answers) ·
+  [exam practice](#5-exam-practice) · [demos and workbenches](#6-demos-and-workbenches) ·
+  [correctness](#7-correctness) · [the look of the site](#8-the-look-of-the-site) ·
+  [checklist](#9-checklist-for-a-new-unit)
+
+# How to
+
+## Files
+
+The file names tell the site where things go.
 
 ```text
 Courses/
@@ -17,6 +31,8 @@ Courses/
 ```
 
 The words after the number (`_kepler-orbits`) are only for you.
+
+## Everyday tasks
 
 | To do this | Do this |
 |---|---|
@@ -36,15 +52,9 @@ git add -A && git commit -m "What changed" && git push     # publish
 ```
 
 **This folder is public** once you push, except for `notes/`, which stays on your computer. That also means GitHub is not
-a backup of it.
+a backup of it. Never run `git clean -x` here: it would delete your notes.
 
 **Never change an `id`** after students have started. It is part of the web address and of their saved work.
-
-## Where each question lives
-
-- **Lecture notes:** practice tied to a section, such as derivations, calculations and numerical work.
-- **Here:** "audit this AI solution", conceptual questions, modelling labs and exam practice.
-- **No question in both.** Where the notes lose one, a line there points to it by its title.
 
 ## Writing questions
 
@@ -66,3 +76,127 @@ Every question needs an answer.
 `\vb`, `\vu`, `\dd`, `\dv`, `\pdv`, `\grad`, `\lag`, `\ham`, `\act` and `\pbr` work as in the notes, without starred or
 optional forms. `\units{m}` sets a unit inside a formula. Anything the page can't show, such as `\ref`, is reported with
 its file and line. New macros go in `src/studio/mathMacros.json`.
+
+# Design principles
+
+## 1. The parts of a course
+
+Each part has one job. If two parts do the same job, remove one.
+
+| Part | Its job |
+|---|---|
+| **Lecture notes** (PDF) | The full argument: motivation, derivations, worked examples, section exercises |
+| **Demo** | Show one idea in class, in three to five guided steps, ending in one concept check |
+| **Workbench** | Let a student predict first, then test the prediction, then record what happened |
+| **Practice questions** | One page per unit: test understanding, judgement and exam readiness |
+
+## 2. Where each question lives
+
+- **Lecture notes:** practice tied to a section, such as derivations, calculations and numerical work.
+- **Here:** conceptual questions, "audit this AI solution", modelling labs and exam practice.
+- **No question in both.** Where the notes lose one, a line there points to it by its title. So don't rename a question
+  without changing that line.
+
+## 3. Questions
+
+**Two sections per unit:** *Test yourself* (conceptual, then audit, then lab), then *Exam practice*.
+
+| Kind | What it tests | What makes a good one |
+|---|---|---|
+| `conceptual` | Can they reason without a long calculation? | A limiting case, a classification, a sketch, or "what changes if ...?" |
+| `audit` | Can they judge a fluent wrong solution? | Numbered steps with the error in a definite place. The student finds the step, exposes it with a test, and repairs it |
+| `lab` | Can they trust their own simulation? | AI and Python allowed. Marked on checks: known limits, conserved quantities, smaller time steps |
+| `exam` | Can they do it quickly and exactly? | See [exam practice](#5-exam-practice) |
+
+Every question must:
+
+1. **Be complete.** State every condition the answer uses: gravity or none, starting from rest, rolling or sliding,
+   where an angle is measured from, what is held constant.
+2. **Describe a situation where the effect really happens.** Don't ask about the work done by a force that is zero.
+3. **Need no figure.** If words can't fix the geometry, choose another problem.
+4. **Test one idea,** and have a title that names the situation without giving away the answer.
+5. **Use the notation and conventions of the notes.**
+
+## 4. Answers
+
+1. **Give the result first, then the reason.** For multiple choice, `\textbf{(b)}` and why.
+2. **Show the step that matters.** Leave out routine algebra.
+3. **Add a check** where one exists: a limit, the dimensions, a second method, a conserved quantity.
+4. **For an audit, always three parts:** the wrong step, a *Test* that exposes it, the *Repair*.
+5. **For a lab, say what a correct program shows,** with a number to compare with. Name the trap that gives a convincing
+   wrong result.
+6. **Say when it holds.** If a formula is approximate, state the range.
+7. **Round correctly,** and to the figures given in the question.
+8. **Give tall formulas their own line.** Within a sentence, write $a/b$: stacked fractions collide with the line above.
+
+## 5. Exam practice
+
+The level and style are those of CSIR-NET, GATE, JEST, TIFR and IIT-JAM: short, exact, one idea with a twist.
+
+- **Always original.** Study past papers for the *ideas* they test. Never copy a question, its numbers or its wording.
+- **Cover the ideas, not the papers.** List what past papers ask about a unit, mark what the notes and this page already
+  cover, and write questions for the gaps.
+- **Wrong choices come from real mistakes,** such as a lost factor, the wrong moment of inertia, or sliding in place of
+  rolling. When it teaches something, the answer says which mistake leads to which choice.
+- **Exactly one choice is right.** Check that no other is right under another reasonable reading.
+- **Mix the types:** multiple choice, a numerical answer, and a short derivation.
+- **Never trust a published answer key.** Many on the internet are wrong. Solve the problem yourself first.
+
+## 6. Demos and workbenches
+
+**A demo contains physics only.** It never sets a colour, a size or a layout, and never gets a page of its own. If it
+looks wrong, fix the shared template, never the demo.
+
+1. **Real physics, always.** Every force, energy and arrow on the screen is calculated from the equations. Never put in a
+   number because it looks good.
+2. **Meters measure.** Never print a value that is "known" to be zero or constant. Calculate it and let it come out so.
+3. **Say what is not to scale.** Shrunken orbits, weak gravity or slow motion are fine if the caption says so.
+4. **A slider does what its label says.** If it says eccentricity, the orbit has that eccentricity, whatever the other
+   sliders do.
+5. **Everything stays in view,** for every step, preset and slider position.
+6. **The numerical method must be good enough for the claim.** A run that shows a conservation law must keep it for as
+   long as it runs. Otherwise use smaller steps, more points, or end the run.
+7. **When a method is meant to fail, give the true reason,** and check that reason too.
+8. **Explain in the same words and symbols as the notes.** Presets and steps sit exactly on the slider's marks.
+
+## 7. Correctness
+
+`npm run check` finds broken files and formulas. **It cannot tell whether the physics is right.** For that, before
+publishing:
+
+**Every question**
+- Solve it from the question alone, without looking at the answer. Then compare.
+- Confirm it a second way: a limiting case, the dimensions, or a few lines of Python.
+- Recalculate every number.
+- For a lab, write the program and run it. Don't describe results that nobody has seen.
+
+**Every demo**
+- Compare it with an exact result, and compare conserved quantities at the start and the end.
+- Try both ends of every slider, alone and together.
+- Halve the time step. The result should not change.
+- Read every sentence, quiz answer and caption as a claim, and test it.
+
+**Work written with AI** gets the same checks. Fluent text is not evidence.
+
+**When something is wrong,** look for the same mistake elsewhere: a demo, a question and the notes often share it.
+
+## 8. The look of the site
+
+- **Pages** are clean and quiet, in the manner of Apple's. **Buttons, sliders and menus** behave as in Material Design 3.
+- It is an academic site. Nothing is decoration.
+- **One template for all courses.** A new course needs content, never new design.
+- Colours and text sizes are set in one place, `src/styles/tokens.css`. Colours have fixed meanings in every figure.
+- Every page works on a phone, in light and dark, and has a way back up.
+- **Plain British English, short sentences.** Say what happens, not how impressive it is.
+
+## 9. Checklist for a new unit
+
+- [ ] The unit is in `course.ts`, with its chapter
+- [ ] Ideas tested in past papers are listed, and compared with the notes
+- [ ] *Test yourself* has at least one conceptual, one audit and one lab question
+- [ ] *Exam practice* has about five to ten original questions of mixed types
+- [ ] No question repeats one in the notes, and the notes point to the questions here
+- [ ] Every answer has been solved independently, and every number recalculated
+- [ ] Every demo has been compared with an exact result, at both ends of every slider
+- [ ] Looked at on a phone and a computer, in light and dark
+- [ ] `npm run check` passes

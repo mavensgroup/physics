@@ -1,17 +1,19 @@
 % Practice questions for unit 2. The format is explained in Courses/README.md.
 \begin{questions}{Test yourself}
 \begin{question}[conceptual]{Virtual work and real work on a moving wire}
-A bead slides without friction along a straight wire that is carried upward at constant velocity $v_0\,\vu{k}$ in a gravity-free room.
+A bead slides under gravity, without friction, along a straight wire. The wire makes an angle $\alpha < \pi/2$ with the horizontal and is carried upward at constant velocity $v_0\,\vu{k}$.
 \begin{parts}
 \item Does the normal force $\vb{N}$ do \emph{virtual} work, $\vb{N}\cdot\delta\vb{r}$?
 \item Does it do \emph{real} work, $\vb{N}\cdot\dd\vb{r}$, during an actual displacement?
 \item Which of the two vanishes in D'Alembert's principle, and why?
+\item What changes if there is no gravity?
 \end{parts}
 \begin{answer}
 \begin{parts}
 \item No. $\delta\vb{r}$ is taken at frozen time, so it lies along the wire.
-\item Yes, in general. $\dd\vb{r}$ also contains $v_0\,\dd t\,\vu{k}$, which has a component along $\vb{N}$.
+\item Yes. $\dd\vb{r}$ also contains $v_0\,\dd t\,\vu{k}$, which has a component along $\vb{N}$. The wire moves at constant velocity, so $N = mg\cos\alpha$ as on a fixed wire, and the work is done at the rate $Nv_0\cos\alpha = mgv_0\cos^2\alpha$.
 \item The virtual work, because an ideal constraint does no work in displacements allowed at a fixed time.
+\item Then $N = 0$. Seen from the wire, which is an inertial frame, nothing pushes the bead sideways. The real work vanishes too, but only because there is no force, not because $\dd\vb{r}$ lies along the wire.
 \end{parts}
 \end{answer}
 \end{question}
@@ -122,7 +124,7 @@ A pendulum of length $\ell$ hangs from a pivot driven vertically as $y(t) = A\co
 \begin{answer}
 \begin{parts}
 \item $\ddot{\phi} = \left(\omega_0^2 - \dfrac{A\Omega^2}{\ell}\cos\Omega t\right)\sin\phi$.
-\item Stable above the curve $(A/\ell)(\Omega/\omega_0) = \sqrt{2}$.
+\item Stable above the curve $(A/\ell)(\Omega/\omega_0) = \sqrt{2}$. If your map reaches $A/\ell \approx 0.5$, stability is lost again there: the drive itself then shakes the pendulum over, which the averaged theory cannot show.
 \item All three checks should hold. The threshold is accurate only when $A \ll \ell$.
 \item No. The moving pivot does work of either sign. The motion stays bounded because it is trapped in a minimum of the effective potential.
 \end{parts}
@@ -202,6 +204,61 @@ A free particle travels from $x = 0$ to $x = x_1$ in time $t_1$. The action for 
 \begin{answer}
 \textbf{(b)}. The true path gives $\act = \dfrac{mx_1^2}{2t_1}$. The trial path gives
 \[ \tfrac{1}{2}m\int_0^{t_1}\frac{4x_1^2t^2}{t_1^4}\,\dd t = \frac{2mx_1^2}{3t_1}. \]
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Which extra term changes the motion?}
+One of these terms is added to $\lag = \tfrac{1}{2}m\dot{x}^2 - \tfrac{1}{2}kx^2$, with $\alpha$ a constant. Which one changes the equation of motion, and what is the new frequency?
+\begin{choices}
+\item $\alpha x^2\dot{x}$
+\item $\alpha\left(x\ddot{x} + \dot{x}^2\right)$
+\item $\alpha\,t\,x\dot{x}$
+\item $\alpha\left(t\,x\dot{x} + \tfrac{1}{2}x^2\right)$
+\end{choices}
+\begin{answer}
+\textbf{(c)}. The others are total time derivatives, of $\tfrac{1}{3}\alpha x^3$, $\alpha x\dot{x}$ and $\tfrac{1}{2}\alpha tx^2$, and these never affect the motion. The third is
+\[ \alpha tx\dot{x} = \dv{}{t}\left(\tfrac{1}{2}\alpha tx^2\right) - \tfrac{1}{2}\alpha x^2, \]
+so it acts as an extra spring of constant $\alpha$, and $\omega = \sqrt{(k+\alpha)/m}$. An explicit $t$ in $\lag$ does not have to appear in the equation of motion.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{A bead on a turning quartic wire}
+A smooth wire bent into the curve $z = ax^4$, with $a > 0$ and $z$ vertical, turns about the $z$ axis at constant angular speed $\Omega$. At what distance from the axis can a bead stay at rest relative to the wire? Is that position stable, and is the lowest point stable?
+\begin{answer}
+$\lag = \tfrac{1}{2}m(1 + 16a^2x^6)\dot{x}^2 - U(x)$ with $U = mgax^4 - \tfrac{1}{2}m\Omega^2x^2$. Setting $U' = 0$ gives
+\[ x = 0 \quad\text{or}\quad x_0 = \frac{\Omega}{2\sqrt{ag}}. \]
+$U''(x_0) = 2m\Omega^2 > 0$, so $x_0$ is stable. $U''(0) = -m\Omega^2 < 0$, so the lowest point is unstable however slowly the wire turns. The wire is so flat there that gravity cannot hold the bead.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{A hoop rolls off a cylinder}
+A thin hoop starts from rest at the top of a large fixed cylinder and rolls down it without slipping. It loses contact when the line joining the centres makes an angle $\theta$ with the vertical, where $\cos\theta$ is
+\begin{choices}
+\item $1/2$
+\item $4/7$
+\item $10/17$
+\item $2/3$
+\end{choices}
+\begin{answer}
+\textbf{(a)}. Let $d$ be the distance between the centres. The hoop has as much kinetic energy in rotation as in translation, so $mgd(1 - \cos\theta) = mv^2$. Contact ends when gravity alone supplies the centripetal force, $mv^2/d = mg\cos\theta$. Hence $1 - \cos\theta = \cos\theta$.
+
+The other choices belong to a solid cylinder, a solid sphere and a body that slides without friction. The slower a body gathers speed, the longer it stays on.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Up and back under a constant force}
+A particle of mass $m$ moves along a line under a constant force $F$. It leaves $x = 0$ at $t = 0$ and is back there at $t = \tau$. The action for its true motion is
+\begin{choices}
+\item $0$
+\item $\dfrac{F^2\tau^3}{24m}$
+\item $-\dfrac{F^2\tau^3}{24m}$
+\item $-\dfrac{F^2\tau^3}{12m}$
+\end{choices}
+\begin{answer}
+\textbf{(c)}. The motion is $x = (F/2m)\,t(t - \tau)$, and with $V = -Fx$
+\[ \act = \int_0^\tau \left(\tfrac{1}{2}m\dot{x}^2 + Fx\right)\dd t = \frac{F^2\tau^3}{24m} - \frac{F^2\tau^3}{12m} = -\frac{F^2\tau^3}{24m}. \]
+
+\emph{Check:} staying at $x = 0$ is another path with the same end points. It gives zero, which is larger, as it must be if the true path makes the action least.
 \end{answer}
 \end{question}
 \end{questions}

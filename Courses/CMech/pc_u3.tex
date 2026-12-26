@@ -48,9 +48,9 @@ Both are.
 \end{question}
 
 \begin{question}[conceptual]{Squeezing a beam}
-Magnetic lenses stretch a beam that fills a phase-space rectangle $\Delta x_0 \times \Delta p_0$ into a thin S-shaped filament of width $\Delta x_1 = \tfrac{1}{10}\Delta x_0$. Does this violate Liouville's theorem? What is the smallest possible momentum spread $\Delta p_1$?
+Magnetic lenses stretch a beam that fills a phase-space rectangle $\Delta x_0 \times \Delta p_0$ into a thin S-shaped filament whose full extent in $x$ is only $\Delta x_1 = \tfrac{1}{10}\Delta x_0$. Does this violate Liouville's theorem? What is the smallest possible momentum spread $\Delta p_1$?
 \begin{answer}
-No. The theorem preserves area, not shape. $\Delta p_1 \ge 10\,\Delta p_0$.
+No. The theorem preserves area, not shape. The filament must fit inside a box $\Delta x_1 \times \Delta p_1$, whose area cannot be smaller than its own, so $\Delta p_1 \ge 10\,\Delta p_0$. A curved filament wastes part of the box and needs more.
 \end{answer}
 \end{question}
 
@@ -80,14 +80,14 @@ Integrate the Kepler problem
 with $e = 0.6$ over 100 periods, using forward Euler, RK4 and velocity Verlet at the same time step.
 \begin{parts}
 \item Plot the trajectories and the fractional errors in energy and angular momentum.
-\item Check $T^2 \propto a^3$ for three values of $a$, compare how the energy error grows for the three methods, and relate the result to $\det J = 1$.
+\item Check $T^2 \propto a^3$ for three values of $a$, compare how the energy error grows for the three methods, and find $\det J$ for one step of forward Euler and of Verlet. Does $\det J$ alone explain the result?
 \item RK4 is fourth order and velocity Verlet only second. Why can Verlet still be the better choice over very long times?
 \end{parts}
 \begin{answer}
 \begin{parts}
-\item Forward Euler spirals outwards. The other two stay close to the ellipse.
-\item Forward Euler gains energy quickly; RK4's small error builds up steadily; velocity Verlet's oscillates but stays bounded.
-\item Verlet is symplectic ($\det J = 1$), so its energy error does not accumulate.
+\item Forward Euler spirals outwards. RK4 stays very close to the ellipse. Verlet keeps the shape and, to rounding error, the angular momentum, but its ellipse slowly turns: by about $6^\circ$ in 100 periods with 500 steps per period, and four times less with 1000. That precession is numerical, not physical.
+\item Forward Euler gains energy quickly; RK4's small error builds up steadily; velocity Verlet's oscillates but stays bounded. Verlet has $\det J = 1$ exactly. Forward Euler has $\det J \approx 1 - \dfrac{k(\Delta t)^2}{\mu r^3}$, slightly \emph{less} than 1, and yet its energy grows. So $\det J$ alone does not decide what happens to the energy.
+\item Verlet is symplectic, which is a stronger condition than $\det J = 1$. It follows a slightly altered Hamiltonian almost exactly, so its energy error cannot accumulate. RK4 is more accurate at first, but its error grows without limit.
 \end{parts}
 \end{answer}
 \end{question}
@@ -98,13 +98,13 @@ with $e = 0.6$ over 100 periods, using forward Euler, RK4 and velocity Verlet at
 Start 400 pendulums from a small square in the $(\theta, p_\theta)$ plane near the separatrix, $E \approx 2mg\ell$. Evolve them for a time $20\sqrt{\ell/g}$ with forward Euler and with symplectic Euler, using a time step of $0.05\sqrt{\ell/g}$.
 \begin{parts}
 \item Plot the cloud at the start, the middle and the end, and describe how its shape changes.
-\item Compute the ratio of the final to the initial area for both methods.
+\item Compute the ratio of the final to the initial area for both methods. Say how you measured the area of a cloud that has become a thread.
 \item Why does the stretching not violate Liouville's theorem?
 \end{parts}
 \begin{answer}
 \begin{parts}
 \item Near the unstable point $(\pm\pi, 0)$ the square is drawn out into a long thin filament along the separatrix.
-\item The ratio stays close to 1 for symplectic Euler. For forward Euler it falls to roughly $0.7$--$0.8$, depending on where the square starts. One forward Euler step multiplies a small area by $1 + (\Delta t)^2\cos\theta$, with $\Delta t$ in units of $\sqrt{\ell/g}$. This is less than 1 when the bob is above the pivot, and pendulums near the separatrix spend most of their time there. For small swings the same method makes the area grow.
+\item The ratio stays close to 1 for symplectic Euler. For forward Euler it falls to roughly $0.7$--$0.8$, depending on where the square starts. One forward Euler step multiplies a small area by $1 + (\Delta t)^2\cos\theta$, with $\Delta t$ in units of $\sqrt{\ell/g}$. This is less than 1 when the bob is above the pivot, and pendulums near the separatrix spend most of their time there. For small swings the same method makes the area grow. To measure the area, multiply these one-step factors along each pendulum's path and average over the cloud. The convex hull, or an outline through a few points, badly overestimates the area once the cloud is a thread, and can seem to break Liouville's theorem.
 \item The theorem preserves the area of the cloud, not its shape. An incompressible fluid can be stretched as thin as you like.
 \end{parts}
 \end{answer}
