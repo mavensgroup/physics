@@ -104,7 +104,7 @@ export default defineLab<KeplerParams, KeplerState>({
     {
       kind: "slider",
       key: "eccentricity",
-      label: "Initial Eccentricity e",
+      label: "Eccentricity e",
       min: 0.0,
       max: 0.75,
       step: 0.05,
@@ -137,16 +137,18 @@ export default defineLab<KeplerParams, KeplerState>({
     { label: "Closed Kepler Ellipse (β = 0)", patch: { eccentricity: 0.55, beta: 0, integrator: "verlet" } },
     { label: "Repulsive Regression (β = +0.10)", patch: { eccentricity: 0.5, beta: 0.1, integrator: "verlet" } },
     { label: "GR-like Advance (β = -0.08)", patch: { eccentricity: 0.5, beta: -0.08, integrator: "verlet" } },
-    { label: "Euler Spiral Failure", patch: { eccentricity: 0.4, beta: 0, integrator: "euler", dtScale: 1.5 } },
+    { label: "Euler Spiral Failure", patch: { eccentricity: 0.4, beta: 0, integrator: "euler", dtScale: 3 } },
   ],
-  dt: 0.012,
-  stepsPerFrame: 4,
+  dt: 0.006,
+  stepsPerFrame: 8,
 
   init(params) {
     const e = params.eccentricity;
     const rp = 1 - e;
-    const vp = Math.sqrt(((1 + e) / (1 - e)) * (K_GRAV / MASS));
-    const point: PhasePoint2D = { x: rp, y: 0, px: 0, py: MASS * vp };
+    // β/r² adds 2mβ to l² in the radial equation. Choosing l² + 2mβ = mk(1 - e²) makes the orbit
+    // r = (1 - e²) / (1 + e cos γθ) for every β: it always turns at 1 ± e, and only γ changes.
+    const l = Math.sqrt(MASS * K_GRAV * (1 - e * e) - 2 * MASS * params.beta);
+    const point: PhasePoint2D = { x: rp, y: 0, px: 0, py: l / rp };
     return {
       t: 0,
       point,
@@ -171,13 +173,13 @@ export default defineLab<KeplerParams, KeplerState>({
     const pr = (nextPt.x * nextPt.px + nextPt.y * nextPt.py) / Math.max(1e-6, r);
 
     const trail =
-      state.trail.length > 1100
-        ? [...state.trail.slice(state.trail.length - 1100), [nextPt.x, nextPt.y] as const]
+      state.trail.length > 2200
+        ? [...state.trail.slice(state.trail.length - 2200), [nextPt.x, nextPt.y] as const]
         : [...state.trail, [nextPt.x, nextPt.y] as const];
 
     const phaseTrail =
-      state.phaseTrail.length > 900
-        ? [...state.phaseTrail.slice(state.phaseTrail.length - 900), [r, pr] as const]
+      state.phaseTrail.length > 1800
+        ? [...state.phaseTrail.slice(state.phaseTrail.length - 1800), [r, pr] as const]
         : [...state.phaseTrail, [r, pr] as const];
 
     return {
@@ -234,7 +236,7 @@ export default defineLab<KeplerParams, KeplerState>({
           kind: "plot2d",
           id: "phase",
           title: "Radial Phase Plane (r, p_r)",
-          caption: "Closed loop iff radial energy & area remain invariant",
+          caption: "The loop closes as long as E and l stay constant, even when the orbit in space precesses",
           domain: { x: [0.1, 2.4], y: [-1.6, 1.6] },
           axisLabels: { x: "r", y: "p_r" },
           series: [{ label: "(r, p_r)", points: state.phaseTrail, tone: "reference" }],
@@ -246,7 +248,7 @@ export default defineLab<KeplerParams, KeplerState>({
     const veffCurve: Array<readonly [number, number]> = [];
     for (let r = 0.18; r <= 2.5; r += 0.02) {
       const v = effectivePotential(r, state.l0, params.beta);
-      if (v <= 1.2 && v >= -1.4) veffCurve.push([r, v]);
+      if (v <= 1.2 && v >= -1.6) veffCurve.push([r, v]);
     }
     const eNow = totalEnergy(state.point, params.beta);
     const rNow = Math.hypot(state.point.x, state.point.y);
@@ -258,7 +260,7 @@ export default defineLab<KeplerParams, KeplerState>({
         id: "veff",
         title: "Effective Potential Well V_eff(r)",
         caption: "Turning points where horizontal energy E meets V_eff(r)",
-        domain: { x: [0.15, 2.5], y: [-1.1, 0.7] },
+        domain: { x: [0.15, 2.5], y: [-1.25, 0.7] },
         axisLabels: { x: "r", y: "Energy" },
         series: [{ label: "V_eff(r)", points: veffCurve, tone: "potential" }],
         horizontalRules: [{ y: eNow, tone: "force", style: "dashed", label: "E" }],
@@ -320,7 +322,7 @@ export default defineLab<KeplerParams, KeplerState>({
       kicker: "Prediction Gate 2 · Non-Symplectic Integrator Failure",
       question:
         "When we switch the unperturbed ellipse (β = 0) from Velocity Verlet to Forward Euler at the same time step, how does the numerical error behave over 5–10 orbits?",
-      setupPatch: { eccentricity: 0.4, beta: 0.0, integrator: "euler", dtScale: 1.5 },
+      setupPatch: { eccentricity: 0.4, beta: 0.0, integrator: "euler", dtScale: 3 },
       choices: [
         {
           id: "oscillate",
@@ -328,7 +330,7 @@ export default defineLab<KeplerParams, KeplerState>({
         },
         {
           id: "outward",
-          text: "Phase-space area inflates systematically (det J > 1), injecting artificial energy and spiralling the planet outward.",
+          text: "Every step lands slightly outside the true orbit, so energy and angular momentum keep growing and the planet spirals outward.",
         },
         {
           id: "inward",
@@ -337,7 +339,7 @@ export default defineLab<KeplerParams, KeplerState>({
       ],
       correctId: "outward",
       explanation:
-        "Forward Euler has Jacobian determinant det J = 1 + O(Δt²) > 1 for oscillatory Hamiltonian flows. It systematically violates Liouville's theorem, pumping spurious mechanical energy into the orbit every single step until the particle escapes.",
+        "Forward Euler moves along the tangent, which always lies outside a curved orbit. One step multiplies the angular momentum by exactly 1 + kΔt²/(mr³) > 1, so L_z climbs at every step, although a central force can exert no torque. The energy climbs with it, and the planet drifts outward. Velocity Verlet keeps L_z exact, and its energy error only oscillates.",
     },
   ],
 

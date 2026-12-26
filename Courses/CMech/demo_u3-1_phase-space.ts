@@ -11,6 +11,9 @@ type LiouvilleParams = {
 interface LiouvilleState {
   t: number;
   boundary: Array<readonly [number, number]>;
+  /** Where on the starting circle each boundary point came from, in radians. */
+  angles: ReadonlyArray<number>;
+  steps: number;
   initialBoundary: Array<readonly [number, number]>;
   area0: number;
   areaHistory: Array<readonly [number, number]>;
@@ -25,6 +28,53 @@ function pendulumForce(theta: number): number {
 
 function pendulumEnergy(theta: number, p: number): number {
   return (p * p) / (2 * MASS) + G_OVER_L * (1 - Math.cos(theta));
+}
+
+/** Beyond this the ribbon is thinner than any screen can show. */
+const T_END = 20;
+/** Neighbouring boundary points are never further apart than this. */
+const MAX_GAP = 0.08;
+
+/**
+ * Adds boundary points wherever the flow has pulled neighbours apart. Each new point starts on the
+ * original circle and is carried through every step so far, so the outline stays the true image of the patch.
+ */
+function refineBoundary(
+  boundary: ReadonlyArray<readonly [number, number]>,
+  angles: ReadonlyArray<number>,
+  carry: (angle: number) => readonly [number, number],
+): { boundary: Array<readonly [number, number]>; angles: number[] } {
+  const out: Array<readonly [number, number]> = [];
+  const outAngles: number[] = [];
+  const fill = (p: readonly [number, number], a: number, q: readonly [number, number], b: number, depth: number) => {
+    if (depth === 0 || Math.hypot(q[0] - p[0], q[1] - p[1]) <= MAX_GAP) return;
+    const mid = (a + b) / 2;
+    const m = carry(mid);
+    fill(p, a, m, mid, depth - 1);
+    out.push(m);
+    outAngles.push(mid);
+    fill(m, mid, q, b, depth - 1);
+  };
+  boundary.forEach((p, i) => {
+    const last = i === boundary.length - 1;
+    out.push(p);
+    outAngles.push(angles[i]!);
+    fill(p, angles[i]!, boundary[last ? 0 : i + 1]!, last ? 2 * Math.PI : angles[i + 1]!, 12);
+  });
+  return { boundary: out, angles: outAngles };
+}
+
+/** The part of a polygon with lo <= θ <= hi. */
+function clipToAngles(polygon: ReadonlyArray<readonly [number, number]>, lo: number, hi: number) {
+  const cut = (pts: ReadonlyArray<readonly [number, number]>, wall: number, side: 1 | -1) =>
+    pts.flatMap((b, i) => {
+      const a = pts[(i + pts.length - 1) % pts.length]!;
+      const [da, db] = [side * (a[0] - wall), side * (b[0] - wall)];
+      const crossing = [wall, a[1] + ((b[1] - a[1]) * da) / (da - db)] as const;
+      if (da >= 0 !== db >= 0) return db >= 0 ? [crossing, b] : [crossing];
+      return db >= 0 ? [b] : [];
+    });
+  return cut(cut(polygon, lo, 1), hi, -1);
 }
 
 function makeCirclePatch(
@@ -99,7 +149,7 @@ export default defineLab<LiouvilleParams, LiouvilleState>({
       unit: "rad",
       min: -2.4,
       max: 0.8,
-      step: 0.1,
+      step: 0.05,
       digits: 2,
       resetsSimulation: true,
     },
@@ -119,7 +169,7 @@ export default defineLab<LiouvilleParams, LiouvilleState>({
       label: "Ensemble Patch Radius",
       min: 0.15,
       max: 0.55,
-      step: 0.05,
+      step: 0.01,
       digits: 2,
       resetsSimulation: true,
     },
@@ -139,14 +189,17 @@ export default defineLab<LiouvilleParams, LiouvilleState>({
     },
   ],
   dt: 0.025,
-  stepsPerFrame: 2,
+  stepsPerFrame: 1,
 
   init(params) {
-    const boundary = makeCirclePatch(params.centerTheta, params.centerP, params.patchRadius, 64);
+    const count = 256;
+    const boundary = makeCirclePatch(params.centerTheta, params.centerP, params.patchRadius, count);
     const area0 = polygonArea(boundary);
     return {
       t: 0,
       boundary,
+      angles: boundary.map((_, i) => (i / count) * Math.PI * 2),
+      steps: 0,
       initialBoundary: boundary,
       area0,
       areaHistory: [[0, 1]],
@@ -154,21 +207,31 @@ export default defineLab<LiouvilleParams, LiouvilleState>({
   },
 
   step(state, params, dt) {
+    if (state.t >= T_END) return state;
     const kind = params.integrator as IntegratorKind;
-    const nextBoundary = state.boundary.map(([q, p]) =>
-      stepPhase1D(q, p, dt, MASS, pendulumForce, kind),
-    );
+    const advance = ([q, p]: readonly [number, number]) => stepPhase1D(q, p, dt, MASS, pendulumForce, kind);
+    const steps = state.steps + 1;
+    const { boundary: nextBoundary, angles } = refineBoundary(state.boundary.map(advance), state.angles, (a) => {
+      let point: readonly [number, number] = [
+        params.centerTheta + params.patchRadius * Math.cos(a),
+        params.centerP + params.patchRadius * Math.sin(a),
+      ];
+      for (let i = 0; i < steps; i++) point = advance(point);
+      return point;
+    });
     const tNext = state.t + dt;
     const ratio = polygonArea(nextBoundary) / Math.max(1e-9, state.area0);
     const areaHistory =
-      state.areaHistory.length > 500
-        ? [...state.areaHistory.slice(state.areaHistory.length - 500), [tNext, ratio] as const]
+      state.areaHistory.length > 900
+        ? [...state.areaHistory.slice(state.areaHistory.length - 900), [tNext, ratio] as const]
         : [...state.areaHistory, [tNext, ratio] as const];
 
     return {
       ...state,
       t: tNext,
       boundary: nextBoundary,
+      angles,
+      steps,
       areaHistory,
     };
   },
@@ -176,18 +239,31 @@ export default defineLab<LiouvilleParams, LiouvilleState>({
   views(state, _params, lens) {
     const sepUpper: Array<readonly [number, number]> = [];
     const sepLower: Array<readonly [number, number]> = [];
-    for (let th = -3.6; th <= 6.4; th += 0.08) {
+    for (let i = 0; i <= 80; i++) {
+      const th = -Math.PI + (i / 80) * 2 * Math.PI;
       const pVal = 2 * Math.abs(Math.cos(th / 2));
       sepUpper.push([th, pVal]);
       sepLower.push([th, -pVal]);
+    }
+
+    // θ and θ + 2π are the same pendulum, so whatever goes over the top comes back in at the other side
+    const turn = 2 * Math.PI;
+    let [thMin, thMax] = [Infinity, -Infinity];
+    for (const [th] of state.boundary) [thMin, thMax] = [Math.min(thMin, th), Math.max(thMax, th)];
+    const patches: Scene2DItem[] = [];
+    for (let k = Math.floor((thMin + Math.PI) / turn); k <= Math.floor((thMax + Math.PI) / turn); k++) {
+      const points = clipToAngles(state.boundary, k * turn - Math.PI, k * turn + Math.PI);
+      if (points.length > 2) {
+        patches.push({ type: "polygon", points: points.map(([th, p]) => [th - k * turn, p] as const), tone: "primary" });
+      }
     }
 
     const phaseView: ViewDescriptor = {
       kind: "scene2d",
       id: "phase-space",
       title: "Pendulum Phase Space (θ, p_θ)",
-      caption: "Dashed curve: homoclinic separatrix E = 2mgl",
-      domain: { x: [-3.6, 6.4], y: [-2.9, 2.9] },
+      caption: "Dashed curve: separatrix E = 2mgl. θ = π and θ = -π are the same position, so the ribbon leaves on one side and returns on the other",
+      domain: { x: [-3.3, 3.3], y: [-2.9, 2.9] },
       axisLabels: { x: "θ (rad)", y: "p_θ" },
       items: [
         { type: "curve", points: sepUpper, tone: "force", style: "dashed", emphasis: "faint" },
@@ -199,13 +275,13 @@ export default defineLab<LiouvilleParams, LiouvilleState>({
           style: "dashed",
           emphasis: "faint",
         },
-        { type: "polygon", points: state.boundary, tone: "primary" },
+        ...patches,
       ],
     };
 
     if (lens === "ensemble") {
       const pendulumItems: Scene2DItem[] = [{ type: "body", at: [0, 0], tone: "muted", size: "sm" }];
-      for (let i = 0; i < state.boundary.length; i += 4) {
+      for (let i = 0; i < state.boundary.length; i += Math.ceil(state.boundary.length / 16)) {
         const [th] = state.boundary[i]!;
         const bx = Math.sin(th);
         const by = -Math.cos(th);
@@ -233,7 +309,7 @@ export default defineLab<LiouvilleParams, LiouvilleState>({
         kind: "plot2d",
         id: "area-trace",
         title: "Normalized Phase-Space Area A(t) / A(0)",
-        caption: "Liouville's theorem demands A(t)/A(0) = 1.000",
+        caption: "Liouville's theorem demands A(t)/A(0) = 1.000. The run ends at t = 20",
         domain: { x: [Math.max(0, tMax - 14), tMax], y: [0.6, 2.2] },
         axisLabels: { x: "t", y: "A(t)/A₀" },
         horizontalRules: [{ y: 1, tone: "potential", style: "dashed" }],
@@ -310,7 +386,7 @@ export default defineLab<LiouvilleParams, LiouvilleState>({
       ],
       correctId: "inflate",
       explanation:
-        "The linear map [[1, Δt], [-Δt, 1]] has determinant 1 + (Δt)² > 1. Every step multiplies phase-space area by 1 + (Δt)², producing an exponential violation of Liouville's theorem.",
+        "The linear map [[1, Δt], [-Δt, 1]] has determinant 1 + (Δt)² > 1. Every step multiplies phase-space area by 1 + (Δt)², producing an exponential violation of Liouville's theorem. For the full pendulum the factor is 1 + (Δt)² cos θ: the area grows while the bob is below the pivot, but shrinks while it is above. Either way it is not conserved.",
     },
   ],
 

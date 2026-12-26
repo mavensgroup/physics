@@ -104,7 +104,7 @@ Start 400 pendulums from a small square in the $(\theta, p_\theta)$ plane near t
 \begin{answer}
 \begin{parts}
 \item Near the unstable point $(\pm\pi, 0)$ the square is drawn out into a long thin filament along the separatrix.
-\item The ratio stays close to 1 for symplectic Euler and grows for forward Euler.
+\item The ratio stays close to 1 for symplectic Euler. For forward Euler it falls to roughly $0.7$--$0.8$, depending on where the square starts. One forward Euler step multiplies a small area by $1 + (\Delta t)^2\cos\theta$, with $\Delta t$ in units of $\sqrt{\ell/g}$. This is less than 1 when the bob is above the pivot, and pendulums near the separatrix spend most of their time there. For small swings the same method makes the area grow.
 \item The theorem preserves the area of the cloud, not its shape. An incompressible fluid can be stretched as thin as you like.
 \end{parts}
 \end{answer}

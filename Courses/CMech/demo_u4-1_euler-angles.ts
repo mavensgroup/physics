@@ -62,6 +62,27 @@ function buildRotationMatrix(
   };
 }
 
+type LockTone = "ok" | "warn" | "err";
+
+/** Lock is exact only where the two axes coincide; close to it the angles are still valid, but badly behaved. */
+function lockState(independence: number): { tone: LockTone; status: string; text: string } {
+  if (independence < 1e-6) {
+    return {
+      tone: "err",
+      status: "Gimbal Lock",
+      text: "SINGULARITY (GIMBAL LOCK): the 1st and 3rd rotation axes have collapsed into one!",
+    };
+  }
+  if (independence < 0.35) {
+    return {
+      tone: "warn",
+      status: "Near Lock",
+      text: "Close to gimbal lock: still three independent axes, but small turns of the body need large changes of angle.",
+    };
+  }
+  return { tone: "ok", status: "Full Rank (3)", text: "Full 3D rank: all three Euler rotation axes span ℝ³." };
+}
+
 function buildHeroSketch(): ReadonlyArray<SketchLayer> {
   const eqRing: Array<readonly [number, number]> = [];
   const tiltedRing: Array<readonly [number, number]> = [];
@@ -126,7 +147,7 @@ export default defineLab<EulerParams, EulerState>({
       id: "gimbal-lock",
       title: "Gimbal Lock Singularity (Axis Collapse!)",
       prose:
-        "In Z–X'–Z'' when θ = 0° (or in aircraft Yaw–Pitch–Roll Z–Y'–X'' when Pitch β = 90°, loaded here!), the 1st rotation axis and the 3rd rotation axis align parallel to each other! Moving α and γ now produces the EXACT same rotation—you have lost one degree of freedom.",
+        "In Z–X'–Z'' when θ = 0° (or in aircraft Yaw–Pitch–Roll Z–Y'–X'' when Pitch β = 90°, loaded here!), the 1st and 3rd rotation axes lie along the same line! α and γ now turn the body about that one line, so you have lost one degree of freedom. Try it: here the two axes point in opposite directions, so adding 10° to both α and γ leaves the body exactly where it was.",
       equationLatex:
         "\\beta = 90^\\circ \\implies \\text{Axis}_1 \\parallel \\text{Axis}_3 \\quad (\\text{rank drops from } 3 \\to 2)",
       patch: { convention: "zyx", alphaDeg: 35, betaDeg: 90, gammaDeg: 20, autoSpin: "off" },
@@ -269,6 +290,7 @@ export default defineLab<EulerParams, EulerState>({
     ];
 
     const independence = norm3(cross3(axis1, axis3));
+    const lock = lockState(independence);
 
     return [
       {
@@ -289,11 +311,8 @@ export default defineLab<EulerParams, EulerState>({
         gauge: {
           label: "Gimbal Axis Independence   |Axis₁ × Axis₃|",
           value: independence,
-          tone: independence < 0.12 ? "err" : independence < 0.35 ? "warn" : "ok",
-          statusText:
-            independence < 0.12
-              ? "SINGULARITY (GIMBAL LOCK): 1st & 3rd rotation axes have collapsed into one!"
-              : "Full 3D rank: all three Euler rotation axes span ℝ³.",
+          tone: lock.tone,
+          statusText: lock.text,
         },
       },
     ];
@@ -308,6 +327,7 @@ export default defineLab<EulerParams, EulerState>({
       gamma,
     );
     const indep = norm3(cross3(axis1, axis3));
+    const lock = lockState(indep);
     const trace = rTotal[0][0] + rTotal[1][1] + rTotal[2][2];
     const netAngleDeg =
       (Math.acos(Math.max(-1, Math.min(1, (trace - 1) / 2))) * 180) / Math.PI;
@@ -319,13 +339,13 @@ export default defineLab<EulerParams, EulerState>({
         id: "rank",
         label: "|Axis₁ × Axis₃|",
         value: indep.toFixed(3),
-        tone: indep < 0.12 ? "err" : indep < 0.35 ? "warn" : "ok",
+        tone: lock.tone,
       },
       {
         id: "status",
         label: "Jacobian Status",
-        value: indep < 0.12 ? "Gimbal Lock" : "Full Rank (3)",
-        tone: indep < 0.12 ? "err" : "ok",
+        value: lock.status,
+        tone: lock.tone,
       },
     ];
   },

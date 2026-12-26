@@ -18,7 +18,7 @@ interface RheonomicState {
 }
 
 const MASS = 1;
-const G = 2.0;
+const G = 2.0; // m/s², weak on purpose: the bead moves slowly enough to follow
 
 function wireAcceleration(x: number, vx: number, k: number): number {
   return (-k * k * x * vx * vx - G * k * x) / (1 + k * k * x * x);
@@ -39,6 +39,19 @@ function normalReaction(x: number, vx: number, k: number): [number, number] {
   const nx = MASS * ax;
   const ny = MASS * (G + k * vx * vx + k * x * ax);
   return [nx, ny];
+}
+
+/** Power of N on the bead, N·v with the bead's real velocity. */
+function reactionPower(x: number, vx: number, k: number, u: number): number {
+  const [nx, ny] = normalReaction(x, vx, k);
+  return nx * vx + ny * (k * x * vx + u);
+}
+
+/** N·δr for a 1 m virtual step along the wire as it stands. */
+function virtualWork(x: number, vx: number, k: number): number {
+  const [nx, ny] = normalReaction(x, vx, k);
+  const work = (nx + ny * k * x) / Math.hypot(1, k * x);
+  return Math.abs(work) < 1e-9 ? 0 : work;
 }
 
 function buildHeroSketch(): ReadonlyArray<SketchLayer> {
@@ -151,21 +164,20 @@ export default defineLab<RheonomicParams, RheonomicState>({
     const vxNext = state.vx + (dt / 6) * (k1.dvx + 2 * k2.dvx + 2 * k3.dvx + k4.dvx);
     const tNext = state.t + dt;
 
-    const [nx, ny] = normalReaction(state.x, state.vx, k);
-    const vy = k * state.x * state.vx + u;
-    const powerMid = nx * state.vx + ny * vy;
-    const workReal = state.workReal + powerMid * dt;
+    const workReal =
+      state.workReal +
+      0.5 * dt * (reactionPower(state.x, state.vx, k, u) + reactionPower(xNext, vxNext, k, u));
 
     const eNow = labEnergy(xNext, vxNext, tNext, k, u);
     const hNow = jacobiIntegral(xNext, vxNext, k, u);
 
     const eTrace =
-      state.eTrace.length > 500
-        ? [...state.eTrace.slice(state.eTrace.length - 500), [tNext, eNow] as const]
+      state.eTrace.length > 700
+        ? [...state.eTrace.slice(state.eTrace.length - 700), [tNext, eNow] as const]
         : [...state.eTrace, [tNext, eNow] as const];
     const hTrace =
-      state.hTrace.length > 500
-        ? [...state.hTrace.slice(state.hTrace.length - 500), [tNext, hNow] as const]
+      state.hTrace.length > 700
+        ? [...state.hTrace.slice(state.hTrace.length - 700), [tNext, hNow] as const]
         : [...state.hTrace, [tNext, hNow] as const];
 
     return {
@@ -182,7 +194,7 @@ export default defineLab<RheonomicParams, RheonomicState>({
   views(state, params) {
     const k = params.curvature;
     const u = params.liftSpeed;
-    const yOffset = (u * state.t) % 2.4;
+    const yOffset = (u * state.t) % 1.8;
 
     const wirePts: Array<readonly [number, number]> = [];
     for (let wx = -1.8; wx <= 1.81; wx += 0.06) {
@@ -233,7 +245,7 @@ export default defineLab<RheonomicParams, RheonomicState>({
         kind: "scene2d",
         id: "wire-space",
         title: "Moving Parabolic Track y(x,t) = ½κx² + u_y t",
-        caption: "N ⊥ δr (frozen t), whereas dr tilts upward by u_y dt",
+        caption: "N ⊥ δr (frozen t), whereas dr tilts upward by u_y dt. Bead 1 kg, with g = 2 m/s² to slow the motion",
         domain: { x: [-2.0, 2.0], y: [-0.4, 3.6] },
         axisLabels: { x: "x (m)", y: "y (m)" },
         items,
@@ -259,7 +271,7 @@ export default defineLab<RheonomicParams, RheonomicState>({
     const hDrift = Math.abs(hNow - state.h0);
 
     return [
-      { id: "vwork", label: "Virtual Work N·δr", value: "0.000", unit: "J", tone: "ok" },
+      { id: "vwork", label: "Virtual Work N·δr", value: virtualWork(state.x, state.vx, params.curvature).toFixed(3), unit: "J", tone: "ok" },
       {
         id: "rwork",
         label: "Real Work ∫N·dr",
@@ -319,7 +331,8 @@ export default defineLab<RheonomicParams, RheonomicState>({
     {
       heading: "Jacobi Integral h vs. Mechanical Energy E",
       paragraphs: [
-        "In the co-moving elevator frame (an inertial frame!), energy is strictly conserved. Back in the lab frame, the reduced time-independent Lagrangian conserves the Jacobi integral h, whereas lab energy E = T + V climbs steadily as the motor lifts the bead.",
+        "In the co-moving elevator frame (an inertial frame!), energy is strictly conserved. Back in the lab frame, the Lagrangian contains time only through the term -m g u_y t. That term depends on time alone, so it changes no equation of motion and can be dropped. What is left has no explicit time dependence, and its Jacobi integral h is the constant plotted here.",
+        "Keep the term, and the h you compute grows at the constant rate m g u_y instead: h depends on which equivalent Lagrangian you choose. The lab energy E = T + V does not, and it climbs at the rate N_y u_y as the motor lifts the bead.",
       ],
     },
   ],

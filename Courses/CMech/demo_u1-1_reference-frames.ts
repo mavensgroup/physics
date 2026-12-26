@@ -23,16 +23,18 @@ interface CelestialBody {
   tone: SemanticTone;
 }
 
+// Jupiter (really 5.2 AU) and the comet (Halley: 17.8 AU, e = 0.967) are on smaller orbits so that
+// everything fits one figure. Their periods still obey Kepler's third law, P² = a³.
 const BODIES: ReadonlyArray<CelestialBody> = [
   { id: "sun", label: "Sun", a: 0, e: 0, period: 1, tilt: 0, size: "lg", tone: "secondary" },
   { id: "mercury", label: "Mercury", a: 0.39, e: 0, period: 0.241, tilt: 0, size: "sm", tone: "muted" },
   { id: "venus", label: "Venus", a: 0.72, e: 0, period: 0.615, tilt: 0, size: "md", tone: "potential" },
   { id: "earth", label: "Earth", a: 1.0, e: 0, period: 1.0, tilt: 0, size: "md", tone: "primary" },
   { id: "mars", label: "Mars", a: 1.52, e: 0, period: 1.881, tilt: 0, size: "md", tone: "force" },
-  { id: "jupiter", label: "Jupiter", a: 2.45, e: 0, period: 3.95, tilt: 0, size: "lg", tone: "secondary" },
+  { id: "jupiter", label: "Jupiter", a: 2.45, e: 0, period: 3.835, tilt: 0, size: "lg", tone: "secondary" },
   {
     id: "halley",
-    label: "Halley",
+    label: "Comet",
     a: 1.45,
     e: 0.86,
     period: 1.74,
@@ -91,7 +93,7 @@ function buildHeroSketch(): ReadonlyArray<SketchLayer> {
 }
 
 function activeBodies(params: FrameParams): ReadonlyArray<CelestialBody> {
-  return params.showHalley === "on" ? BODIES : BODIES.filter((b) => b.id !== "halley");
+  return BODIES.filter((b) => b.id !== "halley" || params.showHalley === "on" || params.observer === "halley");
 }
 
 export default defineLab<FrameParams, PlanetaryState>({
@@ -111,7 +113,7 @@ export default defineLab<FrameParams, PlanetaryState>({
       prose:
         "Place the origin on the Sun. Every planet sweeps a simple, closed conic section under a single 1/r² central force: space looks homogeneous and isotropic, and angular momentum about the origin is conserved.",
       equationLatex: "\\mathbf{r}'_i(t) = \\mathbf{r}_i(t) - \\mathbf{r}_{\\odot} = \\mathbf{r}_i(t)",
-      patch: { observer: "sun", showHalley: "on", zoomRange: 3.1, speed: 1.0 },
+      patch: { observer: "sun", showHalley: "on", zoomRange: 3.2, speed: 1.0 },
     },
     {
       id: "geo-epicycles",
@@ -119,7 +121,7 @@ export default defineLab<FrameParams, PlanetaryState>({
       prose:
         "Now stand on Earth (right panel) while watching the exact same motion on the left. Every time faster inner Earth overtakes Mars, Mars appears to halt, back up in a tight retrograde loop, and resume—why ancient astronomy needed epicycles!",
       equationLatex: "\\mathbf{r}'_{\\text{Mars}}(t) = \\mathbf{r}_{\\text{Mars}}(t) - \\mathbf{r}_{\\oplus}(t)",
-      patch: { observer: "earth", showHalley: "off", zoomRange: 3.2, speed: 1.25 },
+      patch: { observer: "earth", showHalley: "off", zoomRange: 3.6, speed: 1.25 },
     },
     {
       id: "mars-frame",
@@ -127,15 +129,15 @@ export default defineLab<FrameParams, PlanetaryState>({
       prose:
         "Shift the origin to Mars. Now the Sun orbits Mars once every 1.88 Earth years, carrying Mercury, Venus, and Earth along as an inner cluster of tight flower-petal loops.",
       equationLatex: "\\mathbf{r}'_i(t) = \\mathbf{r}_i(t) - \\mathbf{r}_{\\text{Mars}}(t)",
-      patch: { observer: "mars", showHalley: "off", zoomRange: 4.2, speed: 1.35 },
+      patch: { observer: "mars", showHalley: "off", zoomRange: 4.2, speed: 1.25 },
     },
     {
       id: "halley-frame",
-      title: "Riding Halley's Comet (e = 0.86)",
+      title: "Riding a Halley-like Comet (e = 0.86)",
       prose:
         "Bolt your coordinate axes onto an eccentric comet whipping rapidly past perihelion and lingering at aphelion. Nothing physically changed in the solar system—yet because this frame accelerates violently, every planet traces a wild spirograph. Frame choice decides whether F = ma is simple or hideous.",
       equationLatex: "m\\ddot{\\mathbf{r}}'_i = \\mathbf{F}_i - m\\ddot{\\mathbf{r}}_{\\text{comet}}(t)",
-      patch: { observer: "halley", showHalley: "on", zoomRange: 4.6, speed: 1.1 },
+      patch: { observer: "halley", showHalley: "on", zoomRange: 5.2, speed: 1.0 },
     },
   ],
 
@@ -156,7 +158,7 @@ export default defineLab<FrameParams, PlanetaryState>({
         { value: "earth", label: "Earth" },
         { value: "mars", label: "Mars" },
         { value: "jupiter", label: "Jupiter" },
-        { value: "halley", label: "Halley" },
+        { value: "halley", label: "Comet" },
       ],
       resetsSimulation: true,
     },
@@ -287,7 +289,7 @@ export default defineLab<FrameParams, PlanetaryState>({
         kind: "scene2d",
         id: "heliocentric",
         title: "Inertial Heliocentric Frame (Sun Fixed)",
-        caption: "Concentric Kepler conics around the force centre",
+        caption: "Kepler orbits with the Sun at a focus. Jupiter and the comet are drawn on smaller orbits than the real ones",
         domain: { x: [-span, span], y: [-span, span] },
         axisLabels: { x: "x (AU)", y: "y (AU)" },
         items: helioItems,
@@ -329,7 +331,7 @@ export default defineLab<FrameParams, PlanetaryState>({
       kicker: "Concept Check · Geocentric Retrograde Loops",
       question:
         "In the Earth-centred (right) panel, Mars periodically loops backward even though both Earth and Mars orbit counter-clockwise in the Sun's frame without ever reversing velocity. When does the midpoint of Mars's backward loop occur?",
-      setupPatch: { observer: "earth", showHalley: "off", zoomRange: 3.2, speed: 1.2 },
+      setupPatch: { observer: "earth", showHalley: "off", zoomRange: 3.6, speed: 1.25 },
       choices: [
         {
           id: "opposition",

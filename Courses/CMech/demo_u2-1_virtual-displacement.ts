@@ -14,7 +14,7 @@ interface DisplacementState {
 }
 
 const MASS = 1;
-const G = 4.0;
+const G = 1.0; // m/s², weak on purpose: the bead moves slowly enough to follow
 const ALPHA = 0.48; // ~27.5 deg incline
 
 interface GeometrySnapshot {
@@ -51,12 +51,14 @@ function computeGeometry(state: DisplacementState, params: DisplacementParams): 
     const normal: [number, number] = [-s, c];
 
     const posNow: [number, number] = [rNow * c, rNow * s];
+    // Slide along today's rod, then be carried round with it: ends exactly on the rod at t + Δt
     const dqVec: [number, number] = [dqReal * c, dqReal * s];
-    const dtVec: [number, number] = [-rNow * omega * dt * s, rNow * omega * dt * c];
+    const dtVec: [number, number] = [(rNow + dqReal) * (c1 - c), (rNow + dqReal) * (s1 - s)];
     const drVec: [number, number] = [dqVec[0] + dtVec[0], dqVec[1] + dtVec[1]];
     const virtualVec: [number, number] = [dqVirtual * c, dqVirtual * s];
 
-    const nMag = Math.max(0.55, 2 * MASS * state.qd * omega + 0.65);
+    // Horizontal rod: the only sideways force on the bead is the one giving the acceleration 2ωṙ
+    const nMag = 2 * MASS * state.qd * omega;
     const constraintForce: [number, number] = [normal[0] * nMag, normal[1] * nMag];
 
     return {
@@ -83,7 +85,7 @@ function computeGeometry(state: DisplacementState, params: DisplacementParams): 
   const u = params.constraintSpeed;
   const c = Math.cos(ALPHA);
   const s = Math.sin(ALPHA);
-  const yBase = -0.3 + ((u * state.t) % 1.4);
+  const yBase = -0.3 + u * state.t;
   const yBaseNext = yBase + u * dt;
 
   const tangent: [number, number] = [c, -s];
@@ -96,7 +98,8 @@ function computeGeometry(state: DisplacementState, params: DisplacementParams): 
   const drVec: [number, number] = [dqVec[0] + dtVec[0], dqVec[1] + dtVec[1]];
   const virtualVec: [number, number] = [dqVirtual * c, -dqVirtual * s];
 
-  const nMag = 0.85;
+  // The lift is steady, so it adds nothing to N
+  const nMag = MASS * G * c;
   const constraintForce: [number, number] = [normal[0] * nMag, normal[1] * nMag];
 
   return {
@@ -119,6 +122,17 @@ function computeGeometry(state: DisplacementState, params: DisplacementParams): 
     ],
   };
 }
+
+/** Length of the N arrow, in metres on the figure per newton. */
+const forceScale = (system: string) => (system === "rod" ? 0.35 : 1);
+
+function startState(system: string): DisplacementState {
+  return system === "rod" ? { t: 0.35, q: 1.05, qd: 0.9 } : { t: 0.2, q: 0.95, qd: 1.1 };
+}
+
+const dot = (a: readonly [number, number], b: readonly [number, number]) => a[0] * b[0] + a[1] * b[1];
+/** Rounding error in a zero must not show up as "-0.0000". */
+const clean = (v: number) => (Math.abs(v) < 1e-9 ? 0 : v);
 
 function buildHeroSketch(): ReadonlyArray<SketchLayer> {
   return [
@@ -253,38 +267,32 @@ export default defineLab<DisplacementParams, DisplacementState>({
     },
   ],
 
-  dt: 0.012,
+  dt: 0.006,
   stepsPerFrame: 1,
 
   init(params) {
-    return params.system === "rod" ? { t: 0.35, q: 1.05, qd: 0.9 } : { t: 0.2, q: 0.95, qd: 1.1 };
+    return startState(params.system);
   },
 
   step(state, params, dt) {
     if (params.system === "rod") {
       const omega = params.constraintSpeed;
       const qdd = omega * omega * state.q;
-      let qNext = state.q + state.qd * dt;
-      let qdNext = state.qd + qdd * dt;
-      if (qNext > 2.15) {
-        qNext = 0.75;
-        qdNext = 0.85;
-      }
-      return { t: state.t + dt, q: qNext, qd: qdNext };
+      const qd = state.qd + qdd * dt;
+      const q = state.q + qd * dt;
+      // End of the rod: play the same motion again
+      return q > 2.15 ? startState("rod") : { t: state.t + dt, q, qd };
     }
 
-    const qdd = G * Math.sin(ALPHA) * 0.25;
-    let qNext = state.q + state.qd * dt;
-    let qdNext = state.qd + qdd * dt;
-    if (qNext > 2.05) {
-      qNext = 0.45;
-      qdNext = 0.95;
-    }
-    return { t: state.t + dt, q: qNext, qd: qdNext };
+    const qdd = G * Math.sin(ALPHA);
+    const qd = state.qd + qdd * dt;
+    const q = state.q + qd * dt;
+    return q > 2.05 ? startState(params.system) : { t: state.t + dt, q, qd };
   },
 
   views(state, params) {
     const g = computeGeometry(state, params);
+    const nScale = forceScale(params.system);
     const items: Scene2DItem[] = [];
 
     if (params.deltaT > 0.001 && params.constraintSpeed > 0.001) {
@@ -323,7 +331,7 @@ export default defineLab<DisplacementParams, DisplacementState>({
     items.push({
       type: "vector",
       from: g.posNow,
-      to: [g.posNow[0] + g.constraintForce[0], g.posNow[1] + g.constraintForce[1]],
+      to: [g.posNow[0] + nScale * g.constraintForce[0], g.posNow[1] + nScale * g.constraintForce[1]],
       tone: "potential",
       label: "N",
     });
@@ -370,8 +378,8 @@ export default defineLab<DisplacementParams, DisplacementState>({
 
     items.push({ type: "body", at: g.posNow, tone: "neutral", size: "lg" });
 
-    const vWork = g.constraintForce[0] * g.virtualVec[0] + g.constraintForce[1] * g.virtualVec[1];
-    const rWork = g.constraintForce[0] * g.drVec[0] + g.constraintForce[1] * g.drVec[1];
+    const vWork = clean(dot(g.constraintForce, g.virtualVec));
+    const rWork = clean(dot(g.constraintForce, g.drVec));
     const drLen = Math.hypot(g.drVec[0], g.drVec[1]);
     const angleDeg =
       drLen > 1e-5
@@ -390,7 +398,10 @@ export default defineLab<DisplacementParams, DisplacementState>({
         kind: "scene2d",
         id: "microscope",
         title: "Geometric Microscope: Wire at t (solid) vs. Wire at t + Δt (dashed)",
-        caption: "Scrub Δt and δq while paused — or press Run to animate",
+        caption:
+          params.system === "rod"
+            ? "Horizontal rod, 1 kg bead: N = 2mωṙ. Change Δt and δq while paused, or press Run"
+            : "1 kg bead, with g = 1 m/s² to slow the motion: N = mg cos α. Change Δt and δq while paused, or press Run",
         domain:
           params.system === "rod"
             ? { x: [-0.6, 2.7], y: [-0.5, 2.5] }
@@ -403,12 +414,12 @@ export default defineLab<DisplacementParams, DisplacementState>({
         id: "work-comparison",
         title: "Dot-Product Audit: Virtual Work N·δr vs. Real Work N·dr",
         caption: "Why ideal constraint forces drop out of D'Alembert's equation",
-        range: [-0.75, 0.75],
+        range: params.system === "rod" ? [-4, 4] : [-0.75, 0.75],
         unit: "J",
         bars: [
           {
             label: "Virtual Work   N · δr   (frozen clock δt = 0)",
-            value: Math.abs(vWork) < 1e-12 ? 0 : vWork,
+            value: vWork,
             detail: "Strictly orthogonal to N for every smooth wire or rod (0.0° off tangent).",
             tone: "primary",
           },
@@ -425,7 +436,7 @@ export default defineLab<DisplacementParams, DisplacementState>({
 
   meters(state, params) {
     const g = computeGeometry(state, params);
-    const rWork = g.constraintForce[0] * g.drVec[0] + g.constraintForce[1] * g.drVec[1];
+    const rWork = clean(dot(g.constraintForce, g.drVec));
     const drLen = Math.hypot(g.drVec[0], g.drVec[1]);
     const tiltDeg =
       drLen > 1e-5
@@ -437,7 +448,7 @@ export default defineLab<DisplacementParams, DisplacementState>({
         : 0;
 
     return [
-      { id: "n-dot-dr-virt", label: "Virtual Work N·δr", value: "0.0000", unit: "J", tone: "ok" },
+      { id: "n-dot-dr-virt", label: "Virtual Work N·δr", value: clean(dot(g.constraintForce, g.virtualVec)).toFixed(4), unit: "J", tone: "ok" },
       {
         id: "n-dot-dr-real",
         label: "Real Work N·dr",
