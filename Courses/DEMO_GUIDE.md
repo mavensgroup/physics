@@ -309,8 +309,8 @@ function numbers(value, where) {
   else if (value && typeof value === "object") for (const v of Object.values(value)) numbers(v, where);
 }
 
-/** Runs the lab for some seconds on screen, and looks at every tenth frame. */
-function run(patch, name, seconds = 10) {
+/** Runs the lab for two minutes on screen, and looks at every tenth frame. Some errors take that long to grow. */
+function run(patch, name, seconds = 120) {
   const params = { ...lab.defaultParams, ...patch };
   let state = lab.init(params);
   let slowest = 0;
@@ -380,6 +380,7 @@ Each of these was once live on this site, and looked convincing.
 | An explanation said Euler's method expands phase space; for that orbit it shrinks | Check the reason, not only the result |
 | dr was drawn to first order and missed the wire it had to land on | A finite picture needs the finite formula |
 | "Gimbal lock" was announced 5° too early | Report a condition only where it holds |
+| A spinning top ran perfectly for 10 seconds, then fell apart: a rounding error in the length of its axis grew exponentially | Test for minutes, as long as a class may leave it running. Put a constraint back in place after every step |
 | Planets on shrunken orbits with real names and AU on the axes | Say what is not to scale |
 
 ## 10. When the template cannot do it
