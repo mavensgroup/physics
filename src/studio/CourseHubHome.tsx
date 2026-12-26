@@ -12,8 +12,12 @@ export function CourseHubHome({ courses }: { courses: ReadonlyArray<CourseManife
       <GlobalBar courses={courses} />
       <main className="page">
         <header className="hero">
-          <p className="kicker">Department of Physics &amp; Nanotechnology, SRMIST</p>
           <h1>Physics Courses</h1>
+          <p className="byline">
+            by <strong>Dr Rudra Banerjee</strong>
+            <br />
+            MAVENs Group · Physics and Nanotechnology, SRMIST
+          </p>
           <p className="lead">
             Lecture notes, classroom demonstrations, numerical workbenches and practice questions, in one place.
           </p>
@@ -33,7 +37,7 @@ export function CourseHubHome({ courses }: { courses: ReadonlyArray<CourseManife
         <footer className="credit">
           <a href="https://mavens-group.github.io/">
             <GroupLogo />
-            MAVENs Group, SRMIST
+            MAVENs Group
           </a>
         </footer>
       </main>
