@@ -6,7 +6,8 @@ export interface TextRun {
   sub: boolean;
 }
 
-const SUBSCRIPT = /(?<=[A-Za-z\u0370-\u03ff])_([A-Za-z0-9\u0370-\u03ff]+)/g;
+// The symbol may end in a prime or in an accent placed over it (φ̇). ⊕ ∥ ⊥ and ½ may stand in a subscript.
+const SUBSCRIPT = /(?<=[A-Za-z\u0370-\u03ff\u0300-\u036f'′])_([A-Za-z0-9\u0370-\u03ff\u2295\u2225\u22a5\u00bd]+)/g;
 
 export function toRuns(text: string): TextRun[] {
   const runs: TextRun[] = [];
