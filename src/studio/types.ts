@@ -242,7 +242,9 @@ export function defineLab<P extends ParamRecord, S>(lab: MechanicsLab<P, S>): An
 
 export type Inline =
   | { type: "text" | "math"; value: string }
-  | { type: "em" | "strong"; content: ReadonlyArray<Inline> }
+  | { type: "em" | "strong" | "warn"; content: ReadonlyArray<Inline> }
+  /** A numbered reference. `chapter` is set when it leads out of the page it is on. */
+  | { type: "ref"; to: string; chapter?: number; content: ReadonlyArray<Inline> }
   | { type: "link"; href: string; content: ReadonlyArray<Inline> };
 
 export type Block =
@@ -262,6 +264,51 @@ export interface QuestionSet {
     title: string;
     questions: ReadonlyArray<Question>;
   }>;
+}
+
+// ---- Chapters of the notes, made from their LaTeX source by scripts/notes.mjs ----
+
+type Text = ReadonlyArray<Inline>;
+
+/** Everything a reference can lead to. The first id is its address on the page. */
+interface Labelled {
+  number?: string;
+  ids?: ReadonlyArray<string>;
+}
+
+export interface NotesPanel {
+  image: string;
+  width: number;
+  height: number;
+  letter?: string;
+  ids?: ReadonlyArray<string>;
+  caption?: Text;
+}
+
+export interface NotesQuestion {
+  ids?: ReadonlyArray<string>;
+  body: ReadonlyArray<NotesBlock>;
+  parts: ReadonlyArray<ReadonlyArray<NotesBlock>>;
+  answer?: ReadonlyArray<NotesBlock>;
+}
+
+export type NotesBlock =
+  | { type: "paragraph"; content: Text }
+  | ({ type: "math"; value: string } & Labelled)
+  | ({ type: "heading"; level: number; content: Text } & Labelled)
+  | { type: "bullets" | "numbers"; items: ReadonlyArray<ReadonlyArray<NotesBlock>> }
+  | { type: "terms"; items: ReadonlyArray<{ term: Text; body: ReadonlyArray<NotesBlock> }> }
+  | ({ type: "box"; kind: string; name?: string; title: Text | null; body: ReadonlyArray<NotesBlock> } & Labelled)
+  | ({ type: "figure"; caption?: Text; panels: ReadonlyArray<NotesPanel> } & Labelled)
+  | ({ type: "table"; caption?: Text; head: ReadonlyArray<ReadonlyArray<Text>>; rows: ReadonlyArray<ReadonlyArray<Text>> } & Labelled)
+  | ({ type: "exercise"; questions: ReadonlyArray<NotesQuestion> } & Labelled);
+
+export interface NotesChapter {
+  number: number;
+  title: Text;
+  ids: ReadonlyArray<string>;
+  contents: ReadonlyArray<{ id: string; level: number; number: string; content: Text }>;
+  body: ReadonlyArray<NotesBlock>;
 }
 
 // ---- What you write in Courses/<course>/course.ts ----
@@ -286,7 +333,8 @@ export interface CourseInfo {
   level: string;
   title: string;
   subtitle: string;
-  reading: ReadonlyArray<{ file: string; title: string; subtitle: string }>;
+  /** `web` lists the chapters of a PDF that are web pages too. */
+  reading: ReadonlyArray<{ file: string; title: string; subtitle: string; web?: ReadonlyArray<number> }>;
   units: ReadonlyArray<UnitInfo>;
 }
 
@@ -307,6 +355,10 @@ export interface CourseManifest extends Omit<CourseInfo, "reading" | "units"> {
   reading: ReadonlyArray<{ href: string; title: string; subtitle: string }>;
   units: ReadonlyArray<CourseUnit>;
   labCount: number;
+  /** Chapters of the notes that can be read as web pages, by number. */
+  chapters: ReadonlyMap<number, () => Promise<NotesChapter>>;
+  /** Where the drawings of those chapters are. */
+  chapterImages: string;
   /** Drawing for the course's card on the home page. */
   cover?: () => ReadonlyArray<SketchLayer>;
   loadLabs: () => Promise<CourseLabs>;

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { checkSource } from "./architecture-rules.mjs";
-import { checkCourses, updatePdfs } from "./courses.mjs";
+import { checkCourses, updateChapters, updatePdfs } from "./courses.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), "utf8");
@@ -29,8 +29,10 @@ const contentIds = files
   .flatMap((f) => /^  id: "([^"]+)"/m.exec(read(f))?.[1] ?? []);
 
 for (const f of await updatePdfs()) console.log(`Updated ${f} from notes/`);
+const chapters = await updateChapters();
+for (const f of chapters.updated) console.log(`Made ${f} from notes/`);
 const courses = await checkCourses();
-const problems = [...publishedNotes(), ...courses.errors, ...files.flatMap((f) => checkSource(f, read(f), contentIds))];
+const problems = [...publishedNotes(), ...chapters.errors, ...courses.errors, ...files.flatMap((f) => checkSource(f, read(f), contentIds))];
 
 for (const w of courses.warnings) console.warn(`Note: ${w}`);
 if (problems.length > 0) {

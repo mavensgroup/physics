@@ -89,7 +89,7 @@ export function GlobalBar({
   );
 }
 
-const PAGE_TITLE_ID = "page-title";
+export const PAGE_TITLE_ID = "page-title";
 
 /** True once the page's main heading has scrolled up behind the tab bar. */
 function useTitleHidden(): boolean {

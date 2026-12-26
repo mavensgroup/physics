@@ -27,6 +27,7 @@ Courses/
     ├── pc_u1.tex                 Unit 1, practice questions
     ├── pc_u2.tex                 Unit 2, practice questions
     ├── cover.ts                  The picture on the home page card
+    ├── web/                      Chapters as web pages. Made for you from notes/, so don't edit them
     └── notes/                    Private: the LaTeX source of the notes. Never published
 ```
 
@@ -41,6 +42,7 @@ The words after the number (`_kepler-orbits`) are only for you.
 | Add a demo | Create `demo_u2-4_any-name.ts`, starting from a copy of another one. Give it a new `id` |
 | Change a title or summary | Open `course.ts` |
 | Update the notes | Compile in `notes/`. `npm run dev` and `npm run check` copy the new PDF here |
+| Make a chapter a web page too | Add its number to `web: [1, 2, 3]` in `course.ts`, then run `npm run check` |
 | Start a course | Make a new folder and copy a `course.ts` into it. Change its text and its `id` |
 
 Then, in the `course-hub` folder:
@@ -55,6 +57,30 @@ git add -A && git commit -m "What changed" && git push     # publish
 a backup of it. Never run `git clean -x` here: it would delete your notes.
 
 **Never change an `id`** after students have started. It is part of the web address and of their saved work.
+
+## Chapters as web pages
+
+You write only LaTeX. When the notes change, `npm run check` and `npm run dev` remake the chapters listed under `web` in
+`course.ts`, on your computer. They need `pdflatex`. The PDF is still yours to compile.
+
+- **Numbers match the PDF.** They are compared with LaTeX's own, and a difference stops the check.
+- **Nothing is lost quietly.** A command the reader doesn't know stops the check with its file and line.
+- **Your source stays private.** Only the finished page and drawings are published, never the comments.
+- **The result is fixed.** A script makes the pages, `scripts/notes.mjs`, with no AI involved. A page changes only when the
+  notes or the script change.
+- For now, figures must be drawn in TikZ, and footnotes don't work yet.
+
+### To do: make this fully automatic
+
+So far the script has learnt Chapters 1 to 3 of Classical Mechanics. Each new chapter may use LaTeX it doesn't know. Once
+more chapters have been read, turn it into a tool that converts any course's notes without help:
+
+- [ ] Read the remaining chapters: relativity, and rigid body when Unit 4 has been rebuilt
+- [ ] Add footnotes, image files (`\includegraphics`), options for lists, and citations
+- [ ] Take box styles and their names from the preamble, not from a list in the script
+- [ ] Compare the words of every page with the PDF inside `npm run check`; so far this was done separately
+- [ ] List everything unknown in a chapter at once, not one item at a time
+- [ ] Try it on the notes of a second course
 
 ## Writing questions
 

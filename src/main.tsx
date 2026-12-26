@@ -12,6 +12,7 @@ import "./styles/shell.css";
 import "./styles/pages.css";
 import "./styles/lab.css";
 import "./styles/questions.css";
+import "./styles/notes.css";
 import App from "./App";
 
 const rootEl = document.getElementById("root");

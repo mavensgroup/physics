@@ -8,7 +8,12 @@ import katex from "katex";
 const macros = JSON.parse(readFileSync(new URL("../src/studio/mathMacros.json", import.meta.url), "utf8"));
 const KINDS = ["conceptual", "audit", "lab", "exam"];
 const LISTS = ["parts", "choices", "steps"];
-const SYMBOLS = { "\\,": "\u2009", "\\%": "%", "\\&": "&", "\\$": "$", "\\_": "_", "\\#": "#", "\\ ": " ", "\\'": "\u2019" };
+export const SYMBOLS = { "\\,": "\u2009", "\\%": "%", "\\&": "&", "\\$": "$", "\\_": "_", "\\#": "#", "\\ ": " ", "\\'": "\u2019" };
+
+/** LaTeX's typing habits as real characters. Not \s, which would also swallow non-breaking and thin spaces. */
+export const typography = (text) =>
+  text.replace(/[ \t\r\n]+/g, " ").replace(/---/g, "\u2014").replace(/--/g, "\u2013")
+    .replace(/``/g, "\u201c").replace(/''/g, "\u201d").replace(/`/g, "\u2018").replace(/'/g, "\u2019");
 
 export function parseQuestions(source, file = "questions") {
   let pos = 0;
@@ -50,9 +55,7 @@ export function parseQuestions(source, file = "questions") {
     const out = [];
     let run = "";
     const flush = () => {
-      // Not \s, which would also swallow the non-breaking and thin spaces set below
-      const value = run.replace(/[ \t\r\n]+/g, " ").replace(/---/g, "\u2014").replace(/--/g, "\u2013")
-        .replace(/``/g, "\u201c").replace(/''/g, "\u201d").replace(/'/g, "\u2019");
+      const value = typography(run);
       if (value) out.push({ type: "text", value });
       run = "";
     };

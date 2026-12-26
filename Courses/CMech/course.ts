@@ -14,6 +14,7 @@ export default {
       file: "cmech.pdf",
       title: "Classical Mechanics Lecture Notes",
       subtitle: "Units 1–5 with worked examples, exercises, and answers at the back.",
+      web: [1, 2, 3], // chapters that are web pages too
     },
   ],
 

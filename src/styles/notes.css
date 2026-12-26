@@ -1,0 +1,97 @@
+/* Chapters of the notes: one reading column, with the contents beside it when there is room */
+
+.notes { display: grid; gap: var(--s6) var(--s7); grid-template-columns: minmax(0, 1fr); }
+.chapter { max-width: 46rem; min-width: 0; }
+.chapter > header { margin-bottom: var(--s6); }
+.chapter h1 { margin: var(--s1) 0 var(--s2); font-size: var(--text-title); }
+.chapter h2 { margin-top: var(--s8); }
+.chapter h3 { margin-top: var(--s7); font-size: var(--text-lead); }
+.chapter h4 { margin-top: var(--s6); }
+.chapter .heading-number { margin-right: var(--s2); color: var(--ink-muted); font-weight: var(--regular); }
+.chapter p, .chapter li, .chapter dd { line-height: 1.65; }
+.chapter p, .chapter dd, .chapter li { color: var(--ink-soft); }
+.chapter strong, .chapter dt { color: var(--ink); font-weight: var(--semibold); }
+.chapter :is(h2, h3, h4) + * { margin-top: var(--s4); }
+.chapter :is(p, ul, ol, dl, .equation, .box, figure) + :is(p, ul, ol, dl, .equation) { margin-top: var(--s4); }
+.chapter :is(p, ul, ol, dl, .equation, .box, figure) + :is(.box, figure), .chapter > .box + *, .chapter > figure + * { margin-top: var(--s6); }
+.chapter .warn, .chapter .warn strong { color: var(--err); }
+.chapter .kicker { color: var(--ink-muted); }
+.chapter > footer { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s8); }
+
+/* Anything a link can lead to stops below the bar that stays in view */
+.chapter [id] { scroll-margin-top: 5.5rem; }
+.anchor { position: absolute; }
+
+.chapter ul, .chapter ol { padding-left: 1.5rem; }
+.chapter li + li { margin-top: var(--s3); }
+.chapter li::marker { color: var(--ink-muted); }
+.chapter dd { margin-top: var(--s1); }
+.chapter dd + dt { margin-top: var(--s4); }
+
+.equation { display: flex; align-items: center; gap: var(--s3); }
+.statements { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 2em; }
+.statements > .math-display { min-width: 0; max-width: 100%; }
+.statements > .math-display:only-child { width: 100%; }
+.equation-number { flex: none; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+.box { --tone: var(--ink-muted); padding: var(--s5); border-radius: var(--radius-card); background: var(--surface); }
+.box-title.box-title { margin-bottom: var(--s3); color: var(--tone); font-weight: var(--semibold); line-height: 1.4; }
+.box[data-kind="whycare"] { --tone: var(--ok); }
+.box:is([data-kind="intuition"], [data-kind="definition"]) { --tone: var(--accent); }
+.box[data-kind="example"] { --tone: var(--warn); }
+.box[data-kind="physapp"] { --tone: var(--err); }
+.box:is([data-kind="theorem"], [data-kind="lemma"], [data-kind="corollary"], [data-kind="proposition"], [data-kind="advanced"]) { --tone: var(--phys-reference); }
+.box[data-kind="proof"] { padding: 0 0 0 var(--s5); border-left: 2px solid var(--line); border-radius: 0; background: none; }
+
+.panels { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: var(--s5); }
+.panel { flex: 0 1 auto; max-width: 100%; }
+.panel:not(:only-child) { flex: 1 1 15rem; }
+.panel img { display: block; max-width: 100%; height: auto; margin: 0 auto; filter: var(--drawing-filter); }
+.chapter .caption { margin-top: var(--s3); font-size: var(--text-label); line-height: 1.5; color: var(--ink-muted); }
+
+.notes-table table { width: 100%; border-collapse: collapse; font-size: var(--text-label); line-height: 1.5; }
+.notes-table :is(th, td) { padding: var(--s2) var(--s3) var(--s2) 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.notes-table th { color: var(--ink); font-weight: var(--semibold); }
+.notes-table td { min-width: 8rem; color: var(--ink-soft); }
+
+.exercise > ol > li { padding: var(--s4) 0; border-top: 1px solid var(--line); }
+.exercise > ol > li + li { margin-top: 0; }
+.exercise .question-list { padding-left: 0; }
+.exercise .answer { margin-top: var(--s2); }
+.exercise .answer > summary { margin-left: calc(-1 * var(--s3)); }
+.exercise .answer-body { margin-top: var(--s2); }
+
+.contents { font-size: var(--text-label); }
+.contents summary { min-height: var(--target); display: flex; align-items: center; cursor: pointer; font-weight: var(--semibold); }
+.contents ol { list-style: none; }
+.contents a { display: flex; gap: var(--s2); padding: var(--s2) 0; line-height: 1.4; color: var(--ink-muted); }
+.contents a > :first-child { flex: none; min-width: 2.25rem; font-variant-numeric: tabular-nums; }
+.contents [data-level="2"] a { padding-left: var(--s4); }
+.contents a:hover { color: var(--accent); }
+
+@media (min-width: 1080px) {
+  .notes { grid-template-columns: 15rem minmax(0, 1fr); }
+  .contents { position: sticky; top: 5rem; align-self: start; max-height: calc(100vh - 6rem); overflow-y: auto; }
+}
+
+@media (max-width: 1079px) {
+  .contents { padding: 0 var(--s4); border-radius: var(--radius-card); background: var(--surface); }
+  .contents nav { padding-bottom: var(--s3); }
+}
+
+@media (max-width: 640px) {
+  /* A formula in the text that cannot be broken is reached by swiping its paragraph */
+  .chapter p:has(.katex) { overflow: auto hidden; margin-bottom: -0.25rem; padding-bottom: 0.25rem; }
+  /* Long equations continue on the next line, breaking at = or +, instead of shrinking */
+  .statements > .math-display + .math-display { margin-top: calc(-1 * var(--s3)); }
+  /* Rows that are lined up cannot continue on the next line: give them the full width */
+  .equation[data-rows] { display: block; }
+  .equation[data-rows] .equation-number { display: block; text-align: right; }
+  .equation .katex-display > .katex { white-space: normal; }
+  .equation .katex-display > .katex > .katex-html > .base { margin-block: 0.2em; }
+  .box { margin-inline: calc(-1 * var(--s3)); padding: var(--s4) var(--s3); }
+}
+
+@media print {
+  .contents, .chapter > footer { display: none; }
+}

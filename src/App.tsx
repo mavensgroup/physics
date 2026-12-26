@@ -15,6 +15,8 @@ const QuestionsPage = lazy(() =>
   import("./studio/questions/QuestionsPage").then((m) => ({ default: m.QuestionsPage })),
 );
 
+const NotesPage = lazy(() => import("./studio/notes/NotesPage").then((m) => ({ default: m.NotesPage })));
+
 type LoadState =
   | { courseId: string; labs: CourseLabs }
   | { courseId: string; failed: true }
@@ -94,9 +96,9 @@ function CurrentPage() {
   const lab = loaded && "labs" in loaded ? loaded.labs.all.find((l) => l.id === route.labId) : undefined;
 
   useEffect(() => {
-    const page = lab?.title ?? (route.questionsId && "Practice questions");
+    const page = lab?.title ?? (route.questionsId ? "Practice questions" : route.chapter && `Chapter ${route.chapter}`);
     document.title = [page, course?.title, "Physics Courses"].filter(Boolean).join(" · ");
-  }, [course, lab, route.questionsId]);
+  }, [course, lab, route.questionsId, route.chapter]);
 
   if (!route.courseId && route.valid) return <CourseHubHome courses={COURSES} />;
 
@@ -109,9 +111,18 @@ function CurrentPage() {
     );
   }
 
+  const chapter = route.chapter === undefined ? undefined : course?.chapters.get(route.chapter);
+  if (course && chapter && route.chapter !== undefined) {
+    return (
+      <Suspense fallback={<main className="page message" aria-busy="true" />}>
+        <NotesPage key={route.chapter} course={course} allCourses={COURSES} chapter={route.chapter} load={chapter} />
+      </Suspense>
+    );
+  }
+
   let content: ReactNode;
   if (!course) content = <NotFound href={homeHref} label="See all courses" />;
-  else if (route.questionsId) content = <NotFound href={courseHref(course.id)} label={`Go to ${course.title}`} />;
+  else if (route.questionsId || route.chapter !== undefined) content = <NotFound href={courseHref(course.id)} label={`Go to ${course.title}`} />;
   else if (!loaded) content = <main className="page message" aria-busy="true" />;
   else if ("failed" in loaded) content = <LoadFailed />;
   else if (!route.labId) return <CoursePage course={course} allCourses={COURSES} labs={loaded.labs} tab={route.tab} />;

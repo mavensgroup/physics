@@ -2,12 +2,16 @@ import { useEffect, useSyncExternalStore } from "react";
 
 // Addresses look like  #/course/<course>/<lab>?tab=<tab>
 //                  or  #/course/<course>/questions/<unit>
+//                  or  #/course/<course>/notes/<chapter>?at=<label>
 // Hash routing keeps the site a plain static folder that works from any path.
 
 export interface Route {
   courseId?: string;
   labId?: string;
   questionsId?: string;
+  chapter?: number;
+  /** The place on the page that the address points to. */
+  at?: string;
   tab?: string;
   /** False when the address does not match any known pattern. */
   valid: boolean;
@@ -20,6 +24,10 @@ function parseRoute(hash: string): Route {
   if (parts[0] !== "course" || !parts[1]) return { valid: false };
   if (parts[2] === "questions" && parts.length === 4) {
     return { courseId: parts[1], questionsId: parts[3], valid: true };
+  }
+  if (parts[2] === "notes" && parts.length === 4) {
+    const at = new URLSearchParams(query).get("at") ?? undefined;
+    return { courseId: parts[1], chapter: Number(parts[3]), at, valid: true };
   }
   if (parts.length > 3) return { valid: false };
   return {
@@ -45,10 +53,11 @@ export const questionsHref = (courseId: string, questionsId: string) =>
 const scrollPositions = new Map<string, number>();
 const lastCoursePage = new Map<string, string>();
 let arriveAt = 0;
+let returning = false;
 
 // The home page has two addresses, with and without "#/"
 const addressOf = (hash: string) => hash || homeHref;
-const isCoursePage = (r: Route) => Boolean(r.valid && r.courseId && !r.labId && !r.questionsId);
+const isCoursePage = (r: Route) => Boolean(r.valid && r.courseId && !r.labId && !r.questionsId && r.chapter === undefined);
 
 /** The course page as it was last seen, on the same tab. */
 export const backToCourseHref = (courseId: string) => lastCoursePage.get(courseId) ?? courseHref(courseId);
@@ -71,20 +80,29 @@ window.addEventListener("hashchange", (e) => {
   if (from.courseId && isCoursePage(from)) lastCoursePage.set(from.courseId, oldHash);
 
   const visited = Boolean((window.history.state as { visited?: boolean } | null)?.visited);
-  const returning = visited || isGoingUp(from, parseRoute(newHash));
+  returning = visited || isGoingUp(from, parseRoute(newHash));
   arriveAt = returning ? (scrollPositions.get(newHash) ?? 0) : 0;
   window.history.replaceState({ visited: true }, "");
 });
+
+export const notesHref = (courseId: string, chapter: number, at?: string) =>
+  `#/course/${courseId}/notes/${chapter}${at ? `?at=${encodeURIComponent(at)}` : ""}`;
 
 function subscribe(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
   return () => window.removeEventListener("hashchange", onChange);
 }
 
+/** Scrolls to where this address leads. Pages that load their content late call it again when it is there. */
+export function settle(): void {
+  const { at } = parseRoute(window.location.hash);
+  const target = !returning && at ? document.getElementById(at) : null;
+  if (target) target.scrollIntoView({ behavior: "instant" });
+  else window.scrollTo({ top: arriveAt, behavior: "instant" });
+}
+
 export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash);
-  useEffect(() => {
-    void window.scrollTo({ top: arriveAt, behavior: "instant" });
-  }, [hash]);
+  useEffect(settle, [hash]);
   return parseRoute(hash);
 }

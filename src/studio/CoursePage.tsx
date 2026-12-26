@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { courseHref, homeHref, labHref, questionsHref } from "../routing";
+import { courseHref, homeHref, labHref, notesHref, questionsHref } from "../routing";
 import { GlobalBar, PageBar, PageHeader } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
 import type { AnyMechanicsLab, CourseLabs, CourseManifest, CourseUnit, SketchLayer } from "./types";
@@ -73,15 +73,29 @@ function LabGrid({
   );
 }
 
-/** Many PDF apps ignore the position in a link and open at page 1, so it also says where to go. */
+/** The web page of a chapter if there is one, with the PDF beside it. Many PDF apps ignore the position in a link and open at page 1, so it also says where to go. */
 function ReadingLink({ course, unit }: { course: CourseManifest; unit: CourseUnit }) {
   const notes = course.reading[0];
   if (!notes || !unit.chapter) return null;
+  const label = `Read Chapter ${unit.chapter} of the notes${unit.chapterTopic ? ` (${unit.chapterTopic})` : ""}`;
+  // LaTeX hyperref names every chapter's start "chapter.N", wherever its page ends up
+  const pdf = `${notes.href}#nameddest=chapter.${unit.chapter}`;
+  if (course.chapters.has(unit.chapter)) {
+    return (
+      <li className="row-pair">
+        <a href={notesHref(course.id, unit.chapter)} className="row-link">
+          <span>{label}</span>
+        </a>
+        <a href={pdf} target="_blank" rel="noopener noreferrer" className="row-link" aria-label={`Chapter ${unit.chapter} as a PDF`}>
+          <span className="row-end">PDF <Icon name="external" /></span>
+        </a>
+      </li>
+    );
+  }
   return (
     <li>
-      {/* LaTeX hyperref names every chapter's start "chapter.N", wherever its page ends up */}
-      <a href={`${notes.href}#nameddest=chapter.${unit.chapter}`} target="_blank" rel="noopener noreferrer" className="row-link">
-        <span>Read Chapter {unit.chapter} of the notes{unit.chapterTopic && ` (${unit.chapterTopic})`}</span>
+      <a href={pdf} target="_blank" rel="noopener noreferrer" className="row-link">
+        <span>{label}</span>
         <span className="row-end">PDF <Icon name="external" /></span>
       </a>
     </li>

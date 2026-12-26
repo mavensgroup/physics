@@ -98,6 +98,9 @@
 
   --shadow-menu: 0 12px 40px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
   --scrim: rgba(0, 0, 0, 0.32);
+
+  /* Drawings from the notes are made for white paper */
+  --drawing-filter: none;
 }
 
 [data-theme="dark"] {
@@ -135,4 +138,7 @@
 
   --shadow-menu: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12);
   --scrim: rgba(0, 0, 0, 0.6);
+
+  /* Light and dark change places, and the colours keep their hue */
+  --drawing-filter: invert(0.93) hue-rotate(180deg);
 }

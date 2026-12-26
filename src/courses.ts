@@ -1,15 +1,17 @@
 /// <reference types="vite/client" />
-import type { AnyMechanicsLab, CourseInfo, CourseManifest, QuestionSet, SketchLayer } from "./studio/types";
+import type { AnyMechanicsLab, CourseInfo, CourseManifest, NotesChapter, QuestionSet, SketchLayer } from "./studio/types";
 
 // Builds every course from its folder in Courses/. The file names say where things go:
 //   demo_u2-1_any-name.ts   first demo or workbench of unit 2
 //   pc_u2.tex               practice questions of unit 2
+//   web/chapter-1.json      chapter 1 of the notes, made by scripts/notes.mjs
 // scripts/courses.mjs checks the names and serves the PDFs.
 
 const infos = import.meta.glob<CourseInfo>("../Courses/*/course.ts", { eager: true, import: "default" });
 const covers = import.meta.glob<() => ReadonlyArray<SketchLayer>>("../Courses/*/cover.ts", { eager: true, import: "default" });
 const demos = import.meta.glob<AnyMechanicsLab>("../Courses/*/demo_u*.ts", { import: "default" });
 const questions = import.meta.glob<QuestionSet>("../Courses/*/pc_u*.tex", { import: "default" });
+const chapters = import.meta.glob<NotesChapter>("../Courses/*/web/chapter-*.json", { import: "default" });
 
 interface DemoFile {
   key: string;
@@ -34,6 +36,13 @@ function build(path: string, info: CourseInfo): CourseManifest {
     ...info,
     cover: covers[`${folder}cover.ts`],
     labCount: files.length,
+    chapters: new Map(
+      (info.reading[0]?.web ?? []).flatMap((n) => {
+        const load = chapters[`${folder}web/chapter-${n}.json`];
+        return load ? [[n, load] as const] : [];
+      }),
+    ),
+    chapterImages: `./courses/${info.id}/web/`,
     reading: info.reading.map((r) => ({ ...r, href: `./courses/${info.id}/${r.file}` })),
     units: info.units.map((unit, i) => ({ ...unit, loadQuestions: questions[`${folder}pc_u${i + 1}.tex`] })),
     loadLabs: async () => {

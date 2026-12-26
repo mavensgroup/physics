@@ -2,6 +2,7 @@
 import { copyFileSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { updateWebNotes } from "./notes.mjs";
 
 const ROOT = fileURLToPath(new URL("../Courses/", import.meta.url));
 
@@ -26,7 +27,7 @@ export function checkCourse(folder, files, info) {
 
   const demos = new Map();
   for (const [file, size] of Object.entries(files)) {
-    if (file.startsWith(".") || file.endsWith("~") || file === "README.md") continue;
+    if (file.startsWith(".") || file.endsWith("~") || file === "README.md" || file.startsWith("web/")) continue;
     if (size === 0) wrong(file, "is empty");
     const inUnits = (n) =>
       (n >= 1 && n <= info.units.length) ||
@@ -47,6 +48,9 @@ export function checkCourse(folder, files, info) {
   }
 
   for (const r of info.reading) if (!(r.file in files)) wrong("course.ts", `lists ${r.file}, which is not in the folder`);
+  for (const n of info.reading.flatMap((r) => r.web ?? [])) {
+    if (!(`web/chapter-${n}.json` in files)) wrong("course.ts", `lists chapter ${n} as a web page, but it has not been made from notes/ yet`);
+  }
   for (const u of info.units) {
     if (u.chapter && info.reading.length === 0) wrong("course.ts", `"${u.title}" names a chapter, but there is no PDF`);
     for (const key of u.alsoShow ?? []) {
@@ -64,6 +68,7 @@ export async function readCourses(root = ROOT) {
     const files = Object.fromEntries(
       readdirSync(dir, { withFileTypes: true }).filter((f) => f.isFile()).map((f) => [f.name, statSync(join(dir, f.name)).size]),
     );
+    if (existsSync(join(dir, "web"))) for (const f of readdirSync(join(dir, "web"))) files[`web/${f}`] = statSync(join(dir, "web", f)).size;
     const source = join(dir, "course.ts");
     // Node reads course.ts directly: it is plain data once the types are ignored
     const info = files["course.ts"]
@@ -99,6 +104,20 @@ export async function updatePdfs(root = ROOT) {
   return updated;
 }
 
+/** Remakes the web pages of the notes whose source has changed. Returns the files it replaced and what went wrong. */
+export async function updateChapters() {
+  const updated = [];
+  const errors = [];
+  for (const course of await readCourses()) {
+    try {
+      updated.push(...(await updateWebNotes(course)));
+    } catch (e) {
+      errors.push(e.message);
+    }
+  }
+  return { updated, errors };
+}
+
 export async function checkCourses() {
   const courses = await readCourses();
   const results = courses.map((c) => checkCourse(c.name, c.files, c.info));
@@ -108,24 +127,30 @@ export async function checkCourses() {
   return { errors, warnings: results.flatMap((r) => r.warnings), count: courses.length };
 }
 
-/** Vite plugin: serves each course's listed PDFs at courses/<course id>/<file>. */
+/** Vite plugin: serves each course's listed PDFs, and the drawings of its web notes, at courses/<course id>/<file>. */
 export function coursesPlugin() {
   const listed = async () =>
-    (await readCourses()).flatMap(({ dir, info }) =>
-      (info?.reading ?? []).map((r) => ({ url: `courses/${info.id}/${basename(r.file)}`, path: join(dir, basename(r.file)) })),
+    (await readCourses()).flatMap(({ dir, files, info }) =>
+      [...(info?.reading ?? []).map((r) => basename(r.file)), ...Object.keys(files).filter((f) => /^web\/.*\.svg$/.test(f))]
+        .map((file) => ({ url: `courses/${info.id}/${file}`, path: join(dir, file) })),
     );
   return {
     name: "courses",
     configureServer(server) {
       updatePdfs()
         .then((files) => files.forEach((f) => server.config.logger.info(`Updated ${f} from notes/`)))
+        .then(updateChapters)
+        .then(({ updated, errors }) => {
+          updated.forEach((f) => server.config.logger.info(`Made ${f} from notes/`));
+          errors.forEach((m) => server.config.logger.warn(m));
+        })
         .then(checkCourses)
         .then(({ errors, warnings }) => [...errors, ...warnings].forEach((m) => server.config.logger.warn(m)));
       server.middlewares.use(async (req, res, next) => {
         const url = decodeURIComponent((req.url ?? "").split("?")[0]).slice(1);
-        const pdf = url.endsWith(".pdf") && (await listed()).find((f) => f.url === url);
+        const pdf = /\.(pdf|svg)$/.test(url) && (await listed()).find((f) => f.url === url);
         if (!pdf || !existsSync(pdf.path)) return next();
-        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader("Content-Type", pdf.url.endsWith(".svg") ? "image/svg+xml" : "application/pdf");
         res.end(readFileSync(pdf.path));
       });
     },
