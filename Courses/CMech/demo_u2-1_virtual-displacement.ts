@@ -5,6 +5,7 @@ type DisplacementParams = {
   constraintSpeed: number;
   deltaQ: number;
   deltaT: number;
+  friction: number;
 };
 
 interface DisplacementState {
@@ -27,6 +28,8 @@ interface GeometrySnapshot {
   drVec: [number, number];
   virtualVec: [number, number];
   constraintForce: [number, number];
+  /** Friction of the wire on the bead, along the wire and against the sliding. */
+  frictionForce: [number, number];
   wireNow: Array<readonly [number, number]>;
   wireLater: Array<readonly [number, number]>;
 }
@@ -71,6 +74,7 @@ function computeGeometry(state: DisplacementState, params: DisplacementParams): 
       drVec,
       virtualVec,
       constraintForce,
+      frictionForce: [0, 0],
       wireNow: [
         [-0.3 * c, -0.3 * s],
         [2.7 * c, 2.7 * s],
@@ -101,6 +105,9 @@ function computeGeometry(state: DisplacementState, params: DisplacementParams): 
   // The lift is steady, so it adds nothing to N
   const nMag = MASS * G * c;
   const constraintForce: [number, number] = [normal[0] * nMag, normal[1] * nMag];
+  // The bead always slides down, so friction points up the wire
+  const fMag = params.friction * nMag;
+  const frictionForce: [number, number] = [-tangent[0] * fMag, -tangent[1] * fMag];
 
   return {
     posNow,
@@ -112,6 +119,7 @@ function computeGeometry(state: DisplacementState, params: DisplacementParams): 
     drVec,
     virtualVec,
     constraintForce,
+    frictionForce,
     wireNow: [
       [-1.1 - 0.3 * c, yBase + 1.0 + 0.3 * s],
       [-1.1 + 2.5 * c, yBase + 1.0 - 2.5 * s],
@@ -129,6 +137,14 @@ const forceScale = (system: string) => (system === "rod" ? 0.35 : 1);
 function startState(system: string): DisplacementState {
   return system === "rod" ? { t: 0.35, q: 1.05, qd: 0.9 } : { t: 0.2, q: 0.95, qd: 1.1 };
 }
+
+/** Everything the wire does to the bead: the normal force and, on a rough wire, friction. */
+const wireForce = (g: GeometrySnapshot): [number, number] => [
+  g.constraintForce[0] + g.frictionForce[0],
+  g.constraintForce[1] + g.frictionForce[1],
+];
+
+const isRough = (params: DisplacementParams) => params.system !== "rod" && params.friction > 0;
 
 const dot = (a: readonly [number, number], b: readonly [number, number]) => a[0] * b[0] + a[1] * b[1];
 /** Rounding error in a zero must not show up as "-0.0000". */
@@ -180,7 +196,7 @@ export default defineLab<DisplacementParams, DisplacementState>({
         "When the wire is bolted still (speed u = 0), the dashed wire at t + Δt sits right on top of the wire at t. Both the virtual nudge δr and the real step dr point along the exact same tangent, so both are perpendicular to the normal force N.",
       equationLatex:
         "\\frac{\\partial\\mathbf{r}}{\\partial t} = 0 \\implies \\mathrm{d}\\mathbf{r} = \\frac{\\partial\\mathbf{r}}{\\partial q}\\,\\mathrm{d}q \\parallel \\delta\\mathbf{r}",
-      patch: { system: "elevator", constraintSpeed: 0.0, deltaQ: 0.75, deltaT: 0.45 },
+      patch: { system: "elevator", constraintSpeed: 0.0, deltaQ: 0.75, deltaT: 0.45, friction: 0 },
       pauseOnEnter: true,
     },
     {
@@ -190,7 +206,7 @@ export default defineLab<DisplacementParams, DisplacementState>({
         "Now let the elevator lift the wire (u = 0.75 m/s), but set Δt = 0. A virtual displacement δr asks a purely geometric question at ONE frozen photograph t: 'Which direction can I nudge the bead along the wire as it stands right now?' Notice the right-angle square: N · δr = 0 still holds!",
       equationLatex:
         "\\delta t = 0 \\implies \\delta\\mathbf{r} = \\frac{\\partial\\mathbf{r}}{\\partial q}\\,\\delta q \\perp \\mathbf{N}",
-      patch: { system: "elevator", constraintSpeed: 0.75, deltaQ: 0.85, deltaT: 0.0 },
+      patch: { system: "elevator", constraintSpeed: 0.75, deltaQ: 0.85, deltaT: 0.0, friction: 0 },
       pauseOnEnter: true,
     },
     {
@@ -200,7 +216,7 @@ export default defineLab<DisplacementParams, DisplacementState>({
         "Now turn on Δt = 0.50 s! Over a real time interval Δt, the bead cannot stay on the solid wire—it must land on the dashed wire at t + Δt. So the real displacement dr splits into a triangle: sliding along today's wire (∂r/∂q)dq PLUS being lifted with the wire (∂r/∂t)dt!",
       equationLatex:
         "\\mathrm{d}\\mathbf{r} = \\underbrace{\\frac{\\partial\\mathbf{r}}{\\partial q}\\,\\mathrm{d}q}_{\\parallel\\text{ wire}} + \\underbrace{\\frac{\\partial\\mathbf{r}}{\\partial t}\\,\\mathrm{d}t}_{\\text{wire motion}}",
-      patch: { system: "elevator", constraintSpeed: 0.75, deltaQ: 0.8, deltaT: 0.5 },
+      patch: { system: "elevator", constraintSpeed: 0.75, deltaQ: 0.8, deltaT: 0.5, friction: 0 },
       pauseOnEnter: true,
     },
     {
@@ -210,7 +226,17 @@ export default defineLab<DisplacementParams, DisplacementState>({
         "Switch to a horizontal rod spinning at ω. Again δr points purely radially (N · δr = 0, eliminating the unknown normal reaction from Lagrange's equations!), whereas real dr tilts sideways across the angle onto the dashed rod at t + Δt, allowing the motor's normal force to do real work N · dr > 0.",
       equationLatex:
         "\\mathbf{N}\\cdot\\delta\\mathbf{r} = 0,\\qquad \\mathbf{N}\\cdot\\mathrm{d}\\mathbf{r} = \\mathbf{N}\\cdot\\frac{\\partial\\mathbf{r}}{\\partial t}\\,\\mathrm{d}t \\neq 0",
-      patch: { system: "rod", constraintSpeed: 0.85, deltaQ: 0.8, deltaT: 0.45 },
+      patch: { system: "rod", constraintSpeed: 0.85, deltaQ: 0.8, deltaT: 0.45, friction: 0 },
+      pauseOnEnter: true,
+    },
+    {
+      id: "rough-wire",
+      title: "A Rough Wire: Where the Rule Fails",
+      prose:
+        "Stop the wire again and make it rough (μ = 0.3). N is still perpendicular to δr, but friction lies along the wire. The whole force f of the wire now does virtual work, −0.20 J for this nudge, so it does not drop out of the equation. Friction is not an ideal constraint force. The way out is to count it with the applied forces, which must be known; what is left is N, and N drops out as before.",
+      equationLatex:
+        "\\mathbf{f} = \\mathbf{N} + \\mathbf{F}_{\\text{fr}}, \\qquad \\mathbf{f}\\cdot\\delta\\mathbf{r} = -\\mu N\\,\\delta q \\neq 0",
+      patch: { system: "elevator", constraintSpeed: 0.0, deltaQ: 0.75, deltaT: 0.45, friction: 0.3 },
       pauseOnEnter: true,
     },
   ],
@@ -220,6 +246,7 @@ export default defineLab<DisplacementParams, DisplacementState>({
     constraintSpeed: 0.0,
     deltaQ: 0.75,
     deltaT: 0.45,
+    friction: 0,
   },
 
   controls: [
@@ -265,6 +292,16 @@ export default defineLab<DisplacementParams, DisplacementState>({
       digits: 2,
       resetsSimulation: false,
     },
+    {
+      kind: "slider",
+      key: "friction",
+      label: "Friction μ (incline only)",
+      min: 0.0,
+      max: 0.5,
+      step: 0.05,
+      digits: 2,
+      resetsSimulation: true,
+    },
   ],
 
   dt: 0.006,
@@ -284,7 +321,7 @@ export default defineLab<DisplacementParams, DisplacementState>({
       return q > 2.15 ? startState("rod") : { t: state.t + dt, q, qd };
     }
 
-    const qdd = G * Math.sin(ALPHA);
+    const qdd = G * (Math.sin(ALPHA) - params.friction * Math.cos(ALPHA));
     const qd = state.qd + qdd * dt;
     const q = state.q + qd * dt;
     return q > 2.05 ? startState(params.system) : { t: state.t + dt, q, qd };
@@ -335,6 +372,15 @@ export default defineLab<DisplacementParams, DisplacementState>({
       tone: "potential",
       label: "N",
     });
+    if (isRough(params)) {
+      items.push({
+        type: "vector",
+        from: g.posNow,
+        to: [g.posNow[0] + nScale * g.frictionForce[0], g.posNow[1] + nScale * g.frictionForce[1]],
+        tone: "force",
+        label: "friction",
+      });
+    }
 
     if (params.deltaT > 0.001) {
       const mid: [number, number] = [g.posNow[0] + g.dqVec[0], g.posNow[1] + g.dqVec[1]];
@@ -378,8 +424,10 @@ export default defineLab<DisplacementParams, DisplacementState>({
 
     items.push({ type: "body", at: g.posNow, tone: "neutral", size: "lg" });
 
-    const vWork = clean(dot(g.constraintForce, g.virtualVec));
-    const rWork = clean(dot(g.constraintForce, g.drVec));
+    const rough = isRough(params);
+    const force = rough ? "f" : "N";
+    const vWork = clean(dot(wireForce(g), g.virtualVec));
+    const rWork = clean(dot(wireForce(g), g.drVec));
     const drLen = Math.hypot(g.drVec[0], g.drVec[1]);
     const angleDeg =
       drLen > 1e-5
@@ -412,21 +460,25 @@ export default defineLab<DisplacementParams, DisplacementState>({
       {
         kind: "bars",
         id: "work-comparison",
-        title: "Dot-Product Audit: Virtual Work N·δr vs. Real Work N·dr",
-        caption: "Why ideal constraint forces drop out of D'Alembert's equation",
+        title: "Virtual Work and Real Work of the Wire's Force",
+        caption: rough
+          ? "f = N + friction: a rough wire does virtual work, and does not drop out of D'Alembert's equation"
+          : "Why ideal constraint forces drop out of D'Alembert's equation",
         range: params.system === "rod" ? [-4, 4] : [-0.75, 0.75],
         unit: "J",
         bars: [
           {
-            label: "Virtual Work   N · δr   (frozen clock δt = 0)",
+            label: `Virtual Work   ${force} · δr   (frozen clock δt = 0)`,
             value: vWork,
-            detail: "Strictly orthogonal to N for every smooth wire or rod (0.0° off tangent).",
+            detail: rough
+              ? "All of it comes from friction, which lies along the wire. N adds nothing."
+              : "Strictly orthogonal to N for every smooth wire or rod (0.0° off tangent).",
             tone: "primary",
           },
           {
-            label: "Real Work      N · dr   (over time slice Δt)",
+            label: `Real Work      ${force} · dr   (over time slice Δt)`,
             value: rWork,
-            detail: `dr tilts ${angleDeg.toFixed(1)}° off the frozen wire as the moving support carries the bead.`,
+            detail: rough && params.constraintSpeed === 0 ? "Friction takes this energy from the bead." : `dr tilts ${angleDeg.toFixed(1)}° off the frozen wire as the moving support carries the bead.`,
             tone: "force",
           },
         ],
@@ -436,7 +488,8 @@ export default defineLab<DisplacementParams, DisplacementState>({
 
   meters(state, params) {
     const g = computeGeometry(state, params);
-    const rWork = clean(dot(g.constraintForce, g.drVec));
+    const vWork = clean(dot(wireForce(g), g.virtualVec));
+    const rWork = clean(dot(wireForce(g), g.drVec));
     const drLen = Math.hypot(g.drVec[0], g.drVec[1]);
     const tiltDeg =
       drLen > 1e-5
@@ -448,10 +501,16 @@ export default defineLab<DisplacementParams, DisplacementState>({
         : 0;
 
     return [
-      { id: "n-dot-dr-virt", label: "Virtual Work N·δr", value: clean(dot(g.constraintForce, g.virtualVec)).toFixed(4), unit: "J", tone: "ok" },
+      {
+        id: "n-dot-dr-virt",
+        label: "Virtual Work of the Wire",
+        value: vWork.toFixed(4),
+        unit: "J",
+        tone: Math.abs(vWork) < 1e-4 ? "ok" : "warn",
+      },
       {
         id: "n-dot-dr-real",
-        label: "Real Work N·dr",
+        label: "Real Work of the Wire",
         value: rWork.toFixed(3),
         unit: "J",
         tone: Math.abs(rWork) < 1e-4 ? "ok" : "warn",
@@ -473,7 +532,7 @@ export default defineLab<DisplacementParams, DisplacementState>({
         "Suppose someone tried to eliminate the unknown normal force N on a moving wire by dotting Newton's second law (F^(a) + N - ṗ = 0) with the small real displacement dr instead of the virtual displacement δr. What goes wrong?",
       mathLatex:
         "(\\mathbf{F}^{(a)} - \\dot{\\mathbf{p}})\\cdot\\mathrm{d}\\mathbf{r} + \\mathbf{N}\\cdot\\mathrm{d}\\mathbf{r} = 0",
-      setupPatch: { system: "elevator", constraintSpeed: 0.75, deltaQ: 0.8, deltaT: 0.5 },
+      setupPatch: { system: "elevator", constraintSpeed: 0.75, deltaQ: 0.8, deltaT: 0.5, friction: 0 },
       choices: [
         {
           id: "n-survives",
@@ -502,6 +561,14 @@ export default defineLab<DisplacementParams, DisplacementState>({
       ],
       equationLatex:
         "\\mathrm{d}\\mathbf{r} = \\sum_{j=1}^{n} \\frac{\\partial\\mathbf{r}}{\\partial q_j}\\,\\mathrm{d}q_j + \\frac{\\partial\\mathbf{r}}{\\partial t}\\,\\mathrm{d}t, \\qquad \\delta\\mathbf{r} \\equiv \\sum_{j=1}^{n} \\frac{\\partial\\mathbf{r}}{\\partial q_j}\\,\\delta q_j \\quad (\\delta t = 0)",
+    },
+    {
+      heading: "Ideal Constraint Forces",
+      paragraphs: [
+        "A constraint force is called ideal, or workless, if its virtual work is zero for every displacement that the constraint allows. Smooth wires and surfaces, rigid rods and rolling without slipping are ideal. Sliding friction is not: it acts along the very direction in which the bead may move.",
+        "Lagrange's equations assume ideal constraints. Friction has to be put in by hand, as a known applied force.",
+      ],
+      equationLatex: "\\sum_i \\mathbf{f}_i\\cdot\\delta\\mathbf{r}_i = 0 \\quad (\\text{ideal constraints})",
     },
   ],
 });

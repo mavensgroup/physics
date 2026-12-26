@@ -15,6 +15,9 @@ interface RheonomicState {
   h0: number;
   eTrace: Array<readonly [number, number]>;
   hTrace: Array<readonly [number, number]>;
+  /** Size of N, and the part of mg − ṗ along the wire, with ṗ taken from the motion itself. */
+  nTrace: Array<readonly [number, number]>;
+  alongTrace: Array<readonly [number, number]>;
 }
 
 const MASS = 1;
@@ -54,6 +57,16 @@ function virtualWork(x: number, vx: number, k: number): number {
   return Math.abs(work) < 1e-9 ? 0 : work;
 }
 
+/** Component along the wire of mg − ṗ, with ṗ from the change of velocity between two moments. */
+function alongWire(a: { x: number; vx: number }, b: { x: number; vx: number }, dt: number, k: number): number {
+  const px = (MASS * (b.vx - a.vx)) / dt;
+  const py = (MASS * k * (b.x * b.vx - a.x * a.vx)) / dt; // the steady lift adds nothing to the change
+  const slope = k * 0.5 * (a.x + b.x);
+  return (-px + (-MASS * G - py) * slope) / Math.hypot(1, slope);
+}
+
+const sizeOfN = (x: number, vx: number, k: number) => Math.hypot(...normalReaction(x, vx, k));
+
 function buildHeroSketch(): ReadonlyArray<SketchLayer> {
   const wire0: Array<readonly [number, number]> = [];
   const wire1: Array<readonly [number, number]> = [];
@@ -88,6 +101,10 @@ export default defineLab<RheonomicParams, RheonomicState>({
     "Slide a bead on an elevator-driven parabolic wire to see why mechanical energy E = T + V climbs continuously while the Jacobi integral h stays strictly constant.",
   tags: ["D'Alembert's Principle", "Rheonomic Constraint", "Jacobi Integral h vs E"],
   sketch: buildHeroSketch,
+  lenses: [
+    { id: "energy", label: "Energy and h" },
+    { id: "force", label: "Getting Rid of N" },
+  ],
   defaultParams: {
     curvature: 0.9,
     liftSpeed: 0.35,
@@ -147,6 +164,8 @@ export default defineLab<RheonomicParams, RheonomicState>({
       h0,
       eTrace: [[0, e0]],
       hTrace: [[0, h0]],
+      nTrace: [[0, sizeOfN(params.x0, 0, params.curvature)]],
+      alongTrace: [],
     };
   },
 
@@ -180,8 +199,16 @@ export default defineLab<RheonomicParams, RheonomicState>({
         ? [...state.hTrace.slice(state.hTrace.length - 700), [tNext, hNow] as const]
         : [...state.hTrace, [tNext, hNow] as const];
 
+    const nTrace = [...state.nTrace.slice(-700), [tNext, sizeOfN(xNext, vxNext, k)] as const];
+    const alongTrace = [
+      ...state.alongTrace.slice(-700),
+      [tNext - 0.5 * dt, alongWire(state, { x: xNext, vx: vxNext }, dt, k)] as const,
+    ];
+
     return {
       ...state,
+      nTrace,
+      alongTrace,
       t: tNext,
       x: xNext,
       vx: vxNext,
@@ -191,7 +218,7 @@ export default defineLab<RheonomicParams, RheonomicState>({
     };
   },
 
-  views(state, params) {
+  views(state, params, lens) {
     const k = params.curvature;
     const u = params.liftSpeed;
     const yOffset = (u * state.t) % 1.8;
@@ -224,7 +251,15 @@ export default defineLab<RheonomicParams, RheonomicState>({
       },
     ];
 
-    if (Math.hypot(state.vx, vy) > 0.05) {
+    if (lens === "force") {
+      const scale = 0.22;
+      const tip = (fx: number, fy: number) => [bx + scale * fx, by + scale * fy] as const;
+      items.push(
+        { type: "vector", from: [bx, by], to: tip(0, -MASS * G), tone: "force", label: "mg" },
+        // −ṗ = −(mg + N), so that the three arrows add up to zero
+        { type: "vector", from: [bx, by], to: tip(-nx, MASS * G - ny), tone: "secondary", label: "−ṗ" },
+      );
+    } else if (Math.hypot(state.vx, vy) > 0.05) {
       items.push({
         type: "vector",
         from: [bx, by],
@@ -236,6 +271,34 @@ export default defineLab<RheonomicParams, RheonomicState>({
     items.push({ type: "body", at: [bx, by], tone: "neutral", size: "md" });
 
     const tMax = Math.max(8, state.t + 0.5);
+    if (lens === "force") {
+      // Largest at the bottom, where the speed is v² = gκx₀²
+      const top = MASS * G * (1 + (k * params.x0) ** 2);
+      return [
+        {
+          kind: "scene2d",
+          id: "wire-forces",
+          title: "Three Arrows That Add Up to Zero: mg + N − ṗ = 0",
+          caption: "Only N is perpendicular to δr at every moment. Bead 1 kg, with g = 2 m/s² to slow the motion",
+          domain: { x: [-2.0, 2.0], y: [-0.6, 3.6] },
+          axisLabels: { x: "x (m)", y: "y (m)" },
+          items,
+        },
+        {
+          kind: "plot2d",
+          id: "force-against-time",
+          title: "The Force That Changes, and the Equation That Does Not Need It",
+          caption: "“Along δr” is the part of mg − ṗ along the wire, with ṗ taken from the motion: zero at every moment, and free of N",
+          domain: { x: [Math.max(0, tMax - 10), tMax], y: [-0.25 * top, 1.12 * top] },
+          axisLabels: { x: "t (s)", y: "Force (N)" },
+          series: [
+            { label: "N", points: state.nTrace, tone: "potential" },
+            { label: "Along δr", points: state.alongTrace, tone: "primary" },
+          ],
+          horizontalRules: [{ y: MASS * G, tone: "force", style: "dashed", label: "mg" }],
+        },
+      ];
+    }
     const allVals = [...state.eTrace.map((p) => p[1]), ...state.hTrace.map((p) => p[1])];
     const yMin = Math.min(-0.5, ...allVals) - 0.4;
     const yMax = Math.max(3.5, ...allVals) + 0.5;
@@ -279,6 +342,7 @@ export default defineLab<RheonomicParams, RheonomicState>({
         unit: "J",
         tone: params.liftSpeed > 0 ? "warn" : "ok",
       },
+      { id: "size-n", label: "Size of N", value: sizeOfN(state.x, state.vx, params.curvature).toFixed(2), unit: "N" },
       { id: "elab", label: "Lab Energy E = T+V", value: eNow.toFixed(2), unit: "J" },
       {
         id: "jacobi",
@@ -317,9 +381,34 @@ export default defineLab<RheonomicParams, RheonomicState>({
       explanation:
         "Virtual displacements δr freeze time (δt = 0), keeping δr strictly tangent to the instantaneous wire where N ⊥ δr. Real displacements dr include u_y dt ĵ, so the elevator motor does real positive work ∫N·dr = ΔE_lab without violating D'Alembert's principle!",
     },
+    {
+      id: "does-n-vanish",
+      kicker: "Prediction 2 · The Force That Drops Out",
+      question:
+        "Hold the wire still (u_y = 0) and let the bead swing. D'Alembert's principle gives its motion without N ever appearing. What does N itself do meanwhile?",
+      mathLatex: "(m\\mathbf{g} - \\dot{\\mathbf{p}})\\cdot\\delta\\mathbf{r} = 0",
+      setupPatch: { liftSpeed: 0, curvature: 0.9, x0: 1.2 },
+      choices: [
+        { id: "zero", text: "It is zero: a force that does no work has no effect on the motion." },
+        { id: "weight", text: "It stays equal to the weight mg, because the wire has to carry the bead." },
+        { id: "changes", text: "It changes all the time, and at the bottom it is larger than mg. It drops out only because it is perpendicular to δr." },
+      ],
+      correctId: "changes",
+      explanation:
+        "Choose the view “Getting Rid of N”. The force rises from 1.4 N at the ends to 4.3 N at the bottom, more than twice the weight of 2 N, because there it must also bend the path of the bead upward. What vanishes is its virtual work, not the force. Without N the bead would simply fall.",
+    },
   ],
 
   notes: [
+    {
+      heading: "The Motion Without N",
+      paragraphs: [
+        "Newton's law for the bead has two unknowns, the motion and N. N is not given in advance: it is whatever force keeps the bead on the wire, and it changes all the time. D'Alembert's step is to look only along δr. There N has no part, and one equation for x(t) is left.",
+        "Once x(t) is known, N follows from N = ṗ − mg. The view “Getting Rid of N” shows both: a force that rises and falls, and an equation that never mentions it. Lagrange's method does the same for any number of constraints at once.",
+      ],
+      equationLatex:
+        "(m\\mathbf{g} - \\dot{\\mathbf{p}})\\cdot\\delta\\mathbf{r} = 0 \\quad\\Longrightarrow\\quad (1 + \\kappa^2x^2)\\,\\ddot{x} + \\kappa^2x\\,\\dot{x}^2 + g\\kappa x = 0",
+    },
     {
       heading: "Why D'Alembert Freezes Time (δt = 0)",
       paragraphs: [

@@ -19,10 +19,21 @@ interface KeplerState {
   l0: number;
   trail: Array<readonly [number, number]>;
   phaseTrail: Array<readonly [number, number]>;
+  steps: number;
 }
 
 const MASS = 1;
 const K_GRAV = 1;
+const OPEN_VIEW = 5; // an open orbit is followed from this distance in to this distance out
+
+/** Closest approach. Up to e = 0.75 the orbit has a = 1; beyond that it keeps the same perihelion and opens out. */
+const perihelion = (e: number) => Math.max(1 - e, 0.25);
+
+/** Farthest distance, or the edge of the view for an orbit that never turns back. */
+const farthest = (e: number) => (e < 1 ? (perihelion(e) * (1 + e)) / (1 - e) : OPEN_VIEW);
+
+/** Half the width of the picture of the orbit. */
+const halfWidth = (e: number) => Math.max(2.2, 1.08 * farthest(e));
 
 function potential(r: number, beta: number): number {
   return -K_GRAV / r + beta / (r * r);
@@ -75,7 +86,7 @@ export default defineLab<KeplerParams, KeplerState>({
   unit: "Units 2–3 · Central Force & Formalisms",
   title: "Kepler Orbits, Precession & Integrator Audit",
   subtitle:
-    "Compare Newtonian force vectors, Lagrangian effective potentials, and Hamiltonian radial phase space while auditing symplectic vs. Euler drift.",
+    "See one orbit as forces, as motion in an effective potential and as a path in phase space. Make it precess, open it into an escape or a flyby, and test the integrator.",
   tags: ["Effective Potential", "Perihelion Precession", "Symplectic Verlet vs Euler"],
   sketch: buildHeroSketch,
   lenses: [
@@ -106,7 +117,7 @@ export default defineLab<KeplerParams, KeplerState>({
       key: "eccentricity",
       label: "Eccentricity e",
       min: 0.0,
-      max: 0.75,
+      max: 1.5,
       step: 0.05,
       digits: 2,
       resetsSimulation: true,
@@ -137,6 +148,8 @@ export default defineLab<KeplerParams, KeplerState>({
     { label: "Closed Kepler Ellipse (β = 0)", patch: { eccentricity: 0.55, beta: 0, integrator: "verlet" } },
     { label: "Repulsive Regression (β = +0.10)", patch: { eccentricity: 0.5, beta: 0.1, integrator: "verlet" } },
     { label: "GR-like Advance (β = -0.08)", patch: { eccentricity: 0.5, beta: -0.08, integrator: "verlet" } },
+    { label: "Escape: Parabola (e = 1, E = 0)", patch: { eccentricity: 1, beta: 0, integrator: "verlet", dtScale: 1 } },
+    { label: "Flyby: Hyperbola (e = 1.3, E > 0)", patch: { eccentricity: 1.3, beta: 0, integrator: "verlet", dtScale: 1 } },
     { label: "Euler Spiral Failure", patch: { eccentricity: 0.4, beta: 0, integrator: "euler", dtScale: 3 } },
   ],
   dt: 0.006,
@@ -144,22 +157,38 @@ export default defineLab<KeplerParams, KeplerState>({
 
   init(params) {
     const e = params.eccentricity;
-    const rp = 1 - e;
-    // β/r² adds 2mβ to l² in the radial equation. Choosing l² + 2mβ = mk(1 - e²) makes the orbit
-    // r = (1 - e²) / (1 + e cos γθ) for every β: it always turns at 1 ± e, and only γ changes.
-    const l = Math.sqrt(MASS * K_GRAV * (1 - e * e) - 2 * MASS * params.beta);
-    const point: PhasePoint2D = { x: rp, y: 0, px: 0, py: l / rp };
+    const rp = perihelion(e);
+    const latus = rp * (1 + e); // 1 - e² as long as e ≤ 0.75
+    // β/r² adds 2mβ to l² in the radial equation. Choosing l² + 2mβ = mk × latus makes the orbit
+    // r = latus / (1 + e cos γθ) for every β: its turning points stay where they are, and only γ changes.
+    const l = Math.sqrt(MASS * K_GRAV * latus - 2 * MASS * params.beta);
+    let point: PhasePoint2D = { x: rp, y: 0, px: 0, py: l / rp };
+    if (e >= 1) {
+      // An orbit that never turns back: begin far out, on the way in
+      const r = 0.96 * OPEN_VIEW;
+      const gamma = Math.sqrt(1 + (2 * MASS * params.beta) / (l * l));
+      const angle = -Math.acos((latus / r - 1) / e) / gamma;
+      const energy = (K_GRAV * (e * e - 1)) / (2 * latus);
+      const pr = -Math.sqrt(2 * MASS * (energy - effectivePotential(r, l, params.beta)));
+      const [c, s] = [Math.cos(angle), Math.sin(angle)];
+      point = { x: r * c, y: r * s, px: pr * c - (l / r) * s, py: pr * s + (l / r) * c };
+    }
+    const rStart = Math.hypot(point.x, point.y);
     return {
       t: 0,
       point,
       e0: totalEnergy(point, params.beta),
       l0: angularMomentum(point),
       trail: [[point.x, point.y]],
-      phaseTrail: [[rp, 0]],
+      phaseTrail: [[rStart, (point.x * point.px + point.y * point.py) / rStart]],
+      steps: 0,
     };
   },
 
   step(state, params, baseDt) {
+    // An open orbit has left the view for good: stop there
+    const outward = state.point.x * state.point.px + state.point.y * state.point.py > 0;
+    if (params.eccentricity >= 1 && outward && Math.hypot(state.point.x, state.point.y) >= OPEN_VIEW) return state;
     const dt = baseDt * params.dtScale;
     const kind = params.integrator as IntegratorKind;
     const nextPt = stepSeparable2D(
@@ -171,6 +200,11 @@ export default defineLab<KeplerParams, KeplerState>({
     );
     const r = Math.hypot(nextPt.x, nextPt.y);
     const pr = (nextPt.x * nextPt.px + nextPt.y * nextPt.py) / Math.max(1e-6, r);
+
+    // A large orbit takes longer: keep fewer points of it, so that the trail still holds more than one turn
+    const steps = state.steps + 1;
+    const every = params.eccentricity < 1 ? Math.ceil(((perihelion(params.eccentricity) + farthest(params.eccentricity)) / 2) ** 1.5 - 1e-9) : 1;
+    if (steps % every !== 0) return { ...state, t: state.t + dt, point: nextPt, steps };
 
     const trail =
       state.trail.length > 2200
@@ -188,10 +222,14 @@ export default defineLab<KeplerParams, KeplerState>({
       point: nextPt,
       trail,
       phaseTrail,
+      steps,
     };
   },
 
   views(state, params, lens) {
+    const e = params.eccentricity;
+    const half = halfWidth(e);
+    const latus = perihelion(e) * (1 + e);
     const orbitItems: Scene2DItem[] = [
       { type: "curve", points: state.trail, tone: "primary" },
       { type: "body", at: [0, 0], tone: "secondary", size: "lg" },
@@ -223,7 +261,7 @@ export default defineLab<KeplerParams, KeplerState>({
       id: "orbit",
       title: "Physical Configuration Space (x, y)",
       caption: lens === "newtonian" ? "Force F(r) & momentum p vectors" : "Orbital trace around force centre",
-      domain: { x: [-2.2, 2.2], y: [-2.2, 2.2] },
+      domain: { x: [-half, half], y: [-half, half] },
       axisLabels: { x: "x", y: "y" },
       items: orbitItems,
     };
@@ -236,8 +274,14 @@ export default defineLab<KeplerParams, KeplerState>({
           kind: "plot2d",
           id: "phase",
           title: "Radial Phase Plane (r, p_r)",
-          caption: "The loop closes as long as E and l stay constant, even when the orbit in space precesses",
-          domain: { x: [0.1, 2.4], y: [-1.6, 1.6] },
+          caption:
+            e < 1
+              ? "The loop closes as long as E and l stay constant, even when the orbit in space precesses"
+              : "No loop: the comet comes in with p_r < 0, turns once, and leaves with p_r > 0 for good",
+          domain: {
+            x: [0.1, Math.max(2.4, 1.06 * farthest(e))],
+            y: [-Math.max(1.6, (1.12 * e) / Math.sqrt(latus)), Math.max(1.6, (1.12 * e) / Math.sqrt(latus))],
+          },
           axisLabels: { x: "r", y: "p_r" },
           series: [{ label: "(r, p_r)", points: state.phaseTrail, tone: "reference" }],
           markers: last ? [{ at: last, tone: "reference" }] : [],
@@ -246,9 +290,11 @@ export default defineLab<KeplerParams, KeplerState>({
     }
 
     const veffCurve: Array<readonly [number, number]> = [];
-    for (let r = 0.18; r <= 2.5; r += 0.02) {
+    const rMax = Math.max(2.5, 1.06 * farthest(e));
+    const top = Math.max(0.7, state.e0 + 0.45);
+    for (let r = 0.18; r <= rMax; r += 0.02) {
       const v = effectivePotential(r, state.l0, params.beta);
-      if (v <= 1.2 && v >= -1.6) veffCurve.push([r, v]);
+      if (v <= top + 0.5 && v >= -1.6) veffCurve.push([r, v]);
     }
     const eNow = totalEnergy(state.point, params.beta);
     const rNow = Math.hypot(state.point.x, state.point.y);
@@ -259,8 +305,11 @@ export default defineLab<KeplerParams, KeplerState>({
         kind: "plot2d",
         id: "veff",
         title: "Effective Potential Well V_eff(r)",
-        caption: "Turning points where horizontal energy E meets V_eff(r)",
-        domain: { x: [0.15, 2.5], y: [-1.25, 0.7] },
+        caption:
+          e < 1
+            ? "Turning points where horizontal energy E meets V_eff(r)"
+            : "With E ≥ 0 the line meets V_eff(r) only once: there is a closest distance, but no farthest one",
+        domain: { x: [0.15, rMax], y: [-1.25, top] },
         axisLabels: { x: "r", y: "Energy" },
         series: [{ label: "V_eff(r)", points: veffCurve, tone: "potential" }],
         horizontalRules: [{ y: eNow, tone: "force", style: "dashed", label: "E" }],
@@ -272,17 +321,20 @@ export default defineLab<KeplerParams, KeplerState>({
   meters(state, params) {
     const eNow = totalEnergy(state.point, params.beta);
     const lNow = angularMomentum(state.point);
-    const relE = Math.abs((eNow - state.e0) / Math.max(1e-8, Math.abs(state.e0)));
+    // E₀ = −½ for every orbit with a = 1. The same unit serves for the others, where E₀ may be zero.
+    const relE = Math.abs(eNow - state.e0) / 0.5;
+    const kind = Math.abs(state.e0) < 1e-9 ? "just escapes" : state.e0 < 0 ? "bound" : "unbound";
     const rNow = Math.hypot(state.point.x, state.point.y);
     const driftTone = relE < 1e-3 ? "ok" : relE < 2e-2 ? "warn" : "err";
 
     return [
-      { id: "orbits", label: "Kepler Periods", value: (state.t / (2 * Math.PI)).toFixed(2), unit: "T₀" },
+      { id: "orbits", label: "Time (T₀: period for a = 1)", value: (state.t / (2 * Math.PI)).toFixed(2), unit: "T₀" },
+      { id: "energy", label: "Energy E", value: `${(Math.abs(eNow) < 5e-4 ? 0 : eNow).toFixed(3)}, ${kind}` },
       { id: "radius", label: "Radius r", value: rNow.toFixed(3) },
       { id: "angmom", label: "Angular Mom. L_z", value: lNow.toFixed(4) },
       {
         id: "edrift",
-        label: "Energy Drift |ΔE/E₀|",
+        label: "Energy Drift |ΔE| / ½",
         value: (relE * 100).toFixed(3),
         unit: "%",
         tone: driftTone,
@@ -359,6 +411,14 @@ export default defineLab<KeplerParams, KeplerState>({
       ],
       equationLatex:
         "\\gamma = \\sqrt{1 + \\frac{2\\mu\\beta}{l^2}}, \\qquad \\Delta\\theta_{\\text{apsidal}} = \\frac{2\\pi}{\\gamma} \\approx 2\\pi\\!\\left(1 - \\frac{\\mu\\beta}{l^2}\\right)",
+    },
+    {
+      heading: "Orbits That Do Not Come Back",
+      paragraphs: [
+        "The eccentricity follows from the energy. For E < 0 there are two turning points and the orbit is an ellipse. At E = 0 the outer turning point has moved to infinity: the comet just escapes, along a parabola, and slows down towards zero speed. For E > 0 it passes once along a hyperbola and still has speed left far away.",
+        "Up to e = 0.75 the orbits here have the same semi-major axis, a = 1. Beyond that they keep the same closest distance, 0.25, so that you can watch one ellipse open up into a parabola and a hyperbola. An open orbit is followed from r = 4.8 on the way in to r = 5 on the way out.",
+      ],
+      equationLatex: "e = \\sqrt{1 + \\frac{2El^2}{\\mu k^2}}, \\qquad r = \\frac{l^2/\\mu k}{1 + e\\cos\\theta}",
     },
   ],
 });
