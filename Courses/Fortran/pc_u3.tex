@@ -1,0 +1,237 @@
+% Practice questions for unit 3. The format is explained in Courses/README.md.
+% Numbers were checked with gfortran 16.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{True or false?}
+The integers are \mnt{i = 4}, \mnt{j = 9} and \mnt{k = 4}. Without running anything, give the value of each condition.
+\begin{parts}
+\item \mnt{i == k .and. j > 10}
+\item \mnt{i == k .or. j > 10}
+\item \mnt{.not. (i < j)}
+\item \mnt{i < j .eqv. j < k}
+\item \mnt{j / i == 2}
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item False: the first part is true and the second is false.
+\item True: one true part is enough.
+\item False, because \mnt{i < j} is true.
+\item False: the first comparison is true and the second is false, so they do not have the same answer.
+\item True: this is integer division, and $9/4$ gives $2$.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{How many paths, how many runs?}
+A program contains the two blocks below, one after the other. The variables \texttt{x} and \texttt{y} are read from the keyboard.
+\begin{minted}{fortran}
+if (x > 0.0_wp) then
+  p = 1
+else
+  p = 2
+end if
+if (y > 0.0_wp) then
+  q = 1
+else if (y < 0.0_wp) then
+  q = 2
+else
+  q = 3
+end if
+\end{minted}
+How many runs are needed at least, so that every assignment has been carried out once? How many different paths lead through the program?
+\begin{answer}
+\textbf{Three} runs are enough, for example $(x, y) = (1, 1)$, $(-1, -1)$ and $(1, 0)$. There are $2 \times 3 = 6$ paths.
+
+Trying every line is easier than trying every path, and it is weaker: a mistake that shows only for one combination of $x$ and $y$ can be missed.
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Which formula fits inside?}
+Outside an evenly charged ball of radius $R$ the potential is $V = k_e Q/r$. For the inside, $r < R$, three students propose
+\[ V_1 = \frac{k_e Q\,r^2}{2R^3}, \qquad V_2 = \frac{k_e Q\,(3R^2 - r^2)}{2R^3}, \qquad V_3 = \frac{k_e Q\,(R^2 + r^2)}{2R^3}. \]
+The potential does not jump at the surface, and the field $-\mathrm{d}V/\mathrm{d}r$ points outwards for $Q > 0$. Which one can be right, and what does this say about testing a program with two branches?
+\begin{answer}
+$V_2$. At $r = R$ the outside formula gives $k_e Q/R$. $V_1$ gives half of that, so it is ruled out at once. $V_2$ and $V_3$ both give $k_e Q/R$. But $V_3$ grows with $r$, so its field points inwards, and it is ruled out too.
+
+Comparing two branches at their boundary is a strong test, but passing it is not a proof. Here a second test, the direction of the field, was needed.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{A star in the wrong class}
+Stars are sorted by surface temperature: class M below $3700\,\mathrm{K}$, K from $3700\,\mathrm{K}$, G from $5200\,\mathrm{K}$ and F from $6000\,\mathrm{K}$. Hotter classes are left out. An AI writes:
+\begin{steps}
+\item Test the limits in the order in which they are given:
+\begin{minted}{fortran}
+if (t >= 3700.0_wp) then
+  class = "K"
+else if (t >= 5200.0_wp) then
+  class = "G"
+else if (t >= 6000.0_wp) then
+  class = "F"
+else
+  class = "M"
+end if
+\end{minted}
+\item Every temperature satisfies one of the conditions or reaches the \mnt{else}, so a class is always assigned.
+\item Each limit appears once and is correct, so the class is correct.
+\end{steps}
+Find the invalid step, give a star that exposes it, and repair the program.
+\begin{answer}
+Step 3 is wrong. Step 2 is true, but a class can be assigned and still be the wrong one.
+
+\emph{Test:} the Sun, with $5772\,\mathrm{K}$, is of class G. The program says K, because $5772 \ge 3700$ is tried first and is true. The lines for G and F can never run.
+
+\emph{Repair:} with \mnt{>=}, start from the largest limit: $6000$, then $5200$, then $3700$. Then test one star in each class and one exactly on each limit.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The guard that may not guard}
+A program must say whether the integer \texttt{m} divides \texttt{n}. An AI writes:
+\begin{steps}
+\item Dividing by zero is not allowed, so \texttt{m} must be checked first.
+\item Write \mnt{if (m /= 0 .and. mod(n, m) == 0) print *, "divides"}.
+\item If \texttt{m} is $0$, the first part is false. The second part is then skipped, so the line is safe.
+\end{steps}
+Find the invalid step and repair the program. Would running it with $m = 0$ settle the matter?
+\begin{answer}
+Step 3 is wrong. Fortran does not promise to skip the second part. The compiler may work out both, in either order.
+
+\emph{Test:} running it does not settle the matter. If it survives $m = 0$ with one compiler and one set of options, another may still fail. This is a question for the rules of the language, not for an experiment.
+
+\emph{Repair:} nest the two questions.
+\begin{minted}{fortran}
+if (m /= 0) then
+  if (mod(n, m) == 0) print *, "divides"
+end if
+\end{minted}
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{An experiment that always agrees}
+A student measures $g$ and wants to know whether the result lies within three standard errors of $9.81\,\mathrm{m/s^2}$. The standard error is $\sigma = 0.02\,\mathrm{m/s^2}$. An AI writes:
+\begin{steps}
+\item The result agrees if its distance from $9.81$ is less than $3\sigma$.
+\item In Fortran: \mnt{agrees = g_measured - 9.81_wp < 3.0_wp * sigma}.
+\item For $9.83$ this gives true and for $9.95$ it gives false, so the line works.
+\end{steps}
+Find the invalid step, expose it with a number, and repair the line.
+\begin{answer}
+Step 2 is wrong: a distance is never negative, but a difference can be. Step 3 misses it because both tests lie on the same side.
+
+\emph{Test:} for $9.50$ the difference is $-0.31$, which is less than $0.06$. The program reports agreement, though the result is more than fifteen standard errors away.
+
+\emph{Repair:} \mnt{agrees = abs(g_measured - 9.81_wp) < 3.0_wp * sigma}. Always test both sides of a condition.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{The ball and the ledge}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+A ball is thrown straight up with speed $v_0$ from the ground. A ledge is at height $h > 0$. Ignore the air and take $g = 9.81\,\mathrm{m/s^2}$. Write a program that reads $v_0$ and $h$ and reports whether the ball reaches the ledge and, if it does, at which times it is at that height. Draw the flowchart first. Refuse input that makes no sense.
+\begin{answer}
+From $h = v_0 t - \frac{1}{2} g t^2$ the times are $t = (v_0 \pm \sqrt{d})/g$ with $d = v_0^2 - 2gh$. If $d < 0$ the ball does not reach the ledge.
+
+For $v_0 = 20\,\mathrm{m/s}$ and $h = 15\,\mathrm{m}$ the times are $0.991\,\mathrm{s}$ and $3.087\,\mathrm{s}$. For $v_0 = 10\,\mathrm{m/s}$ the ball rises only to $5.10\,\mathrm{m}$ and never gets there.
+
+Checks: the two times add up to $2v_0/g = 4.077\,\mathrm{s}$, the whole time of flight. The speed that just reaches $15\,\mathrm{m}$ is $17.16\,\mathrm{m/s}$; try a little less and a little more. Also try a negative $v_0$, a negative $h$, and a word instead of a number.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Which triangle is it?}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Read three whole numbers, the sides of a triangle. Report ``equilateral'', ``isosceles'', ``scalene'' or ``not a triangle''. Before you write the program, make a table of tests with the expected answers. Why does the question ask for whole numbers?
+\begin{answer}
+Ask first whether it is a triangle at all: every side must be positive, and any two sides together must be longer than the third. Only then compare the sides.
+
+A good table has at least these: $(3,3,3)$ equilateral; $(3,3,5)$, $(3,5,3)$ and $(5,3,3)$ isosceles; $(3,4,5)$ scalene; $(1,2,3)$, $(1,3,2)$ and $(3,1,2)$ not a triangle, since they are flat; $(1,1,5)$, $(0,2,2)$ and $(-3,4,5)$ not a triangle. The repeats in a different order find a comparison that was forgotten.
+
+With reals, rounding decides the close cases. In \mnt{real64} the condition \mnt{0.1_wp + 0.2_wp > 0.3_wp} is true, so a flat triangle would be accepted.
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{Follow the nest}
+What does this program print?
+\begin{minted}{fortran}
+program nest
+  implicit none
+  integer :: a, b, k
+  a = 7
+  b = 3
+  k = 0
+  if (a > 5) then
+    if (b > 5) then
+      k = k + 1
+    else if (b > 2) then
+      k = k + 10
+    else if (b > 1) then
+      k = k + 100
+    end if
+    k = k + 1000
+  else
+    k = -1
+  end if
+  if (mod(a, b) == 1) k = 2 * k
+  write (*, *) k
+end program nest
+\end{minted}
+\begin{answer}
+\textbf{2020}. $7 > 5$, so the outer block is entered. $3 > 5$ is false and $3 > 2$ is true, so $k = 10$; the test $b > 1$ is never made. After the inner block $k = 1010$. Finally $7 \bmod 3 = 1$, so $k$ is doubled.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Remainders in a list}
+What is printed for \texttt{n} equal to $17$, $40$, $8$ and $-3$?
+\begin{minted}{fortran}
+select case (mod(n, 5))
+case (0)
+  print *, "A"
+case (1:2)
+  print *, "B"
+case (3:)
+  print *, "C"
+case default
+  print *, "D"
+end select
+\end{minted}
+\begin{answer}
+\textbf{B, A, C, D}. The remainders are $2$, $0$, $3$ and $-3$. \mnt{mod} takes the sign of its first argument, so $-3$ fits none of the cases and reaches the default.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Turning a condition round}
+Which condition is always the same as \mnt{.not. (i > 0 .and. j > 0)} for integers \texttt{i} and \texttt{j}?
+\begin{choices}
+\item \mnt{i < 0 .or. j < 0}
+\item \mnt{i <= 0 .and. j <= 0}
+\item \mnt{i <= 0 .or. j <= 0}
+\item \mnt{i < 0 .and. j < 0}
+\end{choices}
+\begin{answer}
+\textbf{(c)}. ``Not both'' means that at least one fails, and the opposite of \mnt{>} is \mnt{<=}. With $i = 0$, $j = 1$ the original is true, while (a), (b) and (d) are false.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Is it a leap year?}
+A year is a leap year if it is divisible by $4$, except that years divisible by $100$ are not, unless they are also divisible by $400$. Write one logical expression for an integer \texttt{y}, and evaluate it for $1900$, $2000$, $2023$ and $2024$.
+\begin{answer}
+\mnt{(mod(y, 4) == 0 .and. mod(y, 100) /= 0) .or. mod(y, 400) == 0}
+
+It gives false, true, false and true. The brackets are not needed, since \mnt{.and.} comes before \mnt{.or.}, but they help the reader.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Which one does not compile?}
+\texttt{i} is an integer and \texttt{x} is a \mnt{real(wp)}. Which of these does the compiler refuse?
+\begin{choices}
+\item \mnt{if (x > 1.0_wp) i = 2}
+\item \mnt{if (1 < i < 5) i = 2}
+\item \mnt{if (i > 1 .and. i < 5) x = 2.0_wp}
+\item \mnt{if (.not. i == 3) i = 3}
+\end{choices}
+\begin{answer}
+\textbf{(b)}. \mnt{1 < i} is true or false, and that cannot be compared with $5$. In (d) the comparison is made before \mnt{.not.}, so it is correct.
+\end{answer}
+\end{question}
+\end{questions}

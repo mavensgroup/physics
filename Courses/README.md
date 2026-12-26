@@ -97,22 +97,23 @@ You write only LaTeX. When the notes change, `npm run check` and `npm run dev` r
 - **Your source stays private.** Only the finished page and drawings are published, never the comments.
 - **The result is fixed.** A script makes the pages, `scripts/notes.mjs`, with no AI involved. A page changes only when the
   notes or the script change.
-- For now, figures must be drawn in TikZ, and footnotes don't work yet.
+- For now, figures must be drawn in TikZ.
+- Code in `minted` and `\mnt`, listings with their captions, and footnotes all work.
 
 A unit with more than one chapter lists them in `course.ts`, as in `chapter: [5, 6]`, and gets a "Read Chapter" link for
 each.
 
 ### To do: make this fully automatic
 
-So far the script has learnt all six chapters of Classical Mechanics. Each new chapter may use LaTeX it doesn't know. Once
+So far the script has learnt all six chapters of Classical Mechanics and five of Fortran. Each new chapter may use LaTeX it doesn't know. Once
 more chapters have been read, turn it into a tool that converts any course's notes without help:
 
 - [x] Read all six chapters of Classical Mechanics
-- [ ] Add footnotes, image files (`\includegraphics`), options for lists, and citations
+- [ ] Add image files (`\includegraphics`), options for lists, and citations
 - [ ] Take box styles and their names from the preamble, not from a list in the script
 - [ ] Compare the words of every page with the PDF inside `npm run check`; so far this was done separately
 - [ ] List everything unknown in a chapter at once, not one item at a time
-- [ ] Try it on the notes of a second course
+- [x] Try it on the notes of a second course
 
 ## Writing questions
 
@@ -131,6 +132,8 @@ Every question needs an answer.
 \end{questions}
 ```
 
+Code goes in `\texttt{...}`, `\mnt{...}` or a `minted` block, as in the notes.
+
 `\vb`, `\vu`, `\dd`, `\dv`, `\pdv`, `\grad`, `\lag`, `\ham`, `\act` and `\pbr` work as in the notes, without starred or
 optional forms. `\units{m}` sets a unit inside a formula. Anything the page can't show, such as `\ref`, is reported with
 its file and line. New macros go in `src/studio/mathMacros.json`.
@@ -143,15 +146,20 @@ Each part has one job. If two parts do the same job, remove one.
 
 | Part | Its job |
 |---|---|
-| **Lecture notes** (PDF) | The full argument: motivation, derivations, worked examples, section exercises |
+| **Lecture notes** (PDF) | The full argument: motivation, derivations and worked examples |
 | **Demo** | Show one idea in class, in three to five guided steps, ending in one concept check |
 | **Workbench** | Let a student predict first, then test the prediction, then record what happened |
-| **Practice questions** | One page per unit: test understanding, judgement and exam readiness |
+| **Practice questions** | One page per unit: all practice and exercises, from drills to exam questions |
 
 ## 2. Where each question lives
 
-- **Lecture notes:** practice tied to a section, such as derivations, calculations and numerical work.
-- **Here:** conceptual questions, "audit this AI solution", modelling labs and exam practice.
+**The hub is the natural place for practice and exercises. An exercise in the PDF has to earn its place.**
+This holds for every course, including ones not yet written.
+
+- **Here, on the hub:** drills, derivations and calculations for practice, programming and numerical work, conceptual
+  questions, "audit this AI solution", modelling labs and exam practice.
+- **In the lecture notes:** only an exercise the reader has to do at that point, because what follows builds on it.
+  A chapter may have none. Worked examples stay in the notes.
 - **No question in both.** Where the notes lose one, a line there points to it by its title. So don't rename a question
   without changing that line.
 
@@ -255,6 +263,7 @@ publishing:
 - [ ] Ideas tested in past papers are listed, and compared with the notes
 - [ ] *Test yourself* has at least one conceptual, one audit and one lab question
 - [ ] *Exam practice* has about five to ten original questions of mixed types
+- [ ] Every exercise left in the notes has earned its place; the rest are here
 - [ ] No question repeats one in the notes, and the notes point to the questions here
 - [ ] Every answer has been solved independently, and every number recalculated
 - [ ] Every demo has been compared with an exact result, at both ends of every slider

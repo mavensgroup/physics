@@ -1,0 +1,219 @@
+% Practice questions for unit 5. The format is explained in Courses/README.md.
+% Numbers were checked with gfortran 16.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{What is in the list?}
+\begin{minted}{fortran}
+integer :: a(6), i
+a = [(2*i - 1, i = 1, 6)]
+\end{minted}
+Without running it, give
+\begin{parts}
+\item all elements of \texttt{a}
+\item \mnt{a(2:6:2)}
+\item \mnt{sum(a(4:))}
+\item \texttt{a} after \mnt{a(1:3) = a(4:6)}
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $1, 3, 5, 7, 9, 11$
+\item $3, 7, 11$: the elements $2$, $4$ and $6$
+\item $7 + 9 + 11 = 27$
+\item $7, 9, 11, 7, 9, 11$. The elements $4$ to $6$ are copied, not moved.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{List or no list?}
+Which of these need an array, and which can be done with a few ordinary variables while the numbers are being read?
+\begin{parts}
+\item The mean of a million readings.
+\item The largest reading, and its position.
+\item The number of readings above the mean.
+\item The readings in reverse order.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item No array: a running total and a count are enough.
+\item No array: keep the largest so far and its position.
+\item An array. The mean is known only at the end, and then every reading must be looked at again.
+\item An array. The first number to be printed is the last to arrive.
+\end{parts}
+The test is always the same: is a number needed again after the next one has come?
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Box by box or row by column?}
+Let $M = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ be stored in \mnt{integer :: m(2, 2)}.
+\begin{parts}
+\item What do \mnt{m * m} and \mnt{matmul(m, m)} give?
+\item In which order does \mnt{write (*, *) m} print the elements of $M$?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item \mnt{m * m} squares every element and gives $M$ itself. \mnt{matmul(m, m)} gives $\begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}$.
+\item $1, 0, 1, 1$: first the left column, then the right one.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{A speed at every point}
+The positions of a falling stone are stored in \mnt{x(1:n)}, measured every \texttt{dt} seconds. To find the speed at each moment, an AI writes:
+\begin{steps}
+\item The speed at point $i$ is about $v_i = (x_{i+1} - x_{i-1})/(2\,\Delta t)$.
+\item So, for all points:
+\begin{minted}{fortran}
+do i = 1, n
+  v(i) = (x(i+1) - x(i-1)) / (2.0_wp * dt)
+end do
+\end{minted}
+\item The program compiles without a warning and the values in the middle agree with $gt$, so the loop is correct.
+\end{steps}
+Find the invalid step, say what happens, and repair the program.
+\begin{answer}
+Step 2 is wrong, and step 3 does not notice. For $i = 1$ the loop reads \mnt{x(0)}, and for $i = n$ it reads \mnt{x(n+1)}. Neither exists. The program uses whatever is in memory there, so \mnt{v(1)} and \mnt{v(n)} may be nonsense, or may look almost right.
+
+\emph{Test:} compile with \texttt{-fcheck=all}. The program stops at the first pass.
+
+\emph{Repair:} run the loop from $2$ to $n - 1$, and treat the ends separately with the two points that exist, for example \mnt{v(1) = (x(2) - x(1)) / dt}. This is less accurate, so say so when you use it.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{A hot spot that drifts}
+A long bar is hot at one point only, exactly in the middle. An AI follows the heat with the rule of the notes and $r = 0.25$, and wants to save memory:
+\begin{steps}
+\item The new temperature is \mnt{t(i) + r * (t(i-1) - 2.0_wp * t(i) + t(i+1))}.
+\item Store it straight back into \mnt{t(i)}. A second array is not needed, because \mnt{t(i)} is not used again after it has been replaced.
+\item The temperatures settle to the correct final values, so the method is correct at all times.
+\end{steps}
+Start from \texttt{t} $= 0, 0, 100, 0, 0$ with the ends held at $0$. Do one step by hand, expose the invalid step, and repair the program.
+\begin{answer}
+Step 2 is wrong: \mnt{t(i)} \emph{is} used again, in the next pass, as the left neighbour of point $i + 1$.
+
+\emph{Test:} the start is the same seen from the left and from the right, so the result must be too. With two arrays, one step gives $0, 25, 50, 25, 0$. With one array it gives $0, 25, 56.25, 14.06, 0$, which is lopsided.
+
+Step 3 is no excuse. The final state can be right while everything before it is wrong.
+
+\emph{Repair:} keep the old values in a second array, or write the step as one whole-array line, which works out the right-hand side before it stores anything.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The coldest night of the year}
+Temperatures of $365$ nights are in \texttt{t}. When the station failed it wrote $-999$. An AI looks for the coldest night:
+\begin{steps}
+\item The failed nights must be ignored, so count the good ones: \mnt{n_good = count(t > -273.15_wp)}.
+\item The lowest temperature is \mnt{minval(t)}.
+\item The mean is \mnt{sum(t) / n_good}, since only good nights are counted.
+\end{steps}
+Two steps are invalid. Which, and how do you repair them?
+\begin{answer}
+Steps 2 and 3. Counting the good nights does not take the bad ones out of the array. \mnt{minval(t)} is $-999$ if the station failed even once, and \mnt{sum(t)} contains every $-999$.
+
+\emph{Test:} the lowest value is below absolute zero.
+
+\emph{Repair:} make the mask once and use it everywhere: \mnt{good = t > -273.15_wp}, then \mnt{minval(t, mask=good)} and \mnt{sum(t, mask=good) / count(good)}. Refuse to go on if \mnt{count(good)} is $0$.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{When the rod explodes}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Run the program \texttt{hot\_rod} of the notes with $r = 0.45$, $0.5$ and $0.6$ and print the temperatures after $10$, $20$ and $40$ steps. What goes wrong, and how could you tell without knowing the exact answer?
+\begin{answer}
+With $r = 0.45$ and $0.5$ the values approach the straight line $80, 60, 40, 20$. With $r = 0.6$ they are $-9.7$, $204.5$, $-105.1$, $109.3$ after $20$ steps, and about $-2017$, $3453$, $-3353$, $2117$ after $40$.
+
+The physics gives it away: no point between $0$ and $100\,^\circ\mathrm{C}$ can become colder than $0$ or hotter than $100$, since heat only flows from hot to cold. A test for this is one line: \mnt{if (any(old < 0.0_wp) .or. any(old > 100.0_wp)) error stop "The step is too long"}.
+
+This is an \emph{instability}. The errors are not merely large, they grow at every step. The cure is a shorter time step, which makes $r$ smaller.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Down the columns or along the rows?}
+\emph{This one needs only your own computer.}
+
+Make a table \mnt{a(n, n)} of \mnt{real(wp)} numbers, all equal to $1$. Add them up twice: once with the first index in the inner loop and once with the second. Time each with \mnt{call cpu_time(t)} before and after. Use $n = 100$, $1000$ and $6000$, and repeat the sum often enough for the small sizes to take a measurable time. Print the sums. Why must you?
+\begin{answer}
+Going down the columns is faster for large $n$. On the computer used for the notes, $n = 6000$ took $0.017\,\mathrm{s}$ down the columns and $0.16\,\mathrm{s}$ along the rows. For $n = 100$ the table takes $80\,\mathrm{kB}$ and fits in the cache, so expect a much smaller difference.
+
+If the sums are never used, the compiler may leave out the whole calculation, and you would be timing nothing. Printing them also shows that both ways give $n^2$.
+
+Make the table \mnt{allocatable}: $6000^2$ numbers need $288\,\mathrm{MB}$.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Four planets and a wobbling Sun}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Add two planets to the program \texttt{sun\_moves} of the notes: Uranus, $8.6810 \times 10^{25}\,\mathrm{kg}$ at $2.8707 \times 10^{12}\,\mathrm{m}$, and Neptune, $1.02409 \times 10^{26}\,\mathrm{kg}$ at $4.4984 \times 10^{12}\,\mathrm{m}$. How far is the centre of mass from the centre of the Sun if all four planets are on the same side? And if Jupiter is on one side and the other three are opposite?
+\begin{answer}
+On the same side: $1.51 \times 10^{9}\,\mathrm{m}$, or $2.17$ radii of the Sun. With Jupiter alone on its side: $2.4 \times 10^{7}\,\mathrm{m}$, only $0.03$ radii, on the side of the other three. The Sun can be almost at rest or swing far out, depending on where the planets stand.
+
+Checks: without the two new planets you must get $1.66$ radii again. If all distances are doubled, the answer doubles. Neptune has only a twentieth of Jupiter's mass, but it is nearly six times as far away, so it matters more than one might think.
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{Where in memory?}
+\mnt{real(wp) :: a(5, 6)} is stored in one piece. How many elements lie in memory \emph{before} \mnt{a(3, 4)}?
+\begin{choices}
+\item $15$
+\item $16$
+\item $17$
+\item $18$
+\end{choices}
+\begin{answer}
+\textbf{(c)}. Three full columns of $5$ come first, which makes $15$. In the fourth column two elements stand above the third. $15 + 2 = 17$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Pick and change}
+\texttt{a} holds $3, -1, 4, -1, 5, -9$. Give \mnt{pack(a, a > 0)}, \mnt{count(a < 0)}, \mnt{any(a > 4)}, \mnt{all(a > -5)}, and \texttt{a} after \mnt{where (a < 0) a = 0}.
+\begin{answer}
+$3, 4, 5$; then $3$; true; false, because of the $-9$. After the \mnt{where}: $3, 0, 4, 0, 5, 0$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Which product is allowed?}
+The arrays are \mnt{a(2, 3)}, \mnt{b(3, 4)} and \mnt{v(3)}. Which expression is \emph{not} allowed?
+\begin{choices}
+\item \mnt{matmul(a, b)}
+\item \mnt{matmul(a, v)}
+\item \mnt{matmul(b, a)}
+\item \mnt{matmul(transpose(b), v)}
+\end{choices}
+\begin{answer}
+\textbf{(c)}. The number of columns of the first must equal the number of rows of the second. \texttt{b} has $4$ columns and \texttt{a} has $2$ rows. The others give the shapes $(2, 4)$, $(2)$ and $(4)$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Pouring a list into a table}
+What is printed?
+\begin{minted}{fortran}
+program pour
+  implicit none
+  integer :: b(2, 3)
+  b = reshape([1, 2, 3, 4, 5, 6], [2, 3])
+  write (*, *) b(2, 2), sum(b(1, :)), size(b(:, 1))
+end program pour
+\end{minted}
+\begin{answer}
+\textbf{4, 9, 2}. The table is filled column by column, so its rows are $1, 3, 5$ and $2, 4, 6$. The first row adds up to $9$, and a column has two elements.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Shift with a loop}
+\texttt{a} holds $1, 2, 3, 4, 5$. What does it hold after each of these, starting afresh each time?
+\begin{parts}
+\item \mnt{a(2:5) = a(1:4)}
+\item \mnt{do i = 2, 5} with \mnt{a(i) = a(i-1)} in the body
+\item \mnt{do i = 5, 2, -1} with \mnt{a(i) = a(i-1)} in the body
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $1, 1, 2, 3, 4$: the right-hand side is finished before anything is stored.
+\item $1, 1, 1, 1, 1$: each pass copies a value that has just been overwritten.
+\item $1, 1, 2, 3, 4$: running backwards, the loop reads every element before it is overwritten.
+\end{parts}
+\end{answer}
+\end{question}
+\end{questions}

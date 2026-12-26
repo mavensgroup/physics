@@ -1,0 +1,172 @@
+% Practice questions for unit 2. The format is explained in Courses/README.md.
+% Numbers were checked with gfortran 16.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{What ends up in each variable?}
+All of \texttt{a} to \texttt{d} are \mnt{real(wp)}; \texttt{i} and \texttt{j} are integers. Without running it, say what each line stores.
+\begin{minted}{fortran}
+a = 1 / 2
+b = 1.0_wp / 2
+c = 7 / 2 * 2.0_wp
+d = 2.0_wp * 7 / 2
+i = 2**(-1)
+j = -2**2
+\end{minted}
+\begin{answer}
+\texttt{a} is $0$: both operands are integers, and the division happens before the assignment. \texttt{b} is $0.5$. \texttt{c} is $6$, since $7/2$ gives $3$ first. \texttt{d} is $7$, since $2.0 \times 7$ is already real when it is divided. \texttt{i} is $0$, because it means the integer division $1/2$. \texttt{j} is $-4$: the power is taken before the minus sign.
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Cosine of ninety degrees}
+With \mnt{pi = 4.0_wp * atan(1.0_wp)}, a program prints \mnt{cos(pi/2.0_wp)} and \mnt{tan(pi/2.0_wp)}. Explain why the first is not zero, and why the second is not \texttt{Infinity}. What do you expect to change in \mnt{real32}?
+\begin{answer}
+The stored number is not $\pi/2$ but the nearest binary value to it. The program evaluates the cosine and tangent of that number correctly: about $6.12 \times 10^{-17}$ and $1.63 \times 10^{16}$.
+
+In \mnt{real32} the error in $\pi/2$ is much larger, and here the stored value lies above $\pi/2$. So the results are about $-4.37 \times 10^{-8}$ and $-2.29 \times 10^{7}$: even the sign changes.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The typo that compiled}
+A student's program prints $0$ instead of $12.5$.
+\begin{minted}{fortran}
+program implicit_trap
+  total_energy = 12.5
+  write (*, *) toatl_energy
+end program implicit_trap
+\end{minted}
+An AI replies:
+\begin{steps}
+\item The name in the \mnt{write} line is misspelt.
+\item Compiling with \texttt{gfortran -Wall -Wextra} will report every use of a variable that was never given a value.
+\item So a program that compiles with no warning under these flags has no such typo.
+\end{steps}
+Find the invalid step, test it, and repair the program.
+\begin{answer}
+Step 2 is wrong, and step 3 falls with it.
+
+\emph{Test:} compile the program with those flags. \texttt{gfortran} 16 gives no warning at all.
+
+\emph{Repair:} add \mnt{implicit none} and declare \mnt{total_energy}. The compiler then stops with an error saying that \mnt{toatl_energy} has no \texttt{IMPLICIT} type. A rule of the language is a better guard than a warning.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{Five ninths of nothing}
+To convert $212\,^\circ\mathrm{F}$ to Celsius, an AI writes:
+\begin{steps}
+\item The formula is $T_C = \frac{5}{9}(T_F - 32)$.
+\item In Fortran, with real variables: \mnt{t_c = 5/9 * (t_f - 32.0_wp)}.
+\item Since \mnt{t_f} and \mnt{32.0_wp} are real, the whole expression is evaluated in real arithmetic.
+\end{steps}
+Find the invalid step, test it, and repair the line.
+\begin{answer}
+Step 3 is wrong. The type of each operation depends only on its own two operands. \mnt{5/9} is evaluated first, between two integers, and gives $0$.
+
+\emph{Test:} water boils at $212\,^\circ\mathrm{F}$, so the answer must be $100$. The line gives $0$.
+
+\emph{Repair:} \mnt{t_c = 5.0_wp / 9.0_wp * (t_f - 32.0_wp)}.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{The Earth, the Moon and single precision}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Compute the gravitational force $F = GMm/r^2$ between the Earth, $M = 5.9722 \times 10^{24}\,\mathrm{kg}$, and the Moon, $m = 7.342 \times 10^{22}\,\mathrm{kg}$, at $r = 3.844 \times 10^{8}\,\mathrm{m}$, with $G = 6.67430 \times 10^{-11}\,\mathrm{N\,m^2/kg^2}$.
+\begin{parts}
+\item Do it in \mnt{real64} and in \mnt{real32}. To how many digits do they agree?
+\item In \mnt{real32}, now write the numerator as \mnt{g * (m_earth * m_moon)}. Explain what happens.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Both give $F \approx 1.9806 \times 10^{20}\,\mathrm{N}$, agreeing to about six or seven digits.
+\item The result is \texttt{Infinity}. The product $Mm \approx 4.4 \times 10^{47}$ is above the largest \mnt{real32} number, about $3.4 \times 10^{38}$. Written left to right, $GM$ is formed first and no intermediate value overflows. The formula was right both times; the order of the operations was not.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Two particles as derived types}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Add a velocity \mnt{type(vec3) :: vel} to the \mnt{particle} type of the notes. A proton, $m = 1.67262192 \times 10^{-27}\,\mathrm{kg}$, is at the origin with velocity $(2.0 \times 10^{5}, 0, 0)\,\mathrm{m/s}$. An alpha particle, $m = 6.6446573 \times 10^{-27}\,\mathrm{kg}$, is at $(1.0 \times 10^{-10}, 0, 0)\,\mathrm{m}$ with velocity $(0, -1.0 \times 10^{5}, 0)\,\mathrm{m/s}$. Print the total kinetic energy, the position of the centre of mass and its velocity.
+\begin{answer}
+$K = 6.668 \times 10^{-17}\,\mathrm{J}$, the centre of mass is at $x = 7.989 \times 10^{-11}\,\mathrm{m}$, and it moves with $(4.022 \times 10^{4}, -7.989 \times 10^{4}, 0)\,\mathrm{m/s}$.
+
+Check: the centre of mass must lie between the particles and nearer the heavier one. The two kinetic energies are nearly equal here, about $3.3 \times 10^{-17}\,\mathrm{J}$ each.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Adding ten million small numbers}
+\emph{This one is harder. It needs a loop, and may be left until loops have been taught. AI tools are allowed.}
+
+Add the harmonic series $\sum_{k=1}^{N} 1/k$ in \mnt{real32} for $N = 10^4$, $10^5$, $10^6$ and $10^7$, with a \mnt{real64} sum as the reference. Then repeat the \mnt{real32} sum with Kahan's method, which carries a correction $c$, starting from $S = 0$ and $c = 0$:
+\[ y = x_k - c, \qquad t = S + y, \qquad c = (t - S) - y, \qquad S = t. \]
+\begin{answer}
+The reference values are about $9.7876$, $12.0901$, $14.3927$ and $16.6953$. The plain \mnt{real32} sum gives $9.7876$, $12.0909$, $14.3574$ and $15.4037$: it stops growing once each new term is smaller than half the spacing of the numbers near the sum. Kahan's sum agrees with the reference to the precision of \mnt{real32}.
+
+The trap: a compiler option such as \texttt{-ffast-math} allows the compiler to simplify $c$ to zero, and the method silently stops working.
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{A kind wide enough}
+Which kind does \mnt{selected_int_kind(10)} select with \texttt{gfortran} on an ordinary computer?
+\begin{choices}
+\item \mnt{int16}
+\item \mnt{int32}
+\item \mnt{int64}
+\item None: the call returns $-1$
+\end{choices}
+\begin{answer}
+\textbf{(c)}. The kind must hold every integer up to $10^{10} - 1$. The largest \mnt{int32} value is about $2.1 \times 10^{9}$, which is too small.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{One line of integer arithmetic}
+\texttt{i} is an integer. What does this line store?
+\begin{minted}{fortran}
+i = 7/2*2 + mod(-7, 3) + 2**3**2/100
+\end{minted}
+\begin{answer}
+\textbf{10}. $7/2 \times 2 = 3 \times 2 = 6$. \mnt{mod(-7, 3)} is $-1$, with the sign of its first argument. $2^{3^2} = 512$, and $512/100 = 5$. So $6 - 1 + 5 = 10$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Four ways to an integer}
+What is \mnt{int(x) + nint(x) + floor(x) + ceiling(x)} for \mnt{x = -3.5_wp}?
+\begin{choices}
+\item $-12$
+\item $-13$
+\item $-14$
+\item $-15$
+\end{choices}
+\begin{answer}
+\textbf{(c)}. The four values are $-3$, $-4$ (halves go away from zero), $-4$ and $-3$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{The gap between neighbours}
+What is the distance from $2^{20}$ to the next larger number, in \mnt{real64} and in \mnt{real32}?
+\begin{answer}
+The gap is $2^{k-p}$ with $k = 20$. In \mnt{real64}, $p = 52$, so it is $2^{-32} \approx 2.3 \times 10^{-10}$. In \mnt{real32}, $p = 23$, so it is $2^{-3} = 0.125$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{A literal without its suffix}
+A variable \mnt{real(wp) :: x} is set by \mnt{x = 0.1}. Estimate the relative error of \texttt{x} as a value of one tenth.
+\begin{choices}
+\item about $10^{-16}$
+\item about $10^{-12}$
+\item about $10^{-8}$
+\item zero
+\end{choices}
+\begin{answer}
+\textbf{(c)}. The literal is rounded to single precision before it is stored, and $u = 2^{-24} \approx 6 \times 10^{-8}$. The actual relative error is $1.5 \times 10^{-8}$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Rescuing a small difference}
+For $x = 10^{-8}$, \mnt{1.0_wp - cos(x)} gives exactly zero. Write an equivalent expression that does not, and give its value.
+\begin{answer}
+$1 - \cos x = 2\sin^2(x/2)$, which gives $5.0 \times 10^{-17}$. It agrees with $x^2/2$. The original form fails because $\cos x$ rounds to $1$.
+\end{answer}
+\end{question}
+\end{questions}

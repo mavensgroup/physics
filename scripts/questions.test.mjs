@@ -28,3 +28,10 @@ test("rejects mistakes, naming the line", () => {
   assert.throws(() => parseQuestions("\\begin{questions}{T}\\begin{question}[audit]{X} Hi \\end{question}\\end{questions}"), /no answer/);
   assert.throws(() => parseQuestions(wrap("Hi").replace("[audit]", "[quiz]")), /"quiz" is not one of/);
 });
+
+test("keeps code as typed", () => {
+  const q = only("Run \\mnt{a%b} with \\texttt{--fast}:\n\\begin{minted}{fortran}\n  x = 1  ! {$\n\\end{minted}");
+  assert.deepEqual(q.body.map((b) => b.type), ["paragraph", "code"]);
+  assert.equal(q.body[1].value, "x = 1  ! {$");
+  assert.deepEqual(q.body[0].content.filter((c) => c.type === "code").map((c) => c.content[0].value), ["a%b", "--fast"]);
+});

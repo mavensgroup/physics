@@ -161,6 +161,24 @@ function Block({ block, images }: { block: NotesBlock } & Shared) {
           <NotesBlocks blocks={block.body} images={images} />
         </section>
       );
+    case "code":
+      return <pre className="code" data-output={block.language === "text" || undefined}><code>{block.value}</code></pre>;
+    case "columns":
+      return <div className="columns"><NotesBlocks blocks={block.items} images={images} /></div>;
+    case "float": {
+      const label = block.letter ? `(${block.letter})` : block.number && `${block.name} ${block.number}.`;
+      return (
+        <figure className="float" id={block.ids?.[0]}>
+          <Anchors ids={block.ids?.slice(1)} />
+          <NotesBlocks blocks={block.body} images={images} />
+          {label && (
+            <figcaption className="caption">
+              <strong>{label}</strong> <InlineText content={block.caption} />
+            </figcaption>
+          )}
+        </figure>
+      );
+    }
     case "figure":
       return <Figure block={block} images={images} />;
     case "table":

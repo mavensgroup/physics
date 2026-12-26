@@ -45,6 +45,14 @@
 .box:is([data-kind="theorem"], [data-kind="lemma"], [data-kind="corollary"], [data-kind="proposition"], [data-kind="advanced"]) { --tone: var(--phys-reference); }
 .box[data-kind="proof"] { padding: 0 0 0 var(--s5); border-left: 2px solid var(--line); border-radius: 0; background: none; }
 
+.chapter :is(p, ul, ol, pre, .box, figure, .columns) + pre, .chapter pre + *, .chapter .columns, .chapter .float { margin-top: var(--s4); }
+/* Side by side only where code has room to be read */
+.columns { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s4); }
+/* Each panel is as wide as its code needs; a long caption must not widen it */
+.chapter .columns > .float { flex: 1 1 auto; min-width: min(100%, 14rem); max-width: 100%; margin-top: 0; }
+.columns .caption { contain: inline-size; }
+.footnotes { margin-top: var(--s7); border-top: 1px solid var(--line); padding-top: var(--s4); font-size: var(--text-label); }
+
 .panels { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: var(--s5); }
 .panel { flex: 0 1 auto; max-width: 100%; }
 .panel:not(:only-child) { flex: 1 1 15rem; }

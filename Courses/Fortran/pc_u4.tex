@@ -1,0 +1,235 @@
+% Practice questions for unit 4. The format is explained in Courses/README.md.
+% Numbers were checked with gfortran 16.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{How many passes?}
+How many passes does each loop make, and what is \texttt{i} afterwards?
+\begin{parts}
+\item \mnt{do i = 1, 10, 4}
+\item \mnt{do i = 10, 1}
+\item \mnt{do i = 5, -5, -5}
+\item \mnt{do i = 3, 3}
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Three, with $i = 1, 5, 9$. Afterwards $i = 13$.
+\item None: the step is $+1$ and the start is already past the end. $i$ is $10$.
+\item Three, with $i = 5, 0, -5$. Afterwards $i = -10$.
+\item One. Afterwards $i = 4$.
+\end{parts}
+After a loop that ran to its end, the counter holds the first value that was not used.
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Which loop would you choose?}
+Say which form of loop suits each task, and why.
+\begin{parts}
+\item Print the energy of the first $20$ levels of the hydrogen atom.
+\item Halve a radioactive sample until less than one gram is left. It may be less than one gram already.
+\item Read numbers from the keyboard until the user types a word.
+\item Improve a guess until it stops changing.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item A counted \mnt{do}: the number of passes is known.
+\item \mnt{do while}: the number is not known, and the test comes before the first pass, so no pass is made if the sample is already small.
+\item A plain \mnt{do} with \mnt{exit}: you find out that the list has ended only after trying to read, in the middle of the body.
+\item A counted \mnt{do} up to a largest number of passes, with an \mnt{exit} when the change is below a tolerance. Without the limit it might never end.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{What may trade places?}
+Two loops are written one inside the other:
+\begin{minted}{fortran}
+total = 0.0_wp
+do i = 1, 100
+  do j = 1, 50
+    total = total + 1.0_wp / (i + j)
+  end do
+end do
+\end{minted}
+\begin{parts}
+\item How many times is the innermost line carried out? Does that change if the two \mnt{do} lines are exchanged?
+\item Is the result then the same?
+\item What happens if \mnt{total = 0.0_wp} is moved to just after \mnt{do i = 1, 100}?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $100 \times 50 = 5000$ times, in both orders.
+\item In exact arithmetic, yes. On a computer the terms are added in another order, so the last digits may differ.
+\item The total is set to zero again for every $i$. At the end it holds only the terms with $i = 100$.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The sum that stopped at one}
+To find $\sum_{k=1}^{1000} 1/k^2$, which should be close to $\pi^2/6 = 1.6449$, an AI writes:
+\begin{steps}
+\item Set the total to zero before the loop: \mnt{total = 0.0_wp}.
+\item In the loop, \mnt{do k = 1, 1000}, add one term: \mnt{total = total + 1 / k**2}.
+\item \texttt{total} is a \mnt{real(wp)}, so each term is added as a real number.
+\end{steps}
+The program prints $1$. Find the invalid step and repair the program.
+\begin{answer}
+Step 2 contains the fault, and step 3 defends it wrongly. \mnt{1 / k**2} has two integer operands, so it is an integer division. It gives $1$ for $k = 1$ and $0$ for every other $k$. Only then is the result turned into a real.
+
+\emph{Test:} print the term for $k = 2$. It should be $0.25$ and is $0$.
+
+\emph{Repair:} \mnt{total = total + 1.0_wp / real(k, wp)**2}. The sum is then $1.6439$, short of the limit by about $1/1000$, which is the size of all the terms left out.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{It stopped changing, so it must be right}
+To add the endless series $1 + \frac{1}{2} + \frac{1}{3} + \cdots$ an AI writes:
+\begin{steps}
+\item Add terms one by one in \mnt{real64}.
+\item Leave the loop when a term is smaller than $10^{-6}$.
+\item The later terms are smaller still, so the sum is correct to about six decimals: $14.392728$.
+\end{steps}
+Find the invalid step and expose it with a test.
+\begin{answer}
+Step 3 is wrong. Small terms do not mean a small remainder, because there are infinitely many of them. This series has no sum: it grows without limit, roughly like $\ln n + 0.5772$.
+
+\emph{Test:} make the tolerance ten times smaller. A sum correct to six decimals would hardly change. This one goes up by about $\ln 10 = 2.3$.
+
+\emph{Repair:} no program can repair it, since there is no answer. In general, change the tolerance and see whether the result stays. A small last change is a good sign only if you know that the changes shrink quickly, as they do for Kepler's equation in the notes.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{Eleven steps of a tenth}
+To follow a motion for one second in steps of $0.1\,\mathrm{s}$, an AI writes:
+\begin{steps}
+\item Start with \mnt{t = 0.0_wp}.
+\item Repeat \mnt{do while (t < 1.0_wp)}, and add \mnt{0.1_wp} to \texttt{t} at the end of each pass.
+\item Since $10 \times 0.1 = 1$, the loop makes ten passes. It was tested up to $0.5\,\mathrm{s}$ and made five, as expected.
+\end{steps}
+Find the invalid step, say what really happens, and repair the program.
+\begin{answer}
+Step 3 is wrong. $0.1$ has no exact binary form. After ten additions \texttt{t} is $0.9999999999999999$, which is still less than $1$, so there is an \textbf{eleventh} pass, and the motion is followed for $1.1\,\mathrm{s}$. The test up to $0.5$ happened to come out right, which shows how little one good test proves.
+
+\emph{Repair:} count with an integer.
+\begin{minted}{fortran}
+do i = 1, 10
+  t = i * 0.1_wp
+  ! one step of the motion
+end do
+\end{minted}
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{A square root without sqrt}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+To find $\sqrt{a}$ for $a > 0$, start from a guess $x$ and repeat $x \leftarrow \frac{1}{2}\left(x + a/x\right)$. Do the first three passes for $a = 2$ by hand, starting from $x = 1$. Then write a program that stops when the relative change is below a tolerance, or after $100$ passes, and prints every pass. How does the number of correct digits grow?
+\begin{answer}
+The values are $1.5$, $1.4166667$, $1.4142157$, $1.4142136$. The errors are about $9 \times 10^{-2}$, $2 \times 10^{-3}$, $2 \times 10^{-6}$ and $2 \times 10^{-12}$: the number of correct digits roughly \emph{doubles} at each pass. In Kepler's equation in the notes, each pass added about one digit.
+
+Checks: square the result; compare with \mnt{sqrt}; try $a = 10^{-10}$ and $a = 10^{10}$, which take many more passes from $x = 1$. Refuse a negative $a$. For $a = 0$ the relative change never becomes small, because $x$ is only halved each time, so treat it separately.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{A box with three sides}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+A particle in a cubic box has the energies $E_1(n_x^2 + n_y^2 + n_z^2)$, with $n_x, n_y, n_z = 1, 2, 3, \dots$ Count the states with $n_x^2 + n_y^2 + n_z^2 \le R^2$ for $R = 10$, $50$ and $100$, and compare with one eighth of the volume of a sphere, $\pi R^3/6$. How does the running time change with $R$? Why is the count always the smaller number?
+\begin{answer}
+The counts are $410$, $62\,509$ and $511\,776$. Divided by $\pi R^3/6$ they give $0.783$, $0.955$ and $0.977$, which approach $1$.
+
+The innermost line runs $R^3$ times, so doubling $R$ takes about eight times as long. The count is smaller because each state can be given the unit cube that reaches from it towards the origin. All these cubes lie inside the eighth of the sphere, and near its curved surface some room is left over.
+
+Check a small case by hand first: for $R = 3$ the states are $(1,1,1)$, $(1,1,2)$ in three orders and $(1,2,2)$ in three orders, which makes $7$.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{The whole path of a bouncing ball}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+A ball is dropped from $2\,\mathrm{m}$ and rises to $0.64$ of its last height at each bounce. Write a loop that adds up the whole distance it travels, up and down, until a bounce rises less than $1\,\mathrm{mm}$. Also find the exact distance for endless bouncing, and explain the difference.
+\begin{answer}
+The loop counts $17$ bounces that rise at least $1\,\mathrm{mm}$ and gives $9.1075\,\mathrm{m}$.
+
+For endless bouncing the distance is $2 + 2 \times 2\,(0.64 + 0.64^2 + \cdots) = 2 + 4 \times \frac{0.64}{0.36} = 9.1111\,\mathrm{m}$. The missing $3.6\,\mathrm{mm}$ is what all the later bounces would add.
+
+Checks: the first fall is counted once and every later height twice. A smaller limit must bring the sum closer to $9.1111\,\mathrm{m}$, never above it.
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{Skip and leave}
+What does this program print?
+\begin{minted}{fortran}
+program skip_and_leave
+  implicit none
+  integer :: i, j, n
+  n = 0
+  do i = 1, 4
+    do j = 1, 4
+      if (j == i) cycle
+      if (j > 3) exit
+      n = n + i * j
+    end do
+  end do
+  write (*, *) n
+end program skip_and_leave
+\end{minted}
+\begin{answer}
+\textbf{46}. For each $i$ the inner loop adds $i \times j$ for $j = 1, 2, 3$, without $j = i$. That gives $1 \times (2 + 3) = 5$, $2 \times (1 + 3) = 8$, $3 \times (1 + 2) = 9$ and $4 \times (1 + 2 + 3) = 24$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Half a square}
+How many times is the innermost line carried out for $n = 100$?
+\begin{minted}{fortran}
+do i = 1, n
+  do j = i, n
+    k = k + 1
+  end do
+end do
+\end{minted}
+\begin{choices}
+\item $4950$
+\item $5000$
+\item $5050$
+\item $10\,000$
+\end{choices}
+\begin{answer}
+\textbf{(c)}. The inner loop makes $n$ passes, then $n - 1$, and so on down to $1$. The sum is $n(n+1)/2 = 5050$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{The loop without an end}
+\texttt{n} is an integer that starts at $10$. Which loop never ends?
+\begin{choices}
+\item \mnt{do while (n > 0)} with \mnt{n = n - 3} in the body
+\item \mnt{do while (n /= 0)} with \mnt{n = n / 2} in the body
+\item \mnt{do while (n > 0)} with \mnt{n = (n + 1) / 2} in the body
+\item \mnt{do while (n < 100)} with \mnt{n = 2 * n} in the body
+\end{choices}
+\begin{answer}
+\textbf{(c)}. The values are $10, 5, 3, 2, 1, 1, 1, \dots$: from $1$ the next value is $2/2 = 1$, and it stays there. In (a) \texttt{n} goes $10, 7, 4, 1, -2$. In (b) it goes $10, 5, 2, 1, 0$. In (d) it goes $10, 20, 40, 80, 160$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Two steps of cooling}
+A body at $100\,^\circ\mathrm{C}$ cools in a room at $20\,^\circ\mathrm{C}$ according to $\mathrm{d}T/\mathrm{d}t = -k(T - 20)$ with $k = 0.2\,\mathrm{min^{-1}}$ and $T$ in degrees Celsius. Do two steps of the method of the notes with $\Delta t = 1\,\mathrm{min}$. The exact value after two minutes is $73.6\,^\circ\mathrm{C}$. Why is your answer lower?
+\begin{answer}
+First step: $100 - 0.2 \times 80 \times 1 = 84$. Second step: $84 - 0.2 \times 64 \times 1 = \mathbf{71.2\,^\circ\mathrm{C}}$.
+
+It is too low because each step uses the rate at its beginning. During the step the body cools and the real rate drops, so the method takes away too much.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Write the loop}
+Write a \mnt{do} loop that computes $n!$ for an integer $n \ge 0$. What does it give for $n = 0$? What is the largest $n$ for which the result fits in an \mnt{int32}, whose largest value is $2\,147\,483\,647$?
+\begin{answer}
+\begin{minted}{fortran}
+f = 1
+do i = 2, n
+  f = f * i
+end do
+\end{minted}
+For $n = 0$ and $n = 1$ no pass is made and $f = 1$, which is right. The largest is $n = 12$: $12! = 479\,001\,600$ fits, and $13! = 6\,227\,020\,800$ does not.
+\end{answer}
+\end{question}
+\end{questions}

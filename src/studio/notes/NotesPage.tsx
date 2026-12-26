@@ -97,6 +97,11 @@ export function NotesPage({
                 </p>
               </header>
               <NotesBlocks blocks={chapter.body} images={course.chapterImages} />
+              {chapter.footnotes && (
+                <ol className="footnotes">
+                  {chapter.footnotes.map((note, i) => <li key={i} id={`footnote-${i + 1}`}><InlineText content={note} /></li>)}
+                </ol>
+              )}
               {unit && <FurtherStudy course={course} unit={unit} />}
               <footer>
                 {course.chapters.has(number + 1) && <ButtonLink variant="filled" href={notesHref(course.id, number + 1)}>Chapter {number + 1}</ButtonLink>}

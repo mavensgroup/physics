@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import katex from "katex";
 import { SYMBOLS, typography } from "./questions.mjs";
+import { closing, FILL, held, holdVerbatim } from "./verbatim.mjs";
 
 const run = promisify(execFile);
 
@@ -21,16 +22,6 @@ const stripComments = (s) => s.replace(/(^|[^\\])%.*$/gm, (m, before) => before 
 /** TeX's own spacing and page-break hints, such as \vskip 2pt plus 6\baselineskip and \penalty-200. */
 const LENGTH = String.raw`\s*-?[\d.]*\s*(?:pt|em|ex|cm|mm|in|fil+|\\[a-zA-Z]+)`;
 const GLUE = new RegExp(String.raw`^\\(?:penalty\s*-?\d+|[vh]skip${LENGTH}(?:\s*plus${LENGTH})?(?:\s*minus${LENGTH})?)`);
-
-/** Index just after the bracket that closes the one at `at`. */
-function closing(s, at, open = "{", close = "}") {
-  for (let depth = 0, i = at; i < s.length; i++) {
-    if (s[i] === "\\") i++;
-    else if (s[i] === open) depth++;
-    else if (s[i] === close && --depth === 0) return i + 1;
-  }
-  return -1;
-}
 
 // ---- Formulas: from the notes' packages and macros to plain LaTeX that the site can show ----
 
@@ -122,6 +113,8 @@ export function plainMath(latex, macros = {}, refer = (label) => label) {
         i = end;
         break;
       }
+      // The notes' colour names mean nothing on the page, whose colours follow light and dark
+      case "textcolor": argument(true); out += `{${argument(true)}}`; break;
       case "tr": case "Tr": case "rank": out += `\\operatorname{${name}}`; break;
       case "comm": out += `\\left[${argument(true)},\\,${argument(true)}\\right]`; break;
       case "abs": out += `\\left|${argument(true)}\\right|`; break;
@@ -152,15 +145,27 @@ const HEADINGS = ["section", "subsection", "subsubsection"];
 /** \"o and the like: the letter, then Unicode's combining mark. */
 const ACCENTS = { '"': "\u0308", "'": "\u0301", "`": "\u0300", "^": "\u0302", "~": "\u0303", "=": "\u0304" };
 /** Layout for paper, which means nothing on a web page. */
-const PAPER = new Set(["noindent", "small", "footnotesize", "scriptsize", "normalsize", "sffamily", "centering", "hfill", "medskip", "smallskip", "bigskip", "newpage", "clearpage", "vfill", "qedhere"]);
+const PAPER = new Set(["raggedright", "arraybackslash", "noindent", "small", "footnotesize", "scriptsize", "normalsize", "sffamily", "centering", "hfill", "medskip", "smallskip", "bigskip", "newpage", "clearpage", "vfill", "qedhere"]);
+
+/** What \Cref calls each kind of label. */
+const CREF = {
+  chapter: "Chapter", section: "Section", subsection: "Section", equation: "Equation", table: "Table",
+  figure: "Figure", subfigure: "Figure", listing: "Code", sublisting: "Code", exemple: "Example",
+  theorem: "Theorem", Exercise: "Exercise",
+};
+/** Environments that \caption and \captionof number. */
+const FLOATS = { figure: "Figure", listing: "Code" };
 
 /**
  * @param {string} source  the .tex file; only the range `from`..`to` is read
  * @param {{ file: string, chapter: number, from?: number, to?: number, macros?: object, labels?: Record<string, string>,
- *           answers?: boolean }} options  `labels` maps every label in the book to the number LaTeX gave it
+ *           kinds?: Record<string, string> }} options  `labels` maps every label in the book to the number
+ *           LaTeX gave it, and `kinds` to what it numbers
  */
-export function parseChapter(source, { file, chapter, from = 0, to = source.length, macros = {}, labels = {} }) {
-  const text = stripComments(source);
+export function parseChapter(source, { file, chapter, from = 0, to = source.length, macros = {}, labels = {}, kinds = {} }) {
+  const verbatim = holdVerbatim(source);
+  const text = stripComments(verbatim.text);
+  const verbatimPieces = verbatim.pieces;
   let pos = from;
   let end = to;
   const counters = {};
@@ -168,11 +173,14 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
   const drawings = [];
   const contents = [];
   const used = [];
+  const footnotes = [];
+  /** The figure, listing or panel being read, which captions and labels belong to. */
+  let float = null;
 
   const fail = (message, at = pos) => {
     throw new Error(`${file}:${text.slice(0, at).split("\n").length}: ${message}`);
   };
-  const blank = (c) => c === GONE || /\s/.test(c ?? "x");
+  const blank = (c) => c === GONE || c === FILL || /\s/.test(c ?? "x");
   const skipSpace = () => {
     while (pos < end && blank(text[pos])) pos++;
   };
@@ -196,7 +204,7 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
     pos = stop;
     return range;
   };
-  const raw = ([a, b]) => text.slice(a, b).replaceAll(GONE, " ").trim();
+  const raw = ([a, b]) => text.slice(a, b).replaceAll(GONE, " ").replaceAll(FILL, "").trim();
   const optional = () => {
     skipSpace();
     return text[pos] === "[" && pos < end ? group("[", "]") : null;
@@ -251,7 +259,7 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
   const math = (latex, where, display) => {
     let value;
     try {
-      const clean = latex.replace(/\\label\{[^}]*\}/g, "");
+      const clean = latex.replace(/\\label\{[^}]*\}/g, "").replaceAll(FILL, "");
       value = plainMath(clean, macros, (label) => numberOf(label, where)).trim().replace(/\s+/g, " ");
       katex.renderToString(value, { displayMode: display, throwOnError: true, strict: "error" });
     } catch (e) {
@@ -268,11 +276,31 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
     return { type: "ref", to: label, chapter: Number(number.split(".")[0]) || chapter, content: [{ type: "text", value: show(number) }] };
   };
 
-  function inline(stop = () => false) {
+  /** \ref and its relatives. \Cref also names what it points to, and takes a list. */
+  function references(command, where) {
+    const names = raw(group()).split(",").map((l) => l.trim());
+    if (command === "Cref" || command === "cref") {
+      const kind = CREF[kinds[names[0]]] ?? fail(`\\${command} does not know what ${names[0]} labels`, where);
+      const out = [{ type: "text", value: `${kind}${names.length > 1 ? "s" : ""}\u00a0` }];
+      names.forEach((label, i) => {
+        if (i) out.push({ type: "text", value: i === names.length - 1 ? " and " : ", " });
+        out.push(reference(label, (n) => (kind === "Equation" ? `(${n})` : n), where));
+      });
+      return out;
+    }
+    const show = {
+      ref: (n) => n, eqref: (n) => `(${n})`, eqnref: (n) => `Eqn\u00a0(${n})`, subref: (n) => n.replace(/^[\d.]+/, ""),
+    }[command];
+    return [reference(names[0], show, where)];
+  }
+
+  function inline(stop = () => false, verbatim = false) {
     const out = [];
     let run = "";
     const flush = () => {
-      const value = typography(run.replaceAll(GONE, " "));
+      const plain = run.replaceAll(GONE, " ").replaceAll(FILL, "");
+      // Typewriter text keeps its -- and quotes as typed
+      const value = verbatim ? plain.replace(/\s+/g, " ") : typography(plain);
       if (value) out.push({ type: "text", value });
       run = "";
     };
@@ -283,7 +311,10 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
     };
     while (pos < end && !stop()) {
       const where = pos;
-      if (accept("$")) {
+      if (held(text[pos]) >= 0) {
+        flush();
+        out.push({ type: "code", content: [{ type: "text", value: verbatimPiece(held(text[pos++])) }] });
+      } else if (accept("$")) {
         const close = text.indexOf("$", pos);
         if (close < 0 || close >= end) fail("missing closing $", where);
         flush();
@@ -339,12 +370,32 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
           flush();
           out.push(...within(group(), () => inline()));
           group();
-        } else if (command === "quad" || command === "qquad") run += "\u2003";
-        else if (command === "ref" || command === "eqref" || command === "eqnref") {
+        } else if (command === "dots" || command === "ldots") run += "\u2026";
+        else if (command === "quad" || command === "qquad") run += "\u2003";
+        else if (["ref", "eqref", "eqnref", "subref", "Cref", "cref"].includes(command)) {
+          flush();
+          out.push(...references(command, where));
+        } else if (command === "texttt") {
+          flush();
+          out.push({ type: "code", content: within(group(), () => inline(undefined, true)) });
+        } else if (command === "textcolor") {
+          group();
+          flush();
+          out.push(...within(group(), () => inline(undefined, verbatim)));
+        } else if (command === "index" || command === "vspace") group();
+        else if (command === "label") {
           flush();
           const label = raw(group());
-          const show = { ref: (n) => n, eqref: (n) => `(${n})`, eqnref: (n) => `Eqn\u00a0(${n})` }[command];
-          out.push(reference(label, show, where));
+          out.push({ type: "anchor", id: define(label, labels[label] ?? String(chapter), where) });
+        } else if (command === "footnote") {
+          flush();
+          footnotes.push(words(group()));
+          const n = String(footnotes.length);
+          out.push({ type: "ref", to: `footnote-${n}`, note: true, content: [{ type: "text", value: n }] });
+        } else if (macros[command]?.count === 0 && !macros[command].body.includes("\\")) {
+          // The notes' own words, such as \fnew. As in TeX, the command takes the spaces after it
+          run += macros[command].body;
+          while (/[ \t]/.test(text[pos] ?? "")) pos++;
         } else if (command === "href") {
           flush();
           const address = raw(group()).replaceAll("\\#", "#").replaceAll("\\%", "%");
@@ -361,6 +412,7 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
     if (out[0]?.type === "text") out[0].value = out[0].value.replace(/^ /, "");
     return out;
   }
+  const verbatimPiece = (i) => verbatimPieces[i].value;
   const tidy = (content) => {
     const last = content.at(-1);
     if (last?.type === "text") last.value = last.value.replace(/ $/, "");
@@ -414,8 +466,33 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
     const open = range[0] + m.index + m[0].length - 1;
     return words([open + 1, closing(text, open) - 1]);
   }
+  /** Reads a figure, listing or panel. Its captions and labels are collected, not placed. */
+  function readFloat(body, state) {
+    const outer = float;
+    float = { ids: [], caption: [], panels: 0, ...state };
+    const content = within(body, blocks);
+    const read = float;
+    float = outer;
+    return { type: "float", name: read.name, number: read.number, letter: read.letter, ids: read.ids, caption: read.caption, body: content };
+  }
+  /** \caption, \subcaption or \captionof, inside a float. */
+  function captioned(command, where) {
+    if (command === "captionof") {
+      const kind = raw(group());
+      float.name = FLOATS[kind] ?? fail(`\\captionof{${kind}} is not supported`, where);
+      float.number = next(kind);
+    } else if (!float) fail(`\\${command} outside a figure or listing`, where);
+    else if (command === "subcaption") {
+      const parent = float.parent ?? fail("\\subcaption needs a minipage inside a figure or listing", where);
+      float.letter = String.fromCharCode(97 + parent.panels++);
+      float.number = `${parent.number}${float.letter}`;
+    }
+    float.caption = words(group());
+  }
+
   function figure(body, where) {
     const number = next("figure");
+    if (text.slice(...body).includes("\\begin{minipage}")) return readFloat(body, { name: "Figure", number });
     const panels = [];
     let rest = text.slice(...body);
     within(body, () => {
@@ -523,6 +600,21 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
       optional();
       return figure(environment(name), where);
     }
+    if (name === "listing") {
+      optional();
+      return readFloat(environment(name), { name: "Code", number: next("listing") });
+    }
+    if (name === "minipage") {
+      optional();
+      group();
+      return { ...readFloat(environment(name), { parent: float }), panel: true };
+    }
+    if (name === "algorithm") {
+      environment(name);
+      // Set by LaTeX itself, like a drawing
+      const code = source.slice(where, pos).replace(/^\\begin\{algorithm\}(\[[^\]]*\])?/, "\\begin{algorithm}[H]");
+      return { type: "figure", panels: [draw(`\\begin{tikzpicture}\\node{\\begin{minipage}{6cm}${code}\\end{minipage}};\\end{tikzpicture}`)] };
+    }
     if (BOXES.includes(name)) {
       const numbered = NUMBERED[name];
       let title = null;
@@ -545,14 +637,16 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
     if (name === "Exercise") {
       const range = optional();
       const number = next("Exercise");
-      const label = range && /label=\{([^}]*)\}/.exec(raw(range))?.[1];
-      const exercise = { type: "exercise", number, ids: label ? [define(label, number, where)] : [], questions: questions(environment(name)) };
+      const label = range && /label=\{?([^,}]*)\}?/.exec(raw(range))?.[1];
+      const ids = label ? [define(label, number, where)] : [];
+      for (skipSpace(); accept("\\label"); skipSpace()) ids.push(define(raw(group()), number, where));
+      const exercise = { type: "exercise", number, ids, questions: questions(environment(name)) };
       exercises.push(exercise);
       return exercise;
     }
     if (name === "Answer") {
       const range = optional();
-      const label = range && /ref=\{([^}]*)\}/.exec(raw(range))?.[1];
+      const label = range && /ref=\{?([^,}]*)\}?/.exec(raw(range))?.[1];
       const exercise = exercises.find((e) => e.ids.includes(label)) ?? fail(`no exercise is labelled ${label}`, where);
       const answers = questions(environment(name));
       if (answers.length !== exercise.questions.length) {
@@ -564,17 +658,62 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
     return fail(`the environment ${name} is not supported in the web notes yet`, where);
   }
 
+  /** Minipages that follow each other stand side by side. */
+  function sideBySide(list) {
+    const out = [];
+    let row = null;
+    for (const item of list) {
+      if (!item.panel) {
+        row = null;
+        out.push(item);
+        continue;
+      }
+      delete item.panel;
+      if (!row) out.push((row = { type: "columns", items: [] }));
+      row.items.push(item);
+    }
+    return out;
+  }
+
   /** Reads everything up to the end of the current range. */
   function blocks() {
     const out = [];
     const startsHeading = (h) => ["{", "*{", "["].some((next) => at(`\\${h}${next}`));
     const paragraphEnd = () =>
-      at("\\[") || at("\\begin{") || at("\\par") || HEADINGS.some(startsHeading) ||
+      at("\\[") || at("\\begin{") || at("\\par") || verbatimPieces[held(text[pos])]?.block ||
+      ["\\caption", "\\subcaption", "\\resizebox"].some(at) || HEADINGS.some(startsHeading) ||
       (text[pos] === "\n" && /^\n[ \t]*\n/.test(text.slice(pos, pos + 200)));
     for (skipSpace(); pos < end; skipSpace()) {
       const where = pos;
       const heading = HEADINGS.find(startsHeading);
-      if (heading) {
+      const caption = /^\\(captionof|subcaption|caption)(?![a-zA-Z])/.exec(text.slice(pos, pos + 12))?.[1];
+      if (verbatimPieces[held(text[pos])]?.block) {
+        const { language, value } = verbatimPieces[held(text[pos++])];
+        out.push({ type: "code", language, value });
+      } else if (caption === "captionof" && !float) {
+        // A caption for what stands just above it, as under a listing inside a box
+        pos += caption.length + 1;
+        float = { ids: [], caption: [] };
+        captioned(caption, where);
+        const { name, number, ids, caption: words } = float;
+        float = null;
+        const above = out.pop() ?? fail("\\captionof needs something above it", where);
+        out.push({ type: "float", name, number, ids, caption: words, body: [above] });
+        for (skipSpace(); accept("\\label"); skipSpace()) ids.push(define(raw(group()), number, where));
+      } else if (caption) {
+        pos += caption.length + 1;
+        captioned(caption, where);
+      } else if (float && accept("\\label")) {
+        const label = raw(group());
+        float.ids.push(define(label, float.number ?? fail(`${label} comes before its caption`, where), where));
+      } else if (accept("\\resizebox")) {
+        group();
+        group();
+        out.push(...within(group(), blocks));
+      } else if (/^\\(noindent|hfill|medskip|centering|footnotesize)(?![a-zA-Z])/.test(text.slice(pos, pos + 15))) {
+        pos += /^\\[a-zA-Z]+/.exec(text.slice(pos, pos + 15))[0].length;
+      } else if (accept("\\vspace")) group();
+      else if (heading) {
         pos += heading.length + 1;
         const level = HEADINGS.indexOf(heading) + 1;
         if (accept("*")) {
@@ -589,7 +728,8 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
         const number = [chapter, ...HEADINGS.slice(0, level).map((h) => counters[h])].join(".");
         skipSpace();
         const ids = [];
-        for (; accept("\\label"); skipSpace()) ids.push(define(raw(group()), number, where));
+        // A label on an unnumbered heading gets the number above it, as in LaTeX
+        for (; accept("\\label"); skipSpace()) ids.push(define(raw(group()), number.split(".").slice(0, 3).join("."), where));
         const id = ids[0] ?? `sec:${number}`;
         // scrbook numbers sections and subsections only
         const item = { type: "heading", level, number: level < 3 ? number : undefined, ids: ids.length ? ids : [id], content: title };
@@ -611,7 +751,7 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
         else if (pos === where) fail(`unexpected ${text.slice(pos, pos + 20)}`);
       }
     }
-    return out;
+    return sideBySide(out);
   }
 
   skipSpace();
@@ -629,7 +769,7 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
     }
   };
   settle(body);
-  return { chapter: { number: chapter, title, ids, contents, body }, drawings };
+  return { chapter: { number: chapter, title, ids, contents, body, ...(footnotes.length ? { footnotes } : {}) }, drawings };
 }
 
 // ---- LaTeX: drawings and numbers ----
@@ -644,6 +784,11 @@ export function readLabels(aux) {
     labels[m[1]] = box ? box[1] : m[2].replace(/\\[a-zA-Z@]+ ?|[{}()]/g, "").trim();
   }
   return labels;
+}
+
+/** Label -> what it numbers, as cleveref records it. */
+export function readKinds(aux) {
+  return Object.fromEntries([...aux.matchAll(/^\\newlabel\{([^}]*)@cref\}\{\{\[(\w+)\]/gm)].map((m) => [m[1], m[2]]));
 }
 
 /** The files a book includes, in order. */
@@ -668,7 +813,8 @@ function locate(dir, main, number) {
 
 /** With `result`, errors LaTeX can get past are accepted as long as it wrote that file. */
 async function latex(cwd, args, what, result) {
-  const options = ["-interaction=nonstopmode", "-file-line-error", ...(result ? [] : ["-halt-on-error"])];
+  // minted runs Pygments to colour code
+  const options = ["-shell-escape", "-interaction=nonstopmode", "-file-line-error", ...(result ? [] : ["-halt-on-error"])];
   try {
     await run("pdflatex", [...options, ...args], { cwd, maxBuffer: 1 << 28, timeout: 180_000 });
   } catch (e) {
@@ -711,12 +857,13 @@ export async function updateWebNotes({ name, dir, info }) {
       await latex(book, ["-draftmode", mainFile], "compile the notes", mainFile.replace(/\.tex$/, ".aux"));
       const aux = readdirSync(book).filter((f) => f.endsWith(".aux")).map((f) => readFileSync(join(book, f), "utf8")).join("\n");
       const labels = readLabels(aux);
+      const kinds = readKinds(aux);
       mkdirSync(join(dir, "web"), { recursive: true });
 
       for (const n of stale) {
         const { file, source, from, to } = locate(notes, main, n);
         const { chapter, drawings } = parseChapter(source, {
-          file: `${name}/notes/${file}`, chapter: n, from, to, macros: readMacros(preamble), labels,
+          file: `${name}/notes/${file}`, chapter: n, from, to, macros: readMacros(preamble), labels, kinds,
         });
         const art = join(work, `art-${n}`);
         cpSync(book, art, { recursive: true });

@@ -46,8 +46,14 @@ export function InlineText({ content }: { content: ReadonlyArray<Inline> }) {
         return <strong key={i}><InlineText content={c.content} /></strong>;
       case "warn":
         return <span key={i} className="warn"><InlineText content={c.content} /></span>;
-      case "ref":
-        return <Reference key={i} to={c.to} chapter={c.chapter} content={c.content} />;
+      case "code":
+        return <code key={i}><InlineText content={c.content} /></code>;
+      case "anchor":
+        return <span key={i} id={c.id} className="anchor" />;
+      case "ref": {
+        const link = <Reference key={i} to={c.to} chapter={c.chapter} content={c.content} />;
+        return c.note ? <sup key={i}>{link}</sup> : link;
+      }
       case "link":
         return (
           <a key={i} href={c.href} className="link" {...newTab(c.href)}>
@@ -62,6 +68,7 @@ export function RichText({ blocks }: { blocks: ReadonlyArray<Block> }) {
   return blocks.map((b, i) => {
     if (b.type === "paragraph") return <p key={i}><InlineText content={b.content} /></p>;
     if (b.type === "math") return <MathTex key={i} latex={b.value} display />;
+    if (b.type === "code") return <pre key={i} className="code" data-output={b.language === "text" || undefined}><code>{b.value}</code></pre>;
     return (
       <ol key={i} className="question-list" data-list={b.type}>
         {b.items.map((item, k) => (

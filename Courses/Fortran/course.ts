@@ -1,0 +1,90 @@
+import type { CourseInfo } from "../../src/studio/types";
+
+export default {
+  id: "fortran-2018", // part of the web address and of students' saved work: never change it
+  code: "PHYS · Computational",
+  level: "B.Sc. (Hons.) / M.Sc.",
+  title: "Computational Physics",
+  subtitle: "With Fortran",
+
+  reading: [
+    {
+      file: "fortran.pdf",
+      title: "Computational Physics",
+      subtitle: "With Fortran 2018. Units 1–5 so far: why we compute, the anatomy of a program, branching, loops, and arrays. More units will follow.",
+      web: [1, 2, 3, 4, 5], // chapters that are web pages too
+    },
+  ],
+
+  references: [
+    {
+      id: "metcalf",
+      short: "Metcalf, Reid, Cohen and Bader",
+      authors: "M. Metcalf, J. Reid, M. Cohen and R. Bader",
+      title: "Modern Fortran Explained: Incorporating Fortran 2018",
+      edition: "Oxford University Press, 2018",
+      note: "The standard reference for the language, written by members of the standards committee.",
+      caution: "a reference more than a first course. Read the notes first, then look things up here.",
+    },
+    {
+      id: "higham",
+      short: "Higham",
+      authors: "N. J. Higham",
+      title: "Accuracy and Stability of Numerical Algorithms",
+      edition: "2nd edition, SIAM, 2002",
+      note: "Rounding errors, and how to keep them from spoiling a result. The notes follow its conventions for the unit roundoff.",
+      caution: "written for numerical analysts, and demanding for a first reading.",
+    },
+  ],
+
+  units: [
+    {
+      id: "why-computation",
+      number: "Unit 1",
+      title: "Why Computational Physics? Silicon, Languages and Algorithms",
+      summary:
+        "Why simulation is the third pillar of physics, why a compiled language, how a program becomes a binary, how the hardware stores integers and moves data, and how to plan an algorithm before typing it.",
+      chapter: 1,
+      furtherStudy: [{ book: "metcalf", where: "Ch. 1" }],
+    },
+    {
+      id: "program-anatomy",
+      number: "Unit 2",
+      title: "The Anatomy of a Fortran Program",
+      summary:
+        "A first program, variables, input and output, arithmetic and the built-in functions, then portable kinds, IEEE 754 rounding and derived types.",
+      chapter: 2,
+      furtherStudy: [
+        { book: "metcalf", where: "Ch. 2–3" },
+        { book: "higham", where: "Ch. 1–2" },
+      ],
+    },
+    {
+      id: "branching",
+      number: "Unit 3",
+      title: "Branching: Programs That Choose",
+      summary:
+        "Conditions, choosing one path or many with if and select case, decisions inside decisions, turning away bad input, and testing every path of a program.",
+      chapter: 3,
+      furtherStudy: [{ book: "metcalf", where: "Ch. 4" }],
+    },
+    {
+      id: "loops",
+      number: "Unit 4",
+      title: "Loops: Programs That Repeat",
+      summary:
+        "Counting with do, adding up, repeating while something is true, leaving a loop early, loops inside loops, and letting time run step by step.",
+      chapter: 4,
+      furtherStudy: [{ book: "metcalf", where: "Ch. 4" }],
+    },
+    {
+      id: "arrays",
+      number: "Unit 5",
+      title: "Arrays: Many Numbers, One Name",
+      summary:
+        "Lists and tables in one variable, calculating with all of it at once, heat along a rod, matrices, arrays that grow, picking out elements, and lists of bodies.",
+      chapter: 5,
+      furtherStudy: [{ book: "metcalf", where: "Ch. 7" }],
+    },
+  ],
+} satisfies CourseInfo;

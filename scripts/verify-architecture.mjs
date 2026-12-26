@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { checkSource } from "./architecture-rules.mjs";
 import { checkCourses, updateChapters, updatePdfs } from "./courses.mjs";
+import { parseQuestions } from "./questions.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), "utf8");
@@ -23,6 +24,21 @@ function publishedNotes() {
   }
 }
 
+/** Practice questions, read as the site reads them, so that a broken formula stops the check. */
+function questionErrors() {
+  return readdirSync(new URL("Courses/", root), { recursive: true })
+    .map((f) => `Courses/${String(f).replaceAll("\\", "/")}`)
+    .filter((f) => /^Courses\/[^/]+\/pc_[^/]*\.tex$/.test(f))
+    .flatMap((f) => {
+      try {
+        parseQuestions(read(f), f);
+        return [];
+      } catch (error) {
+        return [error.message];
+      }
+    });
+}
+
 // The ids of every course and lab: the shared code may not mention any of them
 const contentIds = files
   .filter((f) => /^Courses\/.*\/(course|demo_[^/]*)\.ts$/.test(f))
@@ -32,7 +48,7 @@ for (const f of await updatePdfs()) console.log(`Updated ${f} from notes/`);
 const chapters = await updateChapters();
 for (const f of chapters.updated) console.log(`Made ${f} from notes/`);
 const courses = await checkCourses();
-const problems = [...publishedNotes(), ...chapters.errors, ...courses.errors, ...files.flatMap((f) => checkSource(f, read(f), contentIds))];
+const problems = [...publishedNotes(), ...chapters.errors, ...courses.errors, ...questionErrors(), ...files.flatMap((f) => checkSource(f, read(f), contentIds))];
 
 for (const w of courses.warnings) console.warn(`Note: ${w}`);
 if (problems.length > 0) {

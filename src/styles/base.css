@@ -56,3 +56,11 @@ sub { font-size: var(--text-sub); line-height: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+/* Code, in the notes and in practice questions */
+:is(.chapter, .question) code { font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+:is(.chapter, .question) pre { overflow-x: auto; padding: var(--s3) var(--s4); border-radius: var(--radius-card); background: var(--surface); line-height: 1.5; }
+:is(.chapter, .question) pre code { font-size: var(--text-label); overflow-wrap: normal; }
+:is(.chapter, .question) pre[data-output] { border-left: 3px solid var(--line); border-radius: 0; background: none; }
+:is(.chapter .box, .question-list[data-list="steps"]) pre:not([data-output]) { background: var(--surface-strong); }
+.question * + pre, .question pre + * { margin-top: var(--s3); }

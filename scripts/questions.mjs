@@ -2,6 +2,7 @@
 //
 // The files use a small, strict part of LaTeX. Anything else stops the build with the file
 // and line, so a mistake can never reach students as raw code.
+import { held, holdVerbatim } from "./verbatim.mjs";
 import { readFileSync } from "node:fs";
 import katex from "katex";
 
@@ -17,8 +18,10 @@ export const typography = (text) =>
 
 export function parseQuestions(source, file = "questions") {
   let pos = 0;
+  const verbatim = holdVerbatim(source);
+  const piece = (c) => verbatim.pieces[held(c ?? " ")];
   // Blank out comments but keep positions, so line numbers in errors stay right
-  const text = source.replace(/(^|[^\\])%.*$/gm, (m, before) => before + " ".repeat(m.length - before.length));
+  const text = verbatim.text.replace(/(^|[^\\])%.*$/gm, (m, before) => before + " ".repeat(m.length - before.length));
 
   const fail = (message, at = pos) => {
     throw new Error(`${file}:${text.slice(0, at).split("\n").length}: ${message}`);
@@ -51,17 +54,22 @@ export function parseQuestions(source, file = "questions") {
   }
 
   /** Reads running text until `stop` says so. */
-  function inline(stop) {
+  function inline(stop, typewriter = false) {
     const out = [];
     let run = "";
     const flush = () => {
-      const value = typography(run);
+      const plain = run.replaceAll("\u0003", "");
+      // Typewriter text keeps its -- and quotes as typed
+      const value = typewriter ? plain.replace(/\s+/g, " ") : typography(plain);
       if (value) out.push({ type: "text", value });
       run = "";
     };
     while (pos < text.length && !stop()) {
       const at = pos;
-      if (accept("$")) {
+      if (piece(text[pos])) {
+        flush();
+        out.push({ type: "code", content: [{ type: "text", value: piece(text[pos++]).value }] });
+      } else if (accept("$")) {
         const end = text.indexOf("$", pos);
         if (end < 0) fail("missing closing $", at);
         flush();
@@ -80,6 +88,10 @@ export function parseQuestions(source, file = "questions") {
           pos += command.length + 1;
           flush();
           out.push({ type: command === "emph" ? "em" : "strong", content: nested(braced()) });
+        } else if (command === "texttt") {
+          pos += command.length + 1;
+          flush();
+          out.push({ type: "code", content: nested(braced(), true) });
         } else if (command === "href") {
           pos += 5;
           const href = braced();
@@ -94,11 +106,11 @@ export function parseQuestions(source, file = "questions") {
     return out;
   }
 
-  function nested(fragment) {
+  function nested(fragment, typewriter) {
     const outer = pos;
     pos = outer - fragment.length - 1;
     const end = outer - 1;
-    const content = inline(() => pos >= end);
+    const content = inline(() => pos >= end, typewriter);
     pos = outer;
     return content;
   }
@@ -119,7 +131,10 @@ export function parseQuestions(source, file = "questions") {
       if (pos >= text.length) fail(`expected ${ends[0]}`);
       const at = pos;
       const list = LISTS.find((l) => accept(`\\begin{${l}}`));
-      if (list) {
+      if (piece(text[pos])?.block) {
+        const { language, value } = piece(text[pos++]);
+        out.push({ type: "code", language, value });
+      } else if (list) {
         const items = [];
         const close = `\\end{${list}}`;
         for (skipSpace(); !accept(close); skipSpace()) {
@@ -135,7 +150,7 @@ export function parseQuestions(source, file = "questions") {
         pos = end + 2;
       } else {
         const breaks = () =>
-          atEnd() || text.startsWith("\\[", pos) || text.startsWith("\\begin{", pos) || /^\n\s*\n/.test(text.slice(pos, pos + 80));
+          atEnd() || piece(text[pos])?.block || text.startsWith("\\[", pos) || text.startsWith("\\begin{", pos) || /^\n\s*\n/.test(text.slice(pos, pos + 80));
         const content = trimEnds(inline(breaks));
         if (content.length) out.push({ type: "paragraph", content });
         else if (pos === at) fail(`unexpected ${text.slice(pos, pos + 20)}`);

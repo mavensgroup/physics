@@ -242,14 +242,17 @@ export function defineLab<P extends ParamRecord, S>(lab: MechanicsLab<P, S>): An
 
 export type Inline =
   | { type: "text" | "math"; value: string }
-  | { type: "em" | "strong" | "warn"; content: ReadonlyArray<Inline> }
-  /** A numbered reference. `chapter` is set when it leads out of the page it is on. */
-  | { type: "ref"; to: string; chapter?: number; content: ReadonlyArray<Inline> }
+  | { type: "em" | "strong" | "warn" | "code"; content: ReadonlyArray<Inline> }
+  /** A place a reference leads to, inside a line of text. */
+  | { type: "anchor"; id: string }
+  /** A numbered reference. `chapter` is set when it leads out of the page it is on; `note` for a footnote. */
+  | { type: "ref"; to: string; chapter?: number; note?: boolean; content: ReadonlyArray<Inline> }
   | { type: "link"; href: string; content: ReadonlyArray<Inline> };
 
 export type Block =
   | { type: "paragraph"; content: ReadonlyArray<Inline> }
   | { type: "math"; value: string }
+  | { type: "code"; language: string; value: string }
   | { type: "parts" | "choices" | "steps"; items: ReadonlyArray<ReadonlyArray<Block>> };
 
 export interface Question {
@@ -301,7 +304,12 @@ export type NotesBlock =
   | ({ type: "box"; kind: string; name?: string; title: Text | null; body: ReadonlyArray<NotesBlock> } & Labelled)
   | ({ type: "figure"; caption?: Text; panels: ReadonlyArray<NotesPanel> } & Labelled)
   | ({ type: "table"; caption?: Text; head: ReadonlyArray<ReadonlyArray<Text>>; rows: ReadonlyArray<ReadonlyArray<Text>> } & Labelled)
-  | ({ type: "exercise"; questions: ReadonlyArray<NotesQuestion> } & Labelled);
+  | ({ type: "exercise"; questions: ReadonlyArray<NotesQuestion> } & Labelled)
+  | { type: "code"; language: string; value: string }
+  /** Panels that stand side by side on a wide screen. */
+  | { type: "columns"; items: ReadonlyArray<NotesBlock> }
+  /** A figure, listing or panel of one, with its caption under it. */
+  | ({ type: "float"; name?: string; letter?: string; caption: Text; body: ReadonlyArray<NotesBlock> } & Labelled);
 
 export interface NotesChapter {
   number: number;
@@ -309,6 +317,7 @@ export interface NotesChapter {
   ids: ReadonlyArray<string>;
   contents: ReadonlyArray<{ id: string; level: number; number: string; content: Text }>;
   body: ReadonlyArray<NotesBlock>;
+  footnotes?: ReadonlyArray<Text>;
 }
 
 // ---- What you write in Courses/<course>/course.ts ----

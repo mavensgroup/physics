@@ -86,3 +86,13 @@ test("reads numbers from LaTeX's own files", () => {
   // The second label of a box: LaTeX writes the section's number, but links to the box
   assert.deepEqual(readLabels("\\newlabel{ex:b}{{2.5.2}{32}{T}{tcb@cnt@exemple.2.12}{}}"), { "ex:b": "2.12" });
 });
+
+test("keeps code as typed, and numbers listings and their panels", () => {
+  const listing = "\\begin{listing}\\begin{minipage}{.5\\textwidth}\\begin{minted}{fortran}\n  x = a%b  ! {$\n\\end{minted}\\subcaption{One}\\label{a}\\end{minipage}\\caption{Both}\\label{b}\\end{listing}";
+  const [float, p] = blocks(`${listing}\n\\Cref{a} uses \\mnt{a%b} and \\texttt{--help}.`, { kinds: { a: "sublisting" }, labels: { a: "1.1a", b: "1.1" } });
+  assert.equal(float.number, "1.1");
+  assert.equal(float.body[0].items[0].body[0].value, "x = a%b  ! {$");
+  assert.equal(float.body[0].items[0].number, "1.1a");
+  assert.equal(p.content[0].value, "Code\u00a0");
+  assert.deepEqual(p.content.filter((c) => c.type === "code").map((c) => c.content[0].value), ["a%b", "--help"]);
+});

@@ -1,0 +1,143 @@
+% Practice questions for unit 1. The format is explained in Courses/README.md.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{Which property is missing?}
+For each set of instructions, name the property of an algorithm that it lacks.
+\begin{parts}
+\item ``Set $x$ to $1$. While $x > 0$, add $1$ to $x$.''
+\item ``Integrate the motion with a small enough time step.''
+\item ``Compute the mean of the readings and stop.''
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Finiteness: in mathematics $x$ stays positive for ever. On a computer the loop may end, when the number overflows or stops changing, but not because the method said so.
+\item Definiteness: ``small enough'' can be read in many ways. State the step, or a test for choosing it.
+\item Output: the mean is found but never reported. It does not say where the readings come from either, so the input is missing too.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Two's complement by hand}
+Write $+13$ and $-13$ in $8$-bit two's complement and add the two bit strings, dropping the ninth bit. What do \texttt{01111111} and \texttt{10000000} stand for?
+\begin{answer}
+$+13$ is \texttt{00001101} and $-13$ is \texttt{11110011}. Their sum is \texttt{1\,00000000}, and dropping the ninth bit leaves zero. \texttt{01111111} is $127$ and \texttt{10000000} is $-128$.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The loop that would not stop}
+To step a variable from $1$ down to $0$ in tenths, an AI writes:
+\begin{steps}
+\item Start with $x \leftarrow 1.0$.
+\item While $x \ne 0$, set $x \leftarrow x - 0.1$.
+\item Since $1.0 - 10 \times 0.1 = 0$, the loop runs exactly ten times.
+\end{steps}
+Find the invalid step, say what a computer does, and repair the algorithm.
+\begin{answer}
+Step 3 is wrong. It is true of exact numbers, but $0.1$ has no exact binary form, so after ten subtractions $x$ is very small and not zero. The test $x \ne 0$ stays true and $x$ goes on into the negative numbers.
+
+\emph{Test:} print $x$ at each pass and watch it go past zero.
+
+\emph{Repair:} count with a whole number. For $i \leftarrow 10$ down to $0$, set $x \leftarrow i/10$. Then the number of passes does not depend on rounding.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The largest of three cold days}
+To find the highest of three temperatures $a$, $b$, $c$, an AI writes:
+\begin{steps}
+\item Set $m \leftarrow 0$.
+\item If $a > m$, set $m \leftarrow a$. Do the same for $b$ and then for $c$.
+\item Output $m$. It was compared with all three, so it is the largest.
+\end{steps}
+Find the invalid step, give an input that exposes it, and repair it.
+\begin{answer}
+Step 1 is the fault, and step 3 does not notice it: $m$ is also compared with a value that is not a temperature.
+
+\emph{Test:} for $-5, -2, -9$ the output is $0$, which is not one of the readings.
+
+\emph{Repair:} start with $m \leftarrow a$.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{The sum of the digits}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Design an algorithm that adds the digits of a positive whole number, so that $4072$ gives $13$. Write the pseudocode, draw the flowchart, and trace it by hand before writing any program. The remainder on division by $10$ and whole-number division will help.
+\begin{answer}
+Set $s \leftarrow 0$. While $n > 0$: add $n \bmod 10$ to $s$, then replace $n$ by the whole-number part of $n/10$. Output $s$.
+
+For $4072$ the pairs $(n, s)$ after each pass are $(407, 2)$, $(40, 9)$, $(4, 9)$ and $(0, 13)$. Test also $7$, $1000$ and $999$, which give $7$, $1$ and $27$.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Fibonacci meets the integer limit}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Run the \texttt{fibonacci\_watch} program of the notes and reproduce the negative number at $F(47)$. Then use \mnt{int64}, widen the output from \mnt{i12} to \mnt{i20}, and go up to $i = 95$. Where does the 64-bit integer fail, and why?
+\begin{answer}
+The first wrong value is at $i = 93$. $F_{92} = 7\,540\,113\,804\,746\,346\,429$ still fits, but $F_{93}$ is larger than $2^{63} - 1 \approx 9.22 \times 10^{18}$, the largest \mnt{int64} number.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Your own memory pyramid}
+\emph{This one needs only your own computer.}
+
+Find the sizes of its caches, with \texttt{lscpu} on Linux, \texttt{sysctl -a} on macOS or the Task Manager on Windows. How many \mnt{real64} numbers fit in one L1 data cache and in the L3 cache? For what size $N$ does an $N \times N$ matrix no longer fit in L3?
+\begin{answer}
+Each number takes $8$ bytes, so divide the size in bytes by $8$: a $32\,\mathrm{KiB}$ L1 cache holds $4096$ numbers. Some tools report the total over all cores, so check how many caches there are.
+
+A matrix outgrows an L3 cache of $S$ bytes when $N > \sqrt{S/8}$. For $S = 8\,\mathrm{MiB}$ that is $N = 1024$.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{The skydiver and the step size}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Run the skydiver program of the notes with $\Delta t = 0.5$, $0.05$ and $0.005\,\mathrm{s}$, and compare the speed at $15\,\mathrm{s}$ with the exact value $v_\text{term}\tanh(gt/v_\text{term})$. Then open a parachute at $t = 10\,\mathrm{s}$, raising $c_d$ from $0.25$ to $6.0\,\mathrm{kg/m}$, and find the new final speed.
+\begin{answer}
+The exact value is $53.77\,\mathrm{m/s}$. The three step sizes give $53.93$, $53.79$ and $53.775\,\mathrm{m/s}$: the error falls roughly in proportion to $\Delta t$.
+
+With the parachute the speed settles at $\sqrt{mg/c_d} = 11.07\,\mathrm{m/s}$. Remember to change the number of steps when you change $\Delta t$.
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{A loop that jumps}
+What is printed? Set $s \leftarrow 0$ and $i \leftarrow 1$. While $i \le 10$: $s \leftarrow s + i$, then $i \leftarrow i + 3$. Print $s$.
+\begin{choices}
+\item $12$
+\item $22$
+\item $35$
+\item $55$
+\end{choices}
+\begin{answer}
+\textbf{(b)}. The values of $i$ are $1, 4, 7, 10$, with sum $22$. The value $10$ is included because the test is $\le$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Halving down}
+Set $n \leftarrow 100$ and $k \leftarrow 0$. While $n > 1$: replace $n$ by the whole-number part of $n/2$, and add $1$ to $k$. What is $k$ at the end?
+\begin{answer}
+\textbf{6}. $n$ goes $50, 25, 12, 6, 3, 1$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{An old algorithm}
+Trace this for $a = 252$, $b = 105$. While $b \ne 0$: set $r \leftarrow a \bmod b$, then $a \leftarrow b$, then $b \leftarrow r$. Output $a$. How many passes are made?
+\begin{answer}
+The pairs $(a, b)$ are $(105, 42)$, $(42, 21)$ and $(21, 0)$. The output is \textbf{21}, after \textbf{3} passes. This is Euclid's method for the greatest common divisor.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{How busy is the processor?}
+A core can do $32 \times 10^{9}$ floating-point operations per second. Main memory delivers at most $2 \times 10^{9}$ \mnt{real64} numbers per second. A long loop computes $z_i = a x_i + y_i$, moving three numbers to or from memory and doing two operations for each $i$. About what fraction of the peak speed is reached?
+\begin{choices}
+\item $4\%$
+\item $12\%$
+\item $50\%$
+\item $100\%$
+\end{choices}
+\begin{answer}
+\textbf{(a)}. Memory allows $2 \times 10^{9}/3$ values of $i$ per second, hence $1.33 \times 10^{9}$ operations, about $4\%$ of the peak. The rest of the time the core waits.
+\end{answer}
+\end{question}
+\end{questions}
