@@ -39,7 +39,8 @@ The words after the number (`_kepler-orbits`) are only for you.
 |---|---|
 | Edit a question | Open `pc_u2.tex` |
 | Add questions to a unit | Create `pc_u3.tex` |
-| Add a demo | Create `demo_u2-4_any-name.ts`, starting from a copy of another one. Give it a new `id` |
+| Add a demo | Create `demo_u2-4_any-name.ts`. [DEMO_GUIDE.md](DEMO_GUIDE.md) explains everything, with a working example |
+| Change the books | Open `course.ts`: `references` for the course, `furtherStudy` for a unit |
 | Change a title or summary | Open `course.ts` |
 | Update the notes | Compile in `notes/`. `npm run dev` and `npm run check` copy the new PDF here |
 | Make a chapter a web page too | Add its number to `web: [1, 2, 3, 4, 5, 6]` in `course.ts`, then run `npm run check` |
@@ -57,6 +58,34 @@ git add -A && git commit -m "What changed" && git push     # publish
 a backup of it. Never run `git clean -x` here: it would delete your notes.
 
 **Never change an `id`** after students have started. It is part of the web address and of their saved work.
+
+## References and further study
+
+Every course lists its books once in `course.ts`, and every unit says where to read more. The site shows the list under
+**References**, and a **Further study** line under each unit and at the end of its chapters.
+
+```ts
+references: [
+  {
+    id: "goldstein",
+    short: "Goldstein",                  // how units name it
+    authors: "H. Goldstein, C. Poole and J. Safko",
+    title: "Classical Mechanics",
+    edition: "3rd edition, Addison-Wesley, 2002",
+    note: "What it is good for.",
+    caution: "who should wait before using it, and why.",   // only if needed
+  },
+],
+units: [
+  { /* ... */ furtherStudy: [{ book: "goldstein", where: "Ch. 4–5" }] },
+],
+```
+
+- **Choose the one to three books that suit the unit best,** the best one first. Don't list every book everywhere.
+- **Take chapter numbers from the book itself,** and give the edition: they change between editions.
+- **Warn students** about a book that is too hard as a first one.
+- `npm run check` reminds you of a course without references or a unit without further study, and stops if a unit names a
+  book that isn't listed.
 
 ## Chapters as web pages
 
@@ -173,6 +202,8 @@ The level and style are those of CSIR-NET, GATE, JEST, TIFR and IIT-JAM: short, 
 
 ## 6. Demos and workbenches
 
+How to build one, with a working example and a test script: **[DEMO_GUIDE.md](DEMO_GUIDE.md)**.
+
 **A demo contains physics only.** It never sets a colour, a size or a layout, and never gets a page of its own. If it
 looks wrong, fix the shared template, never the demo.
 
@@ -220,7 +251,7 @@ publishing:
 
 ## 9. Checklist for a new unit
 
-- [ ] The unit is in `course.ts`, with its chapter
+- [ ] The unit is in `course.ts`, with its chapter and its further study
 - [ ] Ideas tested in past papers are listed, and compared with the notes
 - [ ] *Test yourself* has at least one conceptual, one audit and one lab question
 - [ ] *Exam practice* has about five to ten original questions of mixed types

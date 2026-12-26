@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { backToCourseHref, notesHref, questionsHref, settle } from "../../routing";
 import { GlobalBar, PageBar, PAGE_TITLE_ID } from "../Chrome";
 import { InlineText, ReferenceContext } from "../questions/RichText";
+import { FurtherStudy } from "../References";
 import type { CourseManifest, NotesChapter } from "../types";
 import { Button, ButtonLink } from "../ui/Button";
 import { NotesBlocks } from "./NotesBlocks";
@@ -96,6 +97,7 @@ export function NotesPage({
                 </p>
               </header>
               <NotesBlocks blocks={chapter.body} images={course.chapterImages} />
+              {unit && <FurtherStudy course={course} unit={unit} />}
               <footer>
                 {course.chapters.has(number + 1) && <ButtonLink variant="filled" href={notesHref(course.id, number + 1)}>Chapter {number + 1}</ButtonLink>}
                 {unit?.loadQuestions && <ButtonLink href={questionsHref(course.id, unit.id)}>Practice questions</ButtonLink>}

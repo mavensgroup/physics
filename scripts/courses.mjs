@@ -51,7 +51,14 @@ export function checkCourse(folder, files, info) {
   for (const n of info.reading.flatMap((r) => r.web ?? [])) {
     if (!(`web/chapter-${n}.json` in files)) wrong("course.ts", `lists chapter ${n} as a web page, but it has not been made from notes/ yet`);
   }
+  const books = (info.references ?? []).map((r) => r.id);
+  if (new Set(books).size !== books.length) wrong("course.ts", "two references have the same id");
+  if (books.length === 0) warnings.push(`${folder}/course.ts: has no references yet. List the course's books, and give each unit its further study`);
   for (const u of info.units) {
+    for (const { book } of u.furtherStudy ?? []) {
+      if (!books.includes(book)) wrong("course.ts", `"${u.title}" sends students to "${book}", which is not under references`);
+    }
+    if (books.length > 0 && !u.furtherStudy?.length) warnings.push(`${folder}/course.ts: "${u.title}" has no further study`);
     if (u.chapter && info.reading.length === 0) wrong("course.ts", `"${u.title}" names a chapter, but there is no PDF`);
     for (const key of u.alsoShow ?? []) {
       if (!demos.has(key)) wrong("course.ts", `"${u.title}" also shows ${key}, but there is no demo_${key} file`);

@@ -7,6 +7,7 @@ Unified, static multi-course hub for **Dr. Rudra Banerjee (Department of Physics
 ```text
 course-hub/
 ├── Courses/          Everything you write: notes, demos, questions. Start with Courses/README.md
+│                     (DEMO_GUIDE.md there explains how to build a demo; AGENTS.md here is for AI assistants)
 ├── src/              The site itself. You rarely need to open this
 │   ├── courses.ts    Builds each course from its folder, using the file names
 │   ├── physics/      Integrators and rotations shared by the demos

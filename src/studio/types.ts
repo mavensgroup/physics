@@ -313,6 +313,21 @@ export interface NotesChapter {
 
 // ---- What you write in Courses/<course>/course.ts ----
 
+/** A book students can go on to. List it once; units point to it by `id`. */
+export interface Reference {
+  id: string;
+  /** How units name it: "Goldstein". */
+  short: string;
+  authors: string;
+  title: string;
+  /** Edition, publisher and year, because chapter numbers depend on them. */
+  edition: string;
+  /** What the book is good for. */
+  note?: string;
+  /** Who should wait before using it, and why. */
+  caution?: string;
+}
+
 export interface UnitInfo {
   /** Web address of the unit's practice questions. Links in the notes use it, so keep it. */
   id: string;
@@ -321,6 +336,8 @@ export interface UnitInfo {
   summary: string;
   /** Chapter of the first PDF with this unit's notes, or a list of them: [5, 6]. */
   chapter?: number | ReadonlyArray<number>;
+  /** Where to read more: the books that suit this unit best, not every book. `where` is "Ch. 4–5". */
+  furtherStudy?: ReadonlyArray<{ book: string; where: string }>;
   /** Demos of other units to list here too, by number: "u2-3". */
   alsoShow?: ReadonlyArray<string>;
 }
@@ -333,6 +350,8 @@ export interface CourseInfo {
   subtitle: string;
   /** `web` lists the chapters of a PDF that are web pages too. */
   reading: ReadonlyArray<{ file: string; title: string; subtitle: string; web?: ReadonlyArray<number> }>;
+  /** The course's books, in the order you recommend them. */
+  references?: ReadonlyArray<Reference>;
   units: ReadonlyArray<UnitInfo>;
 }
 

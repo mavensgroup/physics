@@ -1,0 +1,16 @@
+# For AI assistants
+
+Read these before changing anything:
+
+- **[Courses/README.md](Courses/README.md)**: how the folders work, and the design principles for every course.
+- **[Courses/DEMO_GUIDE.md](Courses/DEMO_GUIDE.md)**: how to build a demo or workbench.
+
+The rules that matter most:
+
+1. Demos contain physics only. All visuals come from the shared template in `src/studio/`.
+2. Never edit the teaching text in `Courses/*/notes/*.tex` unless asked. That folder is private and ignored by git: never
+   add it by force, and never run `git clean -x`.
+3. Never edit `Courses/*/web/`. `npm run check` makes it from the notes.
+4. Never change an `id`. Web addresses and students' saved work depend on it.
+5. `npm run check` does not check physics. Compare with exact results yourself, and say honestly what you did not check.
+6. Pushing to `main` publishes the site at once.

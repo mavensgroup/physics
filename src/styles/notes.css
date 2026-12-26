@@ -18,6 +18,8 @@
 .chapter .kicker { color: var(--ink-muted); }
 .chapter > footer { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s8); }
 
+.chapter .further-study { margin-top: var(--s8); }
+
 /* Anything a link can lead to stops below the bar that stays in view */
 .chapter [id] { scroll-margin-top: 5.5rem; }
 .anchor { position: absolute; }

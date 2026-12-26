@@ -3,6 +3,7 @@ import { courseHref, homeHref, labHref, notesHref, questionsHref } from "../rout
 import { GlobalBar, PageBar, PageHeader } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
 import type { AnyMechanicsLab, CourseLabs, CourseManifest, SketchLayer } from "./types";
+import { FurtherStudy, References } from "./References";
 import { Typeset } from "./Typeset";
 import { Icon } from "./ui/Icon";
 
@@ -179,11 +180,14 @@ export function CoursePage({
                           </li>
                         )}
                       </ul>
+                      <FurtherStudy course={course} unit={u} />
                     </div>
                   </li>
                 ))}
               </ol>
             </section>
+
+            <References course={course} />
           </>
         )}
         {tab === "demos" && <LabGrid courseId={course.id} items={demos} completed={completed} />}

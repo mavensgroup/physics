@@ -32,8 +32,18 @@ test("checks what course.ts promises", () => {
   assert.match(errors(files(), null), /course\.ts: is missing/);
 });
 
+test("checks that every unit's further study is a listed book", () => {
+  const study = (book) => [{ book, where: "Ch. 1" }];
+  const course = (a, b) => info({ references: [{ id: "gold" }], units: [{ id: "a", title: "A", furtherStudy: a }, { id: "b", title: "B", furtherStudy: b }] });
+  assert.match(errors(files(), course(study("gold"), study("landau"))), /"B" sends students to "landau", which is not under references/);
+  assert.deepEqual(checkCourse("Courses/C", files(), course(study("gold"))).warnings, ['Courses/C/course.ts: "B" has no further study']);
+  assert.match(checkCourse("Courses/C", files(), info()).warnings.join(), /has no references yet/);
+});
+
 test("only warns about files the site does not use", () => {
-  const r = checkCourse("Courses/C", files("old.pdf", "todo.txt"), info());
+  const read = [{ book: "x", where: "Ch. 1" }];
+  const complete = info({ references: [{ id: "x" }], units: [{ id: "a", title: "A", furtherStudy: read }] });
+  const r = checkCourse("Courses/C", files("old.pdf", "todo.txt"), complete);
   assert.equal(r.errors.length, 0);
   assert.equal(r.warnings.length, 2);
 });
