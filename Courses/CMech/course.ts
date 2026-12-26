@@ -14,7 +14,7 @@ export default {
       file: "cmech.pdf",
       title: "Classical Mechanics Lecture Notes",
       subtitle: "Units 1–6 with worked examples, exercises, and answers at the back.",
-      web: [1, 2, 3], // chapters that are web pages too
+      web: [1, 2, 3, 4, 5, 6], // chapters that are web pages too
     },
   ],
 
@@ -59,7 +59,7 @@ export default {
       title: "Special Relativity",
       summary:
         "Galilean relativity and the ether, the Michelson–Morley experiment, Einstein's postulates, Lorentz transformations, and relativistic momentum and energy.",
-      chapter: 5,
+      chapter: [5, 6],
     },
   ],
 } satisfies CourseInfo;

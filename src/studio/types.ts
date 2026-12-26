@@ -319,10 +319,8 @@ export interface UnitInfo {
   number: string;
   title: string;
   summary: string;
-  /** Chapter of the first PDF where this unit's notes begin. */
-  chapter?: number;
-  /** Set only when that chapter covers part of the unit, to say which part. */
-  chapterTopic?: string;
+  /** Chapter of the first PDF with this unit's notes, or a list of them: [5, 6]. */
+  chapter?: number | ReadonlyArray<number>;
   /** Demos of other units to list here too, by number: "u2-3". */
   alsoShow?: ReadonlyArray<string>;
 }
@@ -340,7 +338,9 @@ export interface CourseInfo {
 
 // ---- What the site makes of the whole folder (src/courses.ts) ----
 
-export interface CourseUnit extends UnitInfo {
+export interface CourseUnit extends Omit<UnitInfo, "chapter"> {
+  /** Chapters of the notes that belong to this unit. */
+  chapters: ReadonlyArray<number>;
   loadQuestions?: () => Promise<QuestionSet>;
 }
 

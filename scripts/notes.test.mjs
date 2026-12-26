@@ -53,6 +53,13 @@ test("reads unnumbered headings, accents, and every drawing of a figure", () => 
   assert.equal(drawings.length, 3);
 });
 
+test("uses a heading's short title for the contents, and skips TeX's spacing", () => {
+  const { chapter } = read("\\section[Short]{A long title}\n\\par\\vskip 0pt plus 6\\baselineskip\\penalty-200\\vskip 0pt plus -6\\baselineskip\nText.");
+  assert.equal(chapter.contents[0].content[0].value, "Short");
+  assert.equal(chapter.body[0].content[0].value, "A long title");
+  assert.deepEqual(chapter.body.slice(1).map((b) => b.content[0].value), ["Text."]);
+});
+
 test("never leaves out part of a figure or table", () => {
   const drawing = "\\begin{tikzpicture}\\end{tikzpicture}";
   assert.throws(() => blocks(`\\begin{figure}${drawing} A remark.\\caption{C}\\end{figure}`), /would leave out: Aremark/);

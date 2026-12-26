@@ -65,7 +65,7 @@ export function NotesPage({
         : `${pdf}#nameddest=chapter.${other}`,
     [course, number, pdf],
   );
-  const unit = course.units.find((u) => u.chapter === number);
+  const unit = course.units.find((u) => u.chapters.includes(number));
 
   return (
     <>

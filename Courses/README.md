@@ -42,7 +42,7 @@ The words after the number (`_kepler-orbits`) are only for you.
 | Add a demo | Create `demo_u2-4_any-name.ts`, starting from a copy of another one. Give it a new `id` |
 | Change a title or summary | Open `course.ts` |
 | Update the notes | Compile in `notes/`. `npm run dev` and `npm run check` copy the new PDF here |
-| Make a chapter a web page too | Add its number to `web: [1, 2, 3]` in `course.ts`, then run `npm run check` |
+| Make a chapter a web page too | Add its number to `web: [1, 2, 3, 4, 5, 6]` in `course.ts`, then run `npm run check` |
 | Start a course | Make a new folder and copy a `course.ts` into it. Change its text and its `id` |
 
 Then, in the `course-hub` folder:
@@ -70,12 +70,15 @@ You write only LaTeX. When the notes change, `npm run check` and `npm run dev` r
   notes or the script change.
 - For now, figures must be drawn in TikZ, and footnotes don't work yet.
 
+A unit with more than one chapter lists them in `course.ts`, as in `chapter: [5, 6]`, and gets a "Read Chapter" link for
+each.
+
 ### To do: make this fully automatic
 
-So far the script has learnt Chapters 1 to 3 of Classical Mechanics. Each new chapter may use LaTeX it doesn't know. Once
+So far the script has learnt all six chapters of Classical Mechanics. Each new chapter may use LaTeX it doesn't know. Once
 more chapters have been read, turn it into a tool that converts any course's notes without help:
 
-- [ ] Read the remaining chapters: relativity, and rigid body when Unit 4 has been rebuilt
+- [x] Read all six chapters of Classical Mechanics
 - [ ] Add footnotes, image files (`\includegraphics`), options for lists, and citations
 - [ ] Take box styles and their names from the preamble, not from a list in the script
 - [ ] Compare the words of every page with the PDF inside `npm run check`; so far this was done separately

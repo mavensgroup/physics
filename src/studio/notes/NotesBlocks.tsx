@@ -118,7 +118,7 @@ function Block({ block, images }: { block: NotesBlock } & Shared) {
       return <p><InlineText content={block.content} /></p>;
     case "math":
       return (
-        <div className="equation" id={block.ids?.[0]} data-rows={block.value.includes("\\begin{") || undefined}>
+        <div className="equation" id={block.ids?.[0]} data-rows={/\\begin\{|\\boxed/.test(block.value) || undefined}>
           <Anchors ids={block.ids?.slice(1)} />
           <div className="statements">
             {statements(block.value).map((s, i) => <MathTex key={i} latex={s} display />)}

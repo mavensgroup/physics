@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { courseHref, homeHref, labHref, notesHref, questionsHref } from "../routing";
 import { GlobalBar, PageBar, PageHeader } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
-import type { AnyMechanicsLab, CourseLabs, CourseManifest, CourseUnit, SketchLayer } from "./types";
+import type { AnyMechanicsLab, CourseLabs, CourseManifest, SketchLayer } from "./types";
 import { Typeset } from "./Typeset";
 import { Icon } from "./ui/Icon";
 
@@ -74,27 +74,15 @@ function LabGrid({
 }
 
 /** The web page of a chapter, which links to the PDF, or else the PDF itself. Many PDF apps ignore the position in a link and open at page 1, so it also says where to go. */
-function ReadingLink({ course, unit }: { course: CourseManifest; unit: CourseUnit }) {
-  const notes = course.reading[0];
-  if (!notes || !unit.chapter) return null;
-  const label = `Read Chapter ${unit.chapter} of the notes${unit.chapterTopic ? ` (${unit.chapterTopic})` : ""}`;
+function ReadingLink({ course, chapter }: { course: CourseManifest; chapter: number }) {
+  const web = course.chapters.has(chapter);
   // LaTeX hyperref names every chapter's start "chapter.N", wherever its page ends up
-  const pdf = `${notes.href}#nameddest=chapter.${unit.chapter}`;
-  if (course.chapters.has(unit.chapter)) {
-    return (
-      <li>
-        <a href={notesHref(course.id, unit.chapter)} className="row-link">
-          <span>{label}</span>
-          <span className="row-end"><Icon name="chevronRight" /></span>
-        </a>
-      </li>
-    );
-  }
+  const href = web ? notesHref(course.id, chapter) : `${course.reading[0]?.href}#nameddest=chapter.${chapter}`;
   return (
     <li>
-      <a href={pdf} target="_blank" rel="noopener noreferrer" className="row-link">
-        <span>{label}</span>
-        <span className="row-end">PDF <Icon name="external" /></span>
+      <a href={href} className="row-link" {...(web ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
+        <span>Read Chapter {chapter} of the notes</span>
+        <span className="row-end">{web ? <Icon name="chevronRight" /> : <>PDF <Icon name="external" /></>}</span>
       </a>
     </li>
   );
@@ -164,7 +152,7 @@ export function CoursePage({
                       <h3><Typeset text={u.title} /></h3>
                       <p><Typeset text={u.summary} /></p>
                       <ul className="unit-labs">
-                        <ReadingLink course={course} unit={u} />
+                        {u.chapters.map((c) => <ReadingLink key={c} course={course} chapter={c} />)}
                         {labs.byUnit[i]?.map((lab) => (
                           <li key={lab.id}>
                             <a href={labHref(course.id, lab.id)} className="row-link">

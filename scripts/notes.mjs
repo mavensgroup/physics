@@ -18,6 +18,10 @@ const run = promisify(execFile);
 const GONE = "\u0001";
 const stripComments = (s) => s.replace(/(^|[^\\])%.*$/gm, (m, before) => before + GONE.repeat(m.length - before.length));
 
+/** TeX's own spacing and page-break hints, such as \vskip 2pt plus 6\baselineskip and \penalty-200. */
+const LENGTH = String.raw`\s*-?[\d.]*\s*(?:pt|em|ex|cm|mm|in|fil+|\\[a-zA-Z]+)`;
+const GLUE = new RegExp(String.raw`^\\(?:penalty\s*-?\d+|[vh]skip${LENGTH}(?:\s*plus${LENGTH})?(?:\s*minus${LENGTH})?)`);
+
 /** Index just after the bracket that closes the one at `at`. */
 function closing(s, at, open = "{", close = "}") {
   for (let depth = 0, i = at; i < s.length; i++) {
@@ -118,6 +122,7 @@ export function plainMath(latex, macros = {}, refer = (label) => label) {
         i = end;
         break;
       }
+      case "tr": case "Tr": case "rank": out += `\\operatorname{${name}}`; break;
       case "comm": out += `\\left[${argument(true)},\\,${argument(true)}\\right]`; break;
       case "abs": out += `\\left|${argument(true)}\\right|`; break;
       case "norm": out += `\\left\\|${argument(true)}\\right\\|`; break;
@@ -293,6 +298,11 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
       } else if (text[pos] === "\\") {
         const symbol = Object.keys(SYMBOLS).find((s) => text.startsWith(s, pos));
         const command = /^\\([a-zA-Z]+)/.exec(text.slice(pos, pos + 30))?.[1];
+        const glue = GLUE.exec(text.slice(pos, Math.min(end, pos + 120)));
+        if (glue) {
+          pos += glue[0].length;
+          continue;
+        }
         const accent = /^\\(["'`^~=])(?:\{([a-zA-Z])\}|([a-zA-Z]))/.exec(text.slice(pos, pos + 6));
         if (accent) {
           run += ((accent[2] ?? accent[3]) + ACCENTS[accent[1]]).normalize("NFC");
@@ -557,12 +567,13 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
   /** Reads everything up to the end of the current range. */
   function blocks() {
     const out = [];
+    const startsHeading = (h) => ["{", "*{", "["].some((next) => at(`\\${h}${next}`));
     const paragraphEnd = () =>
-      at("\\[") || at("\\begin{") || at("\\par") || HEADINGS.some((h) => at(`\\${h}{`) || at(`\\${h}*{`)) ||
+      at("\\[") || at("\\begin{") || at("\\par") || HEADINGS.some(startsHeading) ||
       (text[pos] === "\n" && /^\n[ \t]*\n/.test(text.slice(pos, pos + 200)));
     for (skipSpace(); pos < end; skipSpace()) {
       const where = pos;
-      const heading = HEADINGS.find((h) => at(`\\${h}{`) || at(`\\${h}*{`));
+      const heading = HEADINGS.find(startsHeading);
       if (heading) {
         pos += heading.length + 1;
         const level = HEADINGS.indexOf(heading) + 1;
@@ -570,6 +581,8 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
           out.push({ type: "heading", level, content: words(group()) });
           continue;
         }
+        // \section[Short]{Long}: the short title is for the contents
+        const short = optional();
         const title = words(group());
         counters[heading] = (counters[heading] ?? 0) + 1;
         for (const lower of HEADINGS.slice(level)) counters[lower] = 0;
@@ -580,7 +593,7 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
         const id = ids[0] ?? `sec:${number}`;
         // scrbook numbers sections and subsections only
         const item = { type: "heading", level, number: level < 3 ? number : undefined, ids: ids.length ? ids : [id], content: title };
-        if (level < 3) contents.push({ id, level, number, content: title });
+        if (level < 3) contents.push({ id, level, number, content: short ? words(short) : title });
         out.push(item);
       } else if (accept("\\[")) {
         const close = text.indexOf("\\]", pos);
