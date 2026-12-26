@@ -73,7 +73,7 @@ function LabGrid({
   );
 }
 
-/** The web page of a chapter if there is one, with the PDF beside it. Many PDF apps ignore the position in a link and open at page 1, so it also says where to go. */
+/** The web page of a chapter, which links to the PDF, or else the PDF itself. Many PDF apps ignore the position in a link and open at page 1, so it also says where to go. */
 function ReadingLink({ course, unit }: { course: CourseManifest; unit: CourseUnit }) {
   const notes = course.reading[0];
   if (!notes || !unit.chapter) return null;
@@ -82,12 +82,10 @@ function ReadingLink({ course, unit }: { course: CourseManifest; unit: CourseUni
   const pdf = `${notes.href}#nameddest=chapter.${unit.chapter}`;
   if (course.chapters.has(unit.chapter)) {
     return (
-      <li className="row-pair">
+      <li>
         <a href={notesHref(course.id, unit.chapter)} className="row-link">
           <span>{label}</span>
-        </a>
-        <a href={pdf} target="_blank" rel="noopener noreferrer" className="row-link" aria-label={`Chapter ${unit.chapter} as a PDF`}>
-          <span className="row-end">PDF <Icon name="external" /></span>
+          <span className="row-end"><Icon name="chevronRight" /></span>
         </a>
       </li>
     );

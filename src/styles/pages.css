@@ -62,8 +62,6 @@
 .row-link strong { font-weight: var(--medium); }
 .row-link small { display: block; font-size: var(--text-label); color: var(--ink-muted); }
 .row-end { flex: none; display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--text-label); color: var(--ink-muted); }
-.row-pair { display: flex; gap: var(--s5); }
-.row-pair > :first-child { flex: 1; }
 .rows > li, .unit { border-bottom: 1px solid var(--line); }
 
 .unit { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--s5); padding: var(--s6) 0; }
