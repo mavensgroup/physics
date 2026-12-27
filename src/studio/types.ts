@@ -331,6 +331,8 @@ export interface Reference {
   title: string;
   /** Edition, publisher and year, because chapter numbers depend on them. */
   edition: string;
+  /** Where to read it, if it is free online. */
+  href?: string;
   /** What the book is good for. */
   note?: string;
   /** Who should wait before using it, and why. */

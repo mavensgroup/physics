@@ -66,6 +66,9 @@ export function GlobalBar({
   const { appearance, toggleAppearance } = useAppearance();
   return (
     <header className="global-bar">
+      <div className={wide ? "bar-inner bar-wide site-link" : "bar-inner site-link"}>
+        <a href="https://mavens-group.github.io/lectures">← Lectures &amp; Courses</a>
+      </div>
       <div className={wide ? "bar-inner bar-wide" : "bar-inner"}>
         <a href={homeHref} className="brand" data-compact={currentCourse ? "" : undefined} aria-label="Physics Courses home">
           <GroupLogo />

@@ -24,7 +24,9 @@ export function References({ course }: { course: CourseManifest }) {
       <ul className="rows">
         {course.references.map((r) => (
           <li key={r.id} className="reference">
-            <p>{r.authors}, <cite>{r.title}</cite>, {r.edition}.</p>
+            <p>
+              {r.authors}, <cite>{r.href ? <a className="link" href={r.href}>{r.title}</a> : r.title}</cite>, {r.edition}.
+            </p>
             {r.note && <p className="reference-note"><Typeset text={r.note} /></p>}
             {r.caution && <p className="reference-note"><strong className="caution">Take care:</strong> <Typeset text={r.caution} /></p>}
           </li>

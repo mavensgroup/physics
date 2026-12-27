@@ -35,6 +35,15 @@ export default {
       note: "Rounding errors, and how to keep them from spoiling a result. The notes follow its conventions for the unit roundoff.",
       caution: "written for numerical analysts, and demanding for a first reading.",
     },
+    {
+      id: "monte-carlo",
+      short: "Banerjee, Monte Carlo",
+      authors: "R. Banerjee",
+      title: "Monte Carlo Methods for Physicists",
+      edition: "online lecture notes, MAVENs Group, 2026",
+      href: "https://mavens-group.github.io/lectures/2026-05-mc/",
+      note: "Further reading once you can program: random sampling, the Metropolis algorithm and the Ising model. Its examples are in Python.",
+    },
   ],
 
   units: [
