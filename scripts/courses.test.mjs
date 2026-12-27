@@ -29,6 +29,7 @@ test("explains misnamed, empty and duplicate files", () => {
 test("checks what course.ts promises", () => {
   assert.match(errors({ "course.ts": 10 }), /lists notes\.pdf, which is not in the folder/);
   assert.match(errors(files(), info({ units: [{ id: "a", title: "A", alsoShow: ["u2-3"] }] })), /no demo_u2-3 file/);
+  assert.match(errors(files("colab/chapter-1.ipynb"), info({ notebooks: { chapters: [1, 2] } })), /notebook for chapter 2/);
   assert.match(errors(files(), null), /course\.ts: is missing/);
 });
 

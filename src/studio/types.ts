@@ -361,6 +361,8 @@ export interface CourseInfo {
   subtitle: string;
   /** `web` lists the chapters of a PDF that are web pages too. */
   reading: ReadonlyArray<{ file: string; title: string; subtitle: string; web?: ReadonlyArray<number> }>;
+  /** Chapters with a Google Colab notebook, and the web address of the folder that holds them. */
+  notebooks?: { folder: string; chapters: ReadonlyArray<number> };
   /** The course's books, in the order you recommend them. */
   references?: ReadonlyArray<Reference>;
   units: ReadonlyArray<UnitInfo>;

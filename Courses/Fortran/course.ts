@@ -17,6 +17,12 @@ export default {
     },
   ],
 
+  // Programs to run on Google Colab. colab/programs.mjs lists them; npm run check makes the notebooks
+  notebooks: {
+    folder: "https://colab.research.google.com/github/mavensgroup/physics/blob/main/Courses/Fortran/colab",
+    chapters: [1, 2, 3, 4, 5, 6, 7],
+  },
+
   references: [
     {
       id: "metcalf",

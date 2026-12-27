@@ -28,6 +28,7 @@ Courses/
     ├── pc_u2.tex                 Chapter 2, practice questions
     ├── cover.ts                  The picture on the home page card
     ├── web/                      Chapters as web pages. Made for you from notes/, so don't edit them
+    ├── colab/                    Programs to run on Google Colab. Edit programs.mjs; the notebooks are made for you
     └── notes/                    Private: the LaTeX source of the notes. Never published
 ```
 
@@ -44,6 +45,7 @@ The words after the number (`_kepler-orbits`) are only for you.
 | Change a title or summary | Open `course.ts` |
 | Update the notes | Compile in `notes/`. `npm run dev` and `npm run check` copy the new PDF here |
 | Make a chapter a web page too | Add its number to `web: [1, 2, 3, 4, 5, 6]` in `course.ts`, then run `npm run check` |
+| Add a program to a Colab notebook | Add it to `colab/programs.mjs`, then run `npm run check` |
 | Start a course | Make a new folder and copy a `course.ts` into it. Change its text and its `id` |
 
 Then, in the `course-hub` folder:

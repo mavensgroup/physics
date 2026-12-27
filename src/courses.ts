@@ -5,6 +5,7 @@ import type { AnyMechanicsLab, CourseInfo, CourseManifest, NotesChapter, Questio
 //   demo_u2-1_any-name.ts   first demo or workbench of unit 2
 //   pc_u2.tex               practice questions of unit 2
 //   web/chapter-1.json      chapter 1 of the notes, made by scripts/notes.mjs
+//   colab/chapter-1.ipynb   its programs as a notebook, made by scripts/notebooks.mjs
 // scripts/courses.mjs checks the names and serves the PDFs.
 
 const infos = import.meta.glob<CourseInfo>("../Courses/*/course.ts", { eager: true, import: "default" });

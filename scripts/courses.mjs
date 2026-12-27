@@ -27,7 +27,7 @@ export function checkCourse(folder, files, info) {
 
   const demos = new Map();
   for (const [file, size] of Object.entries(files)) {
-    if (file.startsWith(".") || file.endsWith("~") || file === "README.md" || file.startsWith("web/")) continue;
+    if (file.startsWith(".") || file.endsWith("~") || file === "README.md" || /^(web|colab)\//.test(file)) continue;
     if (size === 0) wrong(file, "is empty");
     const inUnits = (n) =>
       (n >= 1 && n <= info.units.length) ||
@@ -50,6 +50,9 @@ export function checkCourse(folder, files, info) {
   for (const r of info.reading) if (!(r.file in files)) wrong("course.ts", `lists ${r.file}, which is not in the folder`);
   for (const n of info.reading.flatMap((r) => r.web ?? [])) {
     if (!(`web/chapter-${n}.json` in files)) wrong("course.ts", `lists chapter ${n} as a web page, but it has not been made from notes/ yet`);
+  }
+  for (const n of info.notebooks?.chapters ?? []) {
+    if (!(`colab/chapter-${n}.ipynb` in files)) wrong("course.ts", `lists a notebook for chapter ${n}, but colab/programs.mjs has no such chapter`);
   }
   const books = (info.references ?? []).map((r) => r.id);
   if (new Set(books).size !== books.length) wrong("course.ts", "two references have the same id");
@@ -75,7 +78,9 @@ export async function readCourses(root = ROOT) {
     const files = Object.fromEntries(
       readdirSync(dir, { withFileTypes: true }).filter((f) => f.isFile()).map((f) => [f.name, statSync(join(dir, f.name)).size]),
     );
-    if (existsSync(join(dir, "web"))) for (const f of readdirSync(join(dir, "web"))) files[`web/${f}`] = statSync(join(dir, "web", f)).size;
+    for (const made of ["web", "colab"]) {
+      if (existsSync(join(dir, made))) for (const f of readdirSync(join(dir, made))) files[`${made}/${f}`] = statSync(join(dir, made, f)).size;
+    }
     const source = join(dir, "course.ts");
     // Node reads course.ts directly: it is plain data once the types are ignored
     const info = files["course.ts"]

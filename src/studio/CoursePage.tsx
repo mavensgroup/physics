@@ -89,6 +89,23 @@ function ReadingLink({ course, chapter }: { course: CourseManifest; chapter: num
   );
 }
 
+/** The chapter's programs on Google Colab, where they can be run and changed. */
+function NotebookLink({ course, chapter }: { course: CourseManifest; chapter: number }) {
+  const { folder, chapters } = course.notebooks ?? { folder: "", chapters: [] };
+  if (!chapters.includes(chapter)) return null;
+  return (
+    <li>
+      <a href={`${folder}/chapter-${chapter}.ipynb`} className="row-link" target="_blank" rel="noopener noreferrer">
+        <span>
+          Run the programs of Chapter {chapter}
+          <small>In your browser, with a Google account</small>
+        </span>
+        <span className="row-end">Colab <Icon name="external" /></span>
+      </a>
+    </li>
+  );
+}
+
 export function CoursePage({
   course,
   allCourses,
@@ -154,6 +171,7 @@ export function CoursePage({
                       <p><Typeset text={u.summary} /></p>
                       <ul className="unit-labs">
                         {u.chapters.map((c) => <ReadingLink key={c} course={course} chapter={c} />)}
+                        {u.chapters.map((c) => <NotebookLink key={c} course={course} chapter={c} />)}
                         {labs.byUnit[i]?.map((lab) => (
                           <li key={lab.id}>
                             <a href={labHref(course.id, lab.id)} className="row-link">
