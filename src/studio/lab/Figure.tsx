@@ -1,6 +1,6 @@
 import { Typeset } from "../Typeset";
 import { CanvasFigure } from "./CanvasFigure";
-import { DataFigure } from "./DataFigure";
+import { DataFigure, isDataKind } from "./DataFigure";
 import type { FigureMeta, SubscribeToView } from "./useSimulation";
 
 /** A numbered, captioned figure, set the way a paper or textbook would. */
@@ -13,7 +13,7 @@ export function Figure({
   meta: FigureMeta;
   subscribe: SubscribeToView;
 }) {
-  const isData = meta.kind === "bars" || meta.kind === "matrix";
+  const isData = isDataKind(meta.kind);
   return (
     <figure className="figure">
       <div className="figure-frame">

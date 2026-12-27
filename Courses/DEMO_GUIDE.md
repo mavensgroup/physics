@@ -82,6 +82,7 @@ The exact types are in [`src/studio/types.ts`](../src/studio/types.ts): `Mechani
 | `presets` | For workbenches: named sets of parameters |
 | `lenses` | Two or three ways to look at the same motion. The chosen `id` reaches `views` as its third argument |
 | `dt`, `stepsPerFrame` | See above |
+| `movesPerSecond` | Only for labs that go from move to move, such as one line of a program after another. Each `step` is then one move, and the step button makes one |
 | `init`, `step`, `views`, `meters` | See section 3. All four are pure: same input, same output. `step` returns a **new** state and never changes the old one |
 | `challenges` | `question`, `choices`, `correctId`, `explanation`, and `setupPatch`: the parameters loaded by "Test it in the simulation" |
 | `notes` | The Theory tab: headings, paragraphs, an optional equation each |
@@ -101,6 +102,8 @@ makes a subscript: `V_eff`. LaTeX works only in `equationLatex` and `mathLatex`,
 | `scene3d` | Rigid bodies and rotations. The student can turn it | `extent` (half the size of the scene), `items`: `curve3d`, `vector3d`, `body3d` |
 | `bars` | Comparing a few numbers, with a zero line | `range`, `unit`, `bars` |
 | `matrix` | A matrix, with an optional gauge under it | `rows`, `symbolLatex`, `gauge` |
+| `code` | A program, with the lines marked that are running or waiting | `lines`, `marks` (lines counted from 0, each with a `tone`) |
+| `boxes` | Variables in memory: named boxes with values, in groups that can sit inside one another | `groups` with `label`, `depth`, `tone`, `boxes`; optional `status`, `note` |
 
 **A tone says what a thing is, never what colour it has.** Keep these meanings in every lab:
 
@@ -257,6 +260,7 @@ Among the existing labs, start from:
 | Orbits, V_eff, three lenses, a choice of integrator | `demo_u2-3` |
 | Phase space, many points at once, a run that ends | `demo_u3-1` |
 | Three dimensions, rotations, a matrix with a gauge | `demo_u4-1` |
+| A program followed line by line, with its variables | `demo_u6-1` of the Fortran course |
 
 ## 7. How to work, step by step
 
@@ -385,7 +389,7 @@ Each of these was once live on this site, and looked convincing.
 
 ## 10. When the template cannot do it
 
-First look for another way with the five kinds of figure. If something is really missing:
+First look for another way with the seven kinds of figure. If something is really missing:
 
 1. **Describe the need in general terms:** "a shaded surface in 3D", not "the ellipsoid for the racket lab".
 2. **Add it to the shared code:** its type in `src/studio/types.ts`; drawing in `src/studio/renderDescriptor.ts` (canvas) or

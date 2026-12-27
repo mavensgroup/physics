@@ -57,7 +57,7 @@ export function CanvasFigure({
     // Labels drawn before Inter arrives would otherwise stay in the fallback font
     document.fonts.addEventListener("loadingdone", paint);
     const unsubscribe = subscribe(index, (view) => {
-      if (view.kind === "bars" || view.kind === "matrix") return;
+      if (view.kind !== "scene2d" && view.kind !== "plot2d" && view.kind !== "scene3d") return;
       viewRef.current = view;
       paint();
     });

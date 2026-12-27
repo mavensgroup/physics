@@ -73,6 +73,26 @@ figcaption strong { font-weight: var(--semibold); }
 .reading-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s4); font-size: var(--text-label); font-weight: var(--medium); }
 .reading-head strong { color: var(--tone); font-weight: var(--semibold); font-variant-numeric: tabular-nums; }
 
+/* Programs and boxes grow downwards, so they start at the top */
+.figure-top { justify-content: flex-start; }
+
+.program { overflow-x: auto; font-size: var(--text-caption); line-height: 1.65; }
+.program code { display: block; width: max-content; min-width: 100%; font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace; }
+.program code span { display: block; padding: 0 var(--s3); border-left: 3px solid transparent; white-space: pre; }
+.program code span[data-tone] { border-left-color: var(--tone); background: var(--surface-strong); }
+.program code span[data-tone="primary"] { background: var(--accent-container); color: var(--on-accent-container); }
+
+.box-groups { gap: var(--s3); list-style: none; }
+.box-groups li { margin-left: calc(var(--depth) * var(--s5)); padding: var(--s3) var(--s4); border: 1.5px solid var(--line); border-radius: var(--radius-card); background: var(--page-bg); }
+.box-groups li[data-tone="primary"] { border-color: var(--tone); }
+.box-groups dl { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-top: var(--s2); }
+.box-groups dl div { display: flex; flex-direction: column-reverse; text-align: center; }
+.box-groups dt { font-size: var(--text-caption); color: var(--ink-muted); }
+.box-groups dd { min-width: 3.5rem; min-height: 2.25rem; padding: var(--s1) var(--s3); border: 1.5px solid var(--outline); border-radius: var(--s2); font-weight: var(--semibold); font-variant-numeric: tabular-nums; }
+.box-groups dd[data-empty] { border-style: dashed; }
+.box-groups dd[data-tone] { border-color: var(--tone); background: var(--accent-container); color: var(--on-accent-container); }
+.box-groups p { margin-top: var(--s2); }
+
 .bar {
   position: relative;
   height: 0.5rem;
@@ -169,6 +189,8 @@ figcaption strong { font-weight: var(--semibold); }
     grid-template-areas: "guide" "stage" "controls";
   }
   .workbench:not(:has(.guide)) { grid-template-areas: "stage" "controls"; }
+  /* Room for what comes below the program */
+  .figure-data:has(.program) { min-height: 0; }
   .guide { padding-bottom: 0; border-bottom: 0; }
   .controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--s4) var(--s6); }
 }

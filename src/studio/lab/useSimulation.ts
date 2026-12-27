@@ -80,7 +80,7 @@ export function useSimulation(lab: AnyMechanicsLab, params: ParamRecord, lens: s
 
   const advance = useCallback(
     (frames: number) => {
-      for (let i = 0; i < frames * lab.stepsPerFrame; i++) {
+      for (let i = 0; i < frames * (lab.movesPerSecond ? 1 : lab.stepsPerFrame); i++) {
         stateRef.current = lab.step(stateRef.current, paramsRef.current, lab.dt);
       }
     },
@@ -95,9 +95,10 @@ export function useSimulation(lab: AnyMechanicsLab, params: ParamRecord, lens: s
     let previous = performance.now();
     let owed = 0;
     let metersAt = 0;
+    const interval = lab.movesPerSecond ? 1000 / lab.movesPerSecond : FRAME_MS;
     const tick = (now: number) => {
       // Advance by elapsed time, so 60 Hz and 120 Hz screens show the same physics at the same speed
-      owed += Math.min(100, Math.max(0, now - previous)) / FRAME_MS;
+      owed += Math.min(100, Math.max(0, now - previous)) / interval;
       previous = now;
       const frames = Math.floor(owed + 0.1);
       if (frames > 0) {

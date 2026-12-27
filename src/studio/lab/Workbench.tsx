@@ -104,7 +104,7 @@ export function Workbench({
             >
               {sim.running ? "Pause" : "Run"}
             </Button>
-            <IconButton icon="stepForward" label="Advance one frame" disabled={sim.running} onClick={sim.stepOnce} />
+            <IconButton icon="stepForward" label={lab.movesPerSecond ? "One step" : "Advance one frame"} disabled={sim.running} onClick={sim.stepOnce} />
             <IconButton icon="reset" label="Restart" onClick={() => sim.apply(params, true)} />
           </div>
 

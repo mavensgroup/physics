@@ -4,7 +4,10 @@ import { Typeset } from "../Typeset";
 import { withMinus } from "../typesetText";
 import type { SubscribeToView } from "./useSimulation";
 
-type DataView = Extract<ViewDescriptor, { kind: "bars" | "matrix" }>;
+type DataView = Extract<ViewDescriptor, { kind: "bars" | "matrix" | "code" | "boxes" }>;
+
+export const isDataKind = (kind: ViewDescriptor["kind"]): kind is DataView["kind"] =>
+  kind === "bars" || kind === "matrix" || kind === "code" || kind === "boxes";
 
 const clampPercent = (f: number) => Math.max(0, Math.min(1, f)) * 100;
 
@@ -17,15 +20,60 @@ function Bar({ from, to, tone }: { from: number; to: number; tone: string }) {
   return <div className="bar" data-tone={tone} style={style} aria-hidden="true" />;
 }
 
-/** Tables and bars are HTML, not canvas: the text wraps, selects, and is read by screen readers. */
+function Code({ view }: { view: Extract<DataView, { kind: "code" }> }) {
+  return (
+    <div className="figure-data figure-top">
+      <pre className="program" tabIndex={0}>
+        <code>
+          {view.lines.map((line, i) => (
+            <span key={i} data-tone={view.marks.find((m) => m.line === i)?.tone}>{line || " "}</span>
+          ))}
+        </code>
+      </pre>
+    </div>
+  );
+}
+
+function Boxes({ view }: { view: Extract<DataView, { kind: "boxes" }> }) {
+  return (
+    <ol className="figure-data figure-top box-groups">
+      {view.groups.map((g, i) => (
+        <li key={i} data-tone={g.tone} style={{ "--depth": g.depth } as CSSProperties}>
+          <div className="reading-head">
+            <span>{g.label}</span>
+            {g.status && <strong>{g.status}</strong>}
+          </div>
+          {g.boxes.length > 0 && (
+            <dl>
+              {g.boxes.map((b) => (
+                <div key={b.label}>
+                  <dt>{b.label}</dt>
+                  <dd data-tone={b.tone} data-empty={b.value === undefined || undefined}>
+                    {b.value === undefined ? <span className="sr-only">empty</span> : withMinus(b.value)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {g.note && <p>{g.note}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Tables, bars, programs and boxes are HTML, not canvas: the text wraps, selects, and is read by screen readers. */
 export function DataFigure({ index, subscribe }: { index: number; subscribe: SubscribeToView }) {
   const [view, setView] = useState<DataView | null>(null);
   useEffect(
-    () => subscribe(index, (v) => (v.kind === "bars" || v.kind === "matrix") && setView(v)),
+    () => subscribe(index, (v) => isDataKind(v.kind) && setView(v as DataView)),
     [index, subscribe],
   );
 
   if (!view) return <div className="figure-data" />;
+
+  if (view.kind === "code") return <Code view={view} />;
+  if (view.kind === "boxes") return <Boxes view={view} />;
 
   if (view.kind === "bars") {
     const at = (v: number) => (v - view.range[0]) / Math.max(1e-9, view.range[1] - view.range[0]);

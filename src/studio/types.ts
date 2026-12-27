@@ -180,6 +180,32 @@ export type ViewDescriptor =
         statusText: string;
         tone: "ok" | "warn" | "err";
       };
+    }
+  | {
+      /** A program, with some of its lines marked. */
+      kind: "code";
+      id: string;
+      title: string;
+      caption: string;
+      lines: ReadonlyArray<string>;
+      /** Lines are counted from 0. */
+      marks: ReadonlyArray<{ line: number; tone: SemanticTone }>;
+    }
+  | {
+      /** Named boxes with values, in groups. A deeper group is set further in. */
+      kind: "boxes";
+      id: string;
+      title: string;
+      caption: string;
+      groups: ReadonlyArray<{
+        label: string;
+        status?: string;
+        note?: string;
+        depth: number;
+        tone: SemanticTone;
+        /** Without a `value` the box is empty. A `tone` picks one out. */
+        boxes: ReadonlyArray<{ label: string; value?: string; tone?: SemanticTone }>;
+      }>;
     };
 
 export interface WalkthroughStep<P extends ParamRecord> {
@@ -224,6 +250,8 @@ export interface MechanicsLab<P extends ParamRecord = ParamRecord, S = unknown> 
   presets?: ReadonlyArray<{ label: string; patch: Partial<P> }>;
   dt: number;
   stepsPerFrame: number;
+  /** For labs that go from move to move, not smoothly: each `step` is one move, and this many are made in a second. */
+  movesPerSecond?: number;
   init: (params: P) => S;
   step: (state: S, params: P, dt: number) => S;
   views: (state: S, params: P, lens: string) => ReadonlyArray<ViewDescriptor>;
