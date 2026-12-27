@@ -112,7 +112,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<RacketParams, RacketState>({
   id: "tennis-racket-instability",
   kind: "exercise",
-  unit: "Unit 4.5 · Asymmetric Top",
+  unit: "Chapter 4.5 · Asymmetric Top",
   title: "The Tennis-Racket Instability and Poinsot's Ellipsoid",
   subtitle:
     "Spin an asymmetric rigid body (I_1 < I_2 < I_3) with no torque on it, and compare its 3D tumble in space with the path of L on the body-frame energy ellipsoid.",

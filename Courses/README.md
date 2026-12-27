@@ -21,11 +21,11 @@ Courses/
 └── CMech/
     ├── course.ts                 Titles, summaries and the list of units
     ├── cmech.pdf                 The lecture notes
-    ├── demo_u1-1_....ts          Unit 1, first demo or workbench
-    ├── demo_u2-1_....ts          Unit 2, first
-    ├── demo_u2-2_....ts          Unit 2, second
-    ├── pc_u1.tex                 Unit 1, practice questions
-    ├── pc_u2.tex                 Unit 2, practice questions
+    ├── demo_u1-1_....ts          Chapter 1, first demo or workbench
+    ├── demo_u2-1_....ts          Chapter 2, first
+    ├── demo_u2-2_....ts          Chapter 2, second
+    ├── pc_u1.tex                 Chapter 1, practice questions
+    ├── pc_u2.tex                 Chapter 2, practice questions
     ├── cover.ts                  The picture on the home page card
     ├── web/                      Chapters as web pages. Made for you from notes/, so don't edit them
     └── notes/                    Private: the LaTeX source of the notes. Never published

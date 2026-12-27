@@ -35,7 +35,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<MuonParams, MuonState>({
   id: "light-clock-and-muons",
   kind: "demo",
-  unit: "Unit 6.1 · Time Dilation & Length Contraction",
+  unit: "Chapter 6.1 · Time Dilation & Length Contraction",
   title: "Light Clock and Cosmic-Ray Muons",
   subtitle:
     "Watch one muon journey simultaneously from the ground (full altitude H, slow dilated clock) and from the muon's rest frame (normal clock, contracted atmosphere H/γ), from β = 0.200 to 0.998.",

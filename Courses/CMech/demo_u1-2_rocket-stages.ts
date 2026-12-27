@@ -175,7 +175,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<RocketParams, RocketState>({
   id: "rocket-stages",
   kind: "exercise",
-  unit: "Unit 1.3 · Variable Mass",
+  unit: "Chapter 1.3 · Variable Mass",
   title: "Why Rockets Have Stages",
   subtitle:
     "Two rockets carry the same payload, the same fuel and the same mass of tanks. One of them drops its first tank when it is empty. How much does that change?",

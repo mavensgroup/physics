@@ -128,7 +128,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<PrincipalParams, PrincipalState>({
   id: "finding-principal-axes",
   kind: "demo",
-  unit: "Unit 4.4 · Inertia Tensor & Principal Axes",
+  unit: "Chapter 4.4 · Inertia Tensor & Principal Axes",
   title: "Finding the Principal Axes of a Spinning Lamina",
   subtitle:
     "Rotate the trial axes (x', y') of a three-mass lamina until I'_xy vanishes, and swing the spin axle ω onto a principal axis so the wobbling cone of L(t) collapses onto ω.",

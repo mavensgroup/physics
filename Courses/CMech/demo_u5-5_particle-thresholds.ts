@@ -93,7 +93,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<ThresholdParams, ThresholdState>({
   id: "particle-production-thresholds",
   kind: "exercise",
-  unit: "Unit 6.4 · Four-Momentum & Collisions",
+  unit: "Chapter 6.4 · Four-Momentum & Collisions",
   title: "Making New Particles: Fixed Target vs. Collider",
   subtitle:
     "Compare the invariant centre-of-momentum energy √s available to create a new particle when a beam hits a stationary target versus an oncoming beam.",

@@ -114,7 +114,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<RapidityParams, RapidityState>({
   id: "rapidity-velocity-addition",
   kind: "demo",
-  unit: "Unit 6.3 · Minkowski Rotations & Rapidity",
+  unit: "Chapter 6.3 · Minkowski Rotations & Rapidity",
   title: "Adding Velocities by Rapidity",
   subtitle:
     "Boost a rocket again and again beside a light pulse: its speed never reaches c, while its rapidity simply adds up. Then change the direction of a boost, and see what still holds.",

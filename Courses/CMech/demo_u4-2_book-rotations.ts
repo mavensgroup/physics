@@ -139,7 +139,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<BookParams, BookState>({
   id: "noncommuting-book-rotations",
   kind: "demo",
-  unit: "Unit 4.2 · Finite vs. Infinitesimal Rotations",
+  unit: "Chapter 4.2 · Finite vs. Infinitesimal Rotations",
   title: "Two Turns of a Book: Why Finite Rotations Fail to Commute",
   subtitle:
     "Apply the same two turns in opposite orders to a book, then shrink the angle ε from 90° down to 1° and watch the order mismatch vanish as ε².",

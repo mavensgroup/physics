@@ -75,7 +75,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<HeadlightParams, HeadlightState>({
   id: "doppler-and-headlight",
   kind: "exercise",
-  unit: "Unit 6.5 · Wave Four-Vector, Doppler & Aberration",
+  unit: "Chapter 6.5 · Wave Four-Vector, Doppler & Aberration",
   title: "Relativistic Doppler Shift and the Headlight Effect",
   subtitle:
     "Watch a moving emitter launch circular light wavefronts every dilated proper tick γΔτ_0 alongside an isotropic burst of photons swept forward into the cone sin θ_½ = 1/γ.",

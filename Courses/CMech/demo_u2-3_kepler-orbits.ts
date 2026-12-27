@@ -83,7 +83,7 @@ function buildHeroSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<KeplerParams, KeplerState>({
   id: "kepler-formalisms",
   kind: "exercise",
-  unit: "Units 2–3 · Central Force & Formalisms",
+  unit: "Chapters 2–3 · Central Force & Formalisms",
   title: "Kepler Orbits, Precession & Integrator Audit",
   subtitle:
     "See one orbit as forces, as motion in an effective potential and as a path in phase space. Make it precess, open it into an escape or a flyby, and test the integrator.",

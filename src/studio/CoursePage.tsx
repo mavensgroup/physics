@@ -144,7 +144,7 @@ export function CoursePage({
             </section>
 
             <section className="block" aria-labelledby="units-head">
-              <h2 id="units-head">Units</h2>
+              <h2 id="units-head">Chapters</h2>
               <ol className="units">
                 {course.units.map((u, i) => (
                   <li key={u.id} className="unit">

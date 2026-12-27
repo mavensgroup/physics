@@ -5,13 +5,14 @@ export default {
   code: "PHYS · Computational",
   level: "B.Sc. (Hons.) / M.Sc.",
   title: "Computational Physics",
-  subtitle: "With Fortran",
+  subtitle:
+    "With Fortran 2018. Learn to turn a physics problem into a working program: plan the algorithm, write clear modern code, and judge how far to trust the numbers that come out.",
 
   reading: [
     {
       file: "fortran.pdf",
       title: "Computational Physics",
-      subtitle: "With Fortran 2018. Units 1–5 so far: why we compute, the anatomy of a program, branching, loops, and arrays. More units will follow.",
+      subtitle: "With Fortran 2018. New chapters are added as they are written.",
       web: [1, 2, 3, 4, 5], // chapters that are web pages too
     },
   ],
@@ -49,7 +50,7 @@ export default {
   units: [
     {
       id: "why-computation",
-      number: "Unit 1",
+      number: "Chapter 1",
       title: "Why Computational Physics? Silicon, Languages and Algorithms",
       summary:
         "Why simulation is the third pillar of physics, why a compiled language, how a program becomes a binary, how the hardware stores integers and moves data, and how to plan an algorithm before typing it.",
@@ -58,7 +59,7 @@ export default {
     },
     {
       id: "program-anatomy",
-      number: "Unit 2",
+      number: "Chapter 2",
       title: "The Anatomy of a Fortran Program",
       summary:
         "A first program, variables, input and output, arithmetic and the built-in functions, then portable kinds, IEEE 754 rounding and derived types.",
@@ -70,7 +71,7 @@ export default {
     },
     {
       id: "branching",
-      number: "Unit 3",
+      number: "Chapter 3",
       title: "Branching: Programs That Choose",
       summary:
         "Conditions, choosing one path or many with if and select case, decisions inside decisions, turning away bad input, and testing every path of a program.",
@@ -79,7 +80,7 @@ export default {
     },
     {
       id: "loops",
-      number: "Unit 4",
+      number: "Chapter 4",
       title: "Loops: Programs That Repeat",
       summary:
         "Counting with do, adding up, repeating while something is true, leaving a loop early, loops inside loops, and letting time run step by step.",
@@ -88,7 +89,7 @@ export default {
     },
     {
       id: "arrays",
-      number: "Unit 5",
+      number: "Chapter 5",
       title: "Arrays: Many Numbers, One Name",
       summary:
         "Lists and tables in one variable, calculating with all of it at once, heat along a rod, matrices, arrays that grow, picking out elements, and lists of bodies.",

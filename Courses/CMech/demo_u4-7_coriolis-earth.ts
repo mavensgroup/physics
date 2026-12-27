@@ -60,7 +60,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<CoriolisParams, CoriolisState>({
   id: "coriolis-rotating-earth",
   kind: "exercise",
-  unit: "Unit 4.7 · Dynamics in a Rotating Frame",
+  unit: "Chapter 4.7 · Dynamics in a Rotating Frame",
   title: "Coriolis Deflection on the Rotating Earth",
   subtitle:
     "Compare a stone dropped from a tower and Foucault's pendulum as seen from the ground and from space, across both Northern and Southern Hemispheres.",

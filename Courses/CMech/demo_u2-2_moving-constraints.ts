@@ -95,7 +95,7 @@ function buildHeroSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<RheonomicParams, RheonomicState>({
   id: "virtual-work-rheonomic",
   kind: "exercise",
-  unit: "Unit 2 · Constraints, D'Alembert & Jacobi Integral",
+  unit: "Chapter 2 · Constraints, D'Alembert & Jacobi Integral",
   title: "Moving Constraints: Real Work vs. Jacobi Integral h",
   subtitle:
     "Slide a bead on an elevator-driven parabolic wire to see why mechanical energy E = T + V climbs continuously while the Jacobi integral h stays strictly constant.",

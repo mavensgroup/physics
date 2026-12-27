@@ -181,7 +181,7 @@ function buildHeroSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<DisplacementParams, DisplacementState>({
   id: "virtual-vs-small-displacement",
   kind: "demo",
-  unit: "Unit 2.1–2.2 · Virtual Work & D'Alembert's Principle",
+  unit: "Chapter 2.1–2.2 · Virtual Work & D'Alembert's Principle",
   title: "Virtual Displacement δr vs. Small Real Displacement dr",
   subtitle:
     "A geometric vector microscope showing why δr freezes the clock (δt = 0) while a small actual displacement dr steps onto the shifted constraint at t + Δt.",

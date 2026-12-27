@@ -86,7 +86,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<MMParams, MMState>({
   id: "michelson-morley-interferometer",
   kind: "demo",
-  unit: "Unit 5.4 · The Michelson–Morley Experiment",
+  unit: "Chapter 5.4 · The Michelson–Morley Experiment",
   title: "Michelson–Morley: The Fringe Shift That Never Came",
   subtitle:
     "Turn an interferometer in an ether wind, then try to save the ether by letting the arms shrink, and compare each prediction with what is observed.",

@@ -72,7 +72,7 @@ The exact types are in [`src/studio/types.ts`](../src/studio/types.ts): `Mechani
 |---|---|
 | `id` | Lower case with hyphens, unique in the course. It is the web address and the key of students' saved work: **never change it later**. Write it as `  id: "..."` on a line of its own, indented by two spaces |
 | `kind` | `"demo"` or `"exercise"` |
-| `unit` | Small line above the title, with the section of the notes: `"Unit 4.6 · The Heavy Top"` |
+| `unit` | Small line above the title, with the section of the notes: `"Chapter 4.6 · The Heavy Top"` |
 | `title`, `subtitle` | The idea, then one sentence on what the student will see |
 | `tags` | A few keywords. Not shown at present |
 | `sketch` | A line drawing for the card: one to three curves with role `primary`, `secondary` or `accent`. It is scaled to fit |
@@ -155,7 +155,7 @@ const sketch = (): ReadonlyArray<SketchLayer> => [
 export default defineLab<Params, State>({
   id: "example-oscillator",
   kind: "exercise",
-  unit: "Unit 1 · Example",
+  unit: "Chapter 1 · Example",
   title: "What Sets the Period of a Spring?",
   subtitle: "Change the mass, the spring and the starting distance, and see which of them the period depends on.",
   tags: ["Example"],

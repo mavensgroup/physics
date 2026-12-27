@@ -13,7 +13,7 @@ export default {
     {
       file: "cmech.pdf",
       title: "Classical Mechanics Lecture Notes",
-      subtitle: "Units 1–6 with worked examples, exercises, and answers at the back.",
+      subtitle: "Chapters 1–6 with worked examples, exercises, and answers at the back.",
       web: [1, 2, 3, 4, 5, 6], // chapters that are web pages too
     },
   ],
@@ -59,7 +59,7 @@ export default {
   units: [
     {
       id: "newton", // the web address of its practice questions
-      number: "Unit 1",
+      number: "Chapter 1",
       title: "Recapitulation: What Newton Gives Us (and Where It Breaks)",
       summary:
         "Inertial frames, Galilean invariance, variable-mass traps, systems of particles, and why free-body diagrams turn hostile on coupled constraints.",
@@ -71,7 +71,7 @@ export default {
     },
     {
       id: "lagrangian",
-      number: "Unit 2",
+      number: "Chapter 2",
       title: "The Lagrangian Formulation & Central Forces",
       summary:
         "Holonomic vs. non-holonomic constraints, virtual δr vs. real dr, D'Alembert's principle, Noether's theorem, Jacobi integral h vs. E, and Bertrand's central-force orbits.",
@@ -84,12 +84,12 @@ export default {
     },
     {
       id: "hamiltonian",
-      number: "Unit 3",
+      number: "Chapter 3",
       title: "Hamiltonian Mechanics, Phase Space & Liouville's Theorem",
       summary:
         "Legendre transforms, canonical transformations, Poisson brackets, symplectic phase-space area conservation, and Hamilton–Jacobi theory.",
       chapter: 3,
-      alsoShow: ["u2-3"], // Kepler orbits belong to Unit 2, but are useful here too
+      alsoShow: ["u2-3"], // Kepler orbits belong to Chapter 2, but are useful here too
       furtherStudy: [
         { book: "goldstein", where: "Ch. 8–10" },
         { book: "akr", where: "Ch. 8, 9 and 11–14" },
@@ -98,7 +98,7 @@ export default {
     },
     {
       id: "rigid-body",
-      number: "Unit 4",
+      number: "Chapter 4",
       title: "Rigid Body Dynamics & Rotating Frames",
       summary:
         "Degrees of freedom, SO(3) and Euler angles, the inertia tensor and principal axes, Euler's equations, the tennis-racket flip, the heavy top, and Coriolis forces on the rotating Earth.",
@@ -111,7 +111,7 @@ export default {
     },
     {
       id: "relativity",
-      number: "Units 5–6", // chapters 5 and 6 of the notes; files are still u5
+      number: "Chapters 5–6", // chapters 5 and 6 of the notes; files are still u5
       title: "Special Relativity",
       summary:
         "Galilean relativity and the ether, the Michelson–Morley experiment, Einstein's postulates, Lorentz transformations, and relativistic momentum and energy.",

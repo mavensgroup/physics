@@ -109,7 +109,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<TopParams, TopState>({
   id: "heavy-symmetric-top",
   kind: "exercise",
-  unit: "Unit 4.6 · The Heavy Top",
+  unit: "Chapter 4.6 · The Heavy Top",
   title: "Nutation, Precession and the Sleeping Top",
   subtitle:
     "Launch a symmetric top pivoted at its tip (I_1 = 1.5 kg·m², I_3 = 1.0 kg·m²) and compare the path of its axis on a sphere with its 1D effective potential V_eff(θ).",

@@ -114,7 +114,7 @@ function buildHeroSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<LiouvilleParams, LiouvilleState>({
   id: "liouville-phase-flow",
   kind: "exercise",
-  unit: "Unit 3 · Phase Space & Liouville's Theorem",
+  unit: "Chapter 3 · Phase Space & Liouville's Theorem",
   title: "Phase-Space Flow, Separatrix & Liouville Area",
   subtitle:
     "Watch an ensemble of nonlinear pendulums shear into a thin filament near the hyperbolic saddle while testing exact symplectic area conservation.",

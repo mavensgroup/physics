@@ -78,7 +78,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<SlowParams, SlowState>({
   id: "slowly-changing-pendulum",
   kind: "demo",
-  unit: "Unit 3.4 · Action–Angle Variables",
+  unit: "Chapter 3.4 · Action–Angle Variables",
   title: "What Survives When a Pendulum's Length Slowly Changes?",
   subtitle:
     "Pull the string in, or let it out, while the pendulum swings. Its energy and its frequency both change, but if the change is slow enough, their ratio does not.",

@@ -116,7 +116,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<PlateParams, PlateState>({
   id: "wobbling-plate-cones",
   kind: "demo",
-  unit: "Unit 4.5 · Torque-Free Symmetric Top",
+  unit: "Chapter 4.5 · Torque-Free Symmetric Top",
   title: "The Wobbling Plate: Rolling Space and Body Cones",
   subtitle:
     "Compare torque-free precession of a flat plate (I_3 > I_1) and a long body (I_3 < I_1) as the body cone rolls without slipping on the space cone.",

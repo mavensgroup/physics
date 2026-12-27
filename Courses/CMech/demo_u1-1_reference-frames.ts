@@ -99,7 +99,7 @@ function activeBodies(params: FrameParams): ReadonlyArray<CelestialBody> {
 export default defineLab<FrameParams, PlanetaryState>({
   id: "planetary-reference-frames",
   kind: "demo",
-  unit: "Unit 1.2 · Reference Frames & Coordinate Choice",
+  unit: "Chapter 1.2 · Reference Frames & Coordinate Choice",
   title: "Planetary Motion & Epicycles Across Reference Frames",
   subtitle:
     "Side-by-side comparison of the same solar system viewed from the Sun's inertial frame versus co-moving geocentric, planetary, and cometary frames.",

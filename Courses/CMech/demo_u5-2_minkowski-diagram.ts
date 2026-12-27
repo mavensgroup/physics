@@ -119,7 +119,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<MinkowskiParams, MinkowskiState>({
   id: "minkowski-spacetime-diagram",
   kind: "demo",
-  unit: "Unit 6.1–6.2 · Minkowski Space",
+  unit: "Chapter 6.1–6.2 · Minkowski Space",
   title: "The Minkowski Diagram, Light Cones and Causal Order",
   subtitle:
     "Boost β = v/c from −0.98 to +0.98 as the (x', ct') axes scissor toward the shaded 45° timelike cone, and watch moving simultaneity slices sweep across events A and B.",

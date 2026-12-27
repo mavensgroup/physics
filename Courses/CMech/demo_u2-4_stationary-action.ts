@@ -103,7 +103,7 @@ function buildSketch(): ReadonlyArray<SketchLayer> {
 export default defineLab<ActionParams, ActionState>({
   id: "stationary-action",
   kind: "demo",
-  unit: "Unit 2.5 · Hamilton's Principle",
+  unit: "Chapter 2.5 · Hamilton's Principle",
   title: "Stationary Action: What Singles Out the True Path?",
   subtitle:
     "Bend the true motion between two fixed ends, and watch what happens to the action: a small bend changes it by almost nothing.",
