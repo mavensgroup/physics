@@ -57,9 +57,9 @@ export default {
     {
       id: "why-computation",
       number: "Chapter 1",
-      title: "Why Computational Physics? Silicon, Languages and Algorithms",
+      title: "Why Computational Physics? Algorithms, Languages and Silicon",
       summary:
-        "Why simulation is the third pillar of physics, why a compiled language, how a program becomes a binary, how the hardware stores integers and moves data, and how to plan an algorithm before typing it.",
+        "Why simulation is the third pillar of physics, a first calculation by hand, how to plan an algorithm before typing it, a pendulum that breaks the formula, why a compiled language, and how the machine keeps a whole number.",
       chapter: 1,
       furtherStudy: [{ book: "metcalf", where: "Ch. 1" }],
     },

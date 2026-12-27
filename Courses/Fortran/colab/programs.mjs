@@ -81,6 +81,40 @@ end program prime`,
           tries: ["Try 2, 1, 97 and 1001.", "Trace the program by hand for `n = 35`. Then add `write (*, *) d` as the first line inside the loop and compare.", "Why is it enough to go on until `d * d` is larger than `n`?"],
         },
         {
+          name: "skydiver_drag",
+          title: "A skydiver, with and without air",
+          about: "The first simulation of the course: the speed is changed a little, 1500 times.",
+          plot: `
+t, vacuum, drag = table("skydiver_drag")
+plt.plot(t, vacuum, "o--", label="without air")
+plt.plot(t, drag, "o-", label="with air")
+plt.xlabel("time (s)"); plt.ylabel("speed (m/s)"); plt.legend()`,
+          tries: ["Double the mass. Does the heavier skydiver fall faster?", "Set `cd` to zero. Which two columns must now agree?", "Open the parachute: make `cd` a hundred times larger, and `dt` 0.001 with it."],
+        },
+        {
+          name: "pendulum",
+          title: "Over the top",
+          about: "A pendulum let go at 120 degrees. Nobody pushes it, and still it goes over the top. Watch the energy, which should stay at 0.5.",
+          tries: ["Exchange the two lines that change `angle` and `speed`. What does the energy do now?", "Put the lines back, and make `dt` ten times smaller with ten times as many steps. Is the method cured, or only slower to fail?", "Start at 20 degrees. How long would you have believed this program?"],
+        },
+        {
+          name: "pendulum_period",
+          title: "How long does it really take?",
+          about: "The period for eight starting angles, beside the formula for small ones.",
+          plot: `
+start, period, formula = table("pendulum_period")
+plt.plot(start, period, "o-", label="program")
+plt.plot(start, formula, "--", label="formula for small angles")
+plt.xlabel("starting angle (degrees)"); plt.ylabel("period (s)"); plt.legend()`,
+          tries: ["Take the pendulum to the Moon, where g is 1.62. Do the two columns keep the same ratio?", "What happens when the starting angle comes close to 180 degrees? Try 175 and 179."],
+        },
+        {
+          name: "fibonacci_watch",
+          title: "The overflow trap",
+          about: "Every Fibonacci number is the sum of the two before it. So how can one of them be negative?",
+          tries: ["Which is the last correct line? Compare it with 2 147 483 647, the largest 32-bit integer.", "Change `i >= 45` to `i >= 40`. Do the numbers grow evenly up to the accident?"],
+        },
+        {
           name: "bits",
           title: "What an integer looks like inside",
           about: "The format `b8.8` prints the eight bits of a small integer. Look at how -1 is stored, and compare 3 with -3.",
@@ -97,23 +131,6 @@ end program prime`,
 end program bits`,
           },
           tries: ["Before you change anything, write down the bits of 5 and of -5. Then let the loop run from -5 to 5.", "Let the loop run from 120 to 127. What does the first bit tell you?"],
-        },
-        {
-          name: "fibonacci_watch",
-          title: "The overflow trap",
-          about: "Every Fibonacci number is the sum of the two before it. So how can one of them be negative?",
-          tries: ["Which is the last correct line? Compare it with 2 147 483 647, the largest 32-bit integer.", "Change `i >= 45` to `i >= 40`. Do the numbers grow evenly up to the accident?"],
-        },
-        {
-          name: "skydiver_drag",
-          title: "A skydiver, with and without air",
-          about: "The first simulation of the course: the speed is changed a little, 1500 times.",
-          plot: `
-t, vacuum, drag = table("skydiver_drag")
-plt.plot(t, vacuum, "o--", label="without air")
-plt.plot(t, drag, "o-", label="with air")
-plt.xlabel("time (s)"); plt.ylabel("speed (m/s)"); plt.legend()`,
-          tries: ["Double the mass. Does the heavier skydiver fall faster?", "Set `cd` to zero. Which two columns must now agree?", "Open the parachute: make `cd` a hundred times larger, and `dt` 0.001 with it."],
         },
       ],
     },

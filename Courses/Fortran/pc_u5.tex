@@ -140,6 +140,17 @@ Make the table \mnt{allocatable}: $6000^2$ numbers need $288\,\mathrm{MB}$.
 \end{answer}
 \end{question}
 
+\begin{question}[lab]{Your own memory pyramid}
+\emph{This one needs only your own computer.}
+
+Find the sizes of its caches, with \texttt{lscpu} on Linux, \texttt{sysctl -a} on macOS or the Task Manager on Windows. How many \mnt{real64} numbers fit in one L1 data cache and in the L3 cache? For what size $N$ does an $N \times N$ matrix no longer fit in L3?
+\begin{answer}
+Each number takes $8$ bytes, so divide the size in bytes by $8$: a $32\,\mathrm{KiB}$ L1 cache holds $4096$ numbers. Some tools report the total over all cores, so check how many caches there are.
+
+A matrix outgrows an L3 cache of $S$ bytes when $N > \sqrt{S/8}$. For $S = 8\,\mathrm{MiB}$ that is $N = 1024$.
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{Four planets and a wobbling Sun}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 
@@ -214,6 +225,19 @@ end program pour
 \item $1, 1, 1, 1, 1$: each pass copies a value that has just been overwritten.
 \item $1, 1, 2, 3, 4$: running backwards, the loop reads every element before it is overwritten.
 \end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{How busy is the processor?}
+A core can do $32 \times 10^{9}$ floating-point operations per second. Main memory delivers at most $2 \times 10^{9}$ \mnt{real64} numbers per second. A long loop computes $z_i = a x_i + y_i$, moving three numbers to or from memory and doing two operations for each $i$. About what fraction of the peak speed is reached?
+\begin{choices}
+\item $4\%$
+\item $12\%$
+\item $50\%$
+\item $100\%$
+\end{choices}
+\begin{answer}
+\textbf{(a)}. Memory allows $2 \times 10^{9}/3$ values of $i$ per second, hence $1.33 \times 10^{9}$ operations, about $4\%$ of the peak. The rest of the time the core waits.
 \end{answer}
 \end{question}
 \end{questions}

@@ -77,17 +77,6 @@ The first wrong value is at $i = 93$. $F_{92} = 7\,540\,113\,804\,746\,346\,429$
 \end{answer}
 \end{question}
 
-\begin{question}[lab]{Your own memory pyramid}
-\emph{This one needs only your own computer.}
-
-Find the sizes of its caches, with \texttt{lscpu} on Linux, \texttt{sysctl -a} on macOS or the Task Manager on Windows. How many \mnt{real64} numbers fit in one L1 data cache and in the L3 cache? For what size $N$ does an $N \times N$ matrix no longer fit in L3?
-\begin{answer}
-Each number takes $8$ bytes, so divide the size in bytes by $8$: a $32\,\mathrm{KiB}$ L1 cache holds $4096$ numbers. Some tools report the total over all cores, so check how many caches there are.
-
-A matrix outgrows an L3 cache of $S$ bytes when $N > \sqrt{S/8}$. For $S = 8\,\mathrm{MiB}$ that is $N = 1024$.
-\end{answer}
-\end{question}
-
 \begin{question}[lab]{The skydiver and the step size}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 
@@ -96,6 +85,21 @@ Run the skydiver program of the notes with $\Delta t = 0.5$, $0.05$ and $0.005\,
 The exact value is $53.77\,\mathrm{m/s}$. The three step sizes give $53.93$, $53.79$ and $53.775\,\mathrm{m/s}$: the error falls roughly in proportion to $\Delta t$.
 
 With the parachute the speed settles at $\sqrt{mg/c_d} = 11.07\,\mathrm{m/s}$. Remember to change the number of steps when you change $\Delta t$.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{How small is a small angle?}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Your laboratory manual says: ``Keep the swing small, and use $T = 2\pi\sqrt{l/g}$.'' Use the program \texttt{pendulum\_period} of the notes to give that sentence a number. From which starting angle is the formula wrong by more than $0.1\%$, by more than $1\%$, and by more than $10\%$? Does the length of the pendulum matter?
+\begin{answer}
+About $7^\circ$, $23^\circ$ and $69^\circ$.
+
+For small angles the true period is close to $T\,(1 + \theta_0^2/16)$, with $\theta_0$ in radians. For $1\%$ this gives $\theta_0 = 0.4$, or $23^\circ$, so the program and the approximation support each other.
+
+The length does not matter: it changes both periods by the same factor. Check that by running the program with another length.
+
+If your $0.1\%$ angle jumps about when you change \texttt{dt}, your step is too long for the question. The error of the method must be well below the difference that you are looking for.
 \end{answer}
 \end{question}
 \end{questions}
@@ -128,16 +132,4 @@ The pairs $(a, b)$ are $(105, 42)$, $(42, 21)$ and $(21, 0)$. The output is \tex
 \end{answer}
 \end{question}
 
-\begin{question}[exam]{How busy is the processor?}
-A core can do $32 \times 10^{9}$ floating-point operations per second. Main memory delivers at most $2 \times 10^{9}$ \mnt{real64} numbers per second. A long loop computes $z_i = a x_i + y_i$, moving three numbers to or from memory and doing two operations for each $i$. About what fraction of the peak speed is reached?
-\begin{choices}
-\item $4\%$
-\item $12\%$
-\item $50\%$
-\item $100\%$
-\end{choices}
-\begin{answer}
-\textbf{(a)}. Memory allows $2 \times 10^{9}/3$ values of $i$ per second, hence $1.33 \times 10^{9}$ operations, about $4\%$ of the peak. The rest of the time the core waits.
-\end{answer}
-\end{question}
 \end{questions}
