@@ -23,6 +23,24 @@ $+13$ is \texttt{00001101} and $-13$ is \texttt{11110011}. Their sum is \texttt{
 \end{answer}
 \end{question}
 
+\begin{question}[conceptual]{It runs, but is it right?}
+Four students let a pendulum go at $120^\circ$ in a program of their own. What does each of them know, and what not yet?
+\begin{parts}
+\item ``It compiles without a warning.''
+\item ``It gives a smooth curve that looks like a pendulum.''
+\item ``With half the step, the first three digits of the period stay the same.''
+\item ``For $5^\circ$ it gives $2\pi\sqrt{l/g}$, and the energy stays constant.''
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item The program obeys the rules of the language. It says nothing about the physics: $\cos\theta$ in place of $\sin\theta$ compiles too.
+\item It is plausible. So was the wrong pendulum of the notes, for the first eight seconds.
+\item The step is short enough for three digits \emph{of this equation}. If the equation is wrong, the digits settle to a wrong answer.
+\item The equation and the method have both been tested against something known. Together with (c) this is as good as it gets: the answer has been verified, not only calculated.
+\end{parts}
+\end{answer}
+\end{question}
+
 \begin{question}[audit]{The loop that would not stop}
 To step a variable from $1$ down to $0$ in tenths, an AI writes:
 \begin{steps}
@@ -85,6 +103,26 @@ Run the skydiver program of the notes with $\Delta t = 0.5$, $0.05$ and $0.005\,
 The exact value is $53.77\,\mathrm{m/s}$. The three step sizes give $53.93$, $53.79$ and $53.775\,\mathrm{m/s}$: the error falls roughly in proportion to $\Delta t$.
 
 With the parachute the speed settles at $\sqrt{mg/c_d} = 11.07\,\mathrm{m/s}$. Remember to change the number of steps when you change $\Delta t$.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{The number that would not move}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Take the pendulum of the notes, let go at $120^\circ$, with the new speed found first. Use steps of $0.01$, $0.005$ and $0.0025\,\mathrm{s}$. For each step find the period as \texttt{pendulum\_period} does, and the largest distance of the energy from $0.5$ within $20$ seconds.
+\begin{parts}
+\item Which of the two numbers shows that the method converges?
+\item The exact period is $2.7541\,\mathrm{s}$. Why does the period not change between the first two steps?
+\item How could you read the period more finely without a shorter step?
+\end{parts}
+\begin{answer}
+The periods are $2.760$, $2.760$ and $2.755\,\mathrm{s}$. The largest energy errors are $0.0194$, $0.0097$ and $0.0048$.
+\begin{parts}
+\item The energy. Half the step gives half the error, as it should for this method.
+\item The program sees the turning point only at the end of a step, and doubles the time. So the period can only be a multiple of $2\,\Delta t$: of $0.02$, then $0.01$, then $0.005\,\mathrm{s}$. The motion has become more accurate, but the clock that reads it is too coarse to show it.
+\item Look at the speed just before and just after it changes sign, and draw a straight line between the two values. Where the line crosses zero is the turning point. With $\Delta t = 0.01\,\mathrm{s}$ this already gives $2.7542\,\mathrm{s}$.
+\end{parts}
+When a number refuses to change, ask whether it has converged or whether you cannot see it move.
 \end{answer}
 \end{question}
 
