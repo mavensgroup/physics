@@ -54,6 +54,7 @@ function CourseSwitcher({ courses, current }: { courses: ReadonlyArray<CourseMan
   );
 }
 
+/** The path to this page. Every part is a link, so it is also the way up. */
 export function GlobalBar({
   courses,
   currentCourse,
@@ -66,13 +67,10 @@ export function GlobalBar({
   const { appearance, toggleAppearance } = useAppearance();
   return (
     <header className="global-bar">
-      <div className={wide ? "bar-inner bar-wide site-link" : "bar-inner site-link"}>
-        <a href={homeHref}>← Lectures &amp; Courses</a>
-      </div>
       <div className={wide ? "bar-inner bar-wide" : "bar-inner"}>
-        <a href={homeHref} className="brand" data-compact={currentCourse ? "" : undefined} aria-label="All courses">
+        <a href={homeHref} className="brand" data-compact={currentCourse ? "" : undefined} aria-label="Lectures & Courses">
           <GroupLogo />
-          <span>Physics Courses</span>
+          <span>Lectures &amp; Courses</span>
         </a>
         {currentCourse && (
           <>
@@ -111,7 +109,7 @@ function useTitleHidden(): boolean {
 }
 
 /**
- * On every page, and always in view: the way back up, then the page's tabs if it has any.
+ * On every page, and always in view: the way back to the course, unless this is its page, then the tabs if there are any.
  * Tabs are links, so every tab has its own address and the browser's Back button works too.
  * The bar takes over the page title when the heading scrolls away.
  */
@@ -124,8 +122,8 @@ export function PageBar({
   wide,
 }: {
   title: string;
-  /** `label` is what shows; `to` names the page for screen readers and the tooltip. */
-  back: { href: string; label: string; to: string };
+  /** The page above, by name. */
+  back?: { href: string; label: string };
   tabs?: ReadonlyArray<{ id: string; label: string; count?: number }>;
   current?: string;
   hrefFor?: (id: string) => string;
@@ -135,10 +133,12 @@ export function PageBar({
   return (
     <nav className="tab-bar" aria-label={title}>
       <div className={wide ? "bar-inner bar-wide" : "bar-inner"}>
-        <a href={back.href} className="back" aria-label={`${back.label}: back to ${back.to}`} title={`Back to ${back.to}`}>
-          <Icon name="arrowLeft" />
-          <span>{back.label}</span>
-        </a>
+        {back && (
+          <a href={back.href} className="back" aria-label={`Back to ${back.label}`}>
+            <Icon name="arrowLeft" />
+            <span>{back.label}</span>
+          </a>
+        )}
         <div className="tabs">
           {tabs.map((t) => (
             <a key={t.id} href={hrefFor?.(t.id)} className="tab" aria-current={t.id === current ? "page" : undefined}>

@@ -11,11 +11,6 @@
 .bar-wide { max-width: calc(var(--page-wide) + 2 * var(--gutter)); }
 .global-bar .bar-inner { min-height: 3rem; gap: var(--s2); font-size: var(--text-label); }
 
-/* The way back to the group site's list of courses and books, above everything else */
-.global-bar .site-link { min-height: 0; font-size: var(--text-caption); }
-.site-link a { display: inline-flex; align-items: center; min-height: 2rem; color: var(--ink-soft); }
-.site-link a:hover { color: var(--accent); }
-
 .brand { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--target); font-weight: var(--semibold); }
 .group-logo { width: 1.125rem; height: 1.125rem; flex: none; }
 .crumb-divider { color: var(--outline); }

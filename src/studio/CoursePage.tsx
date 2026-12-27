@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { courseHref, homeHref, labHref, notesHref, questionsHref } from "../routing";
+import { courseHref, labHref, notesHref, questionsHref } from "../routing";
 import { GlobalBar, PageBar, PageHeader } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
 import type { AnyMechanicsLab, CourseLabs, CourseManifest, SketchLayer } from "./types";
@@ -133,7 +133,6 @@ export function CoursePage({
       <GlobalBar courses={allCourses} currentCourse={course} />
       <PageBar
         title={course.title}
-        back={{ href: homeHref, label: "Courses", to: "all courses" }}
         tabs={tabs}
         current={tab}
         hrefFor={(id) => courseHref(course.id, id === "syllabus" ? undefined : id)}

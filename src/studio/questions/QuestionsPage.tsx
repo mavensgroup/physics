@@ -60,7 +60,7 @@ export function QuestionsPage({
       <GlobalBar courses={allCourses} currentCourse={course} />
       <PageBar
         title={`${unit.number}: Practice Questions`}
-        back={{ href: backToCourseHref(course.id), label: "Course", to: course.title }}
+        back={{ href: backToCourseHref(course.id), label: course.title }}
       />
       <main className="page" aria-busy={set === null}>
         <PageHeader kicker={unit.number} title="Practice Questions" lead={unit.title} />

@@ -136,7 +136,7 @@ export function LabStudio({
       {!lecture && (
         <PageBar
           title={lab.title}
-          back={{ href: backToCourseHref(course.id), label: "Course", to: course.title }}
+          back={{ href: backToCourseHref(course.id), label: course.title }}
           tabs={tabs}
           current={tab}
           hrefFor={hrefFor}
