@@ -67,10 +67,10 @@ export function GlobalBar({
   return (
     <header className="global-bar">
       <div className={wide ? "bar-inner bar-wide site-link" : "bar-inner site-link"}>
-        <a href="https://mavens-group.github.io/lectures">← Lectures &amp; Courses</a>
+        <a href={homeHref}>← Lectures &amp; Courses</a>
       </div>
       <div className={wide ? "bar-inner bar-wide" : "bar-inner"}>
-        <a href={homeHref} className="brand" data-compact={currentCourse ? "" : undefined} aria-label="Physics Courses home">
+        <a href={homeHref} className="brand" data-compact={currentCourse ? "" : undefined} aria-label="All courses">
           <GroupLogo />
           <span>Physics Courses</span>
         </a>
@@ -111,7 +111,7 @@ function useTitleHidden(): boolean {
 }
 
 /**
- * On every page below the home page, and always in view: the way back up, then the page's tabs if it has any.
+ * On every page, and always in view: the way back up, then the page's tabs if it has any.
  * Tabs are links, so every tab has its own address and the browser's Back button works too.
  * The bar takes over the page title when the heading scrolls away.
  */

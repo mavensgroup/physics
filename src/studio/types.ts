@@ -391,7 +391,5 @@ export interface CourseManifest extends Omit<CourseInfo, "reading" | "units"> {
   chapters: ReadonlyMap<number, () => Promise<NotesChapter>>;
   /** Where the drawings of those chapters are. */
   chapterImages: string;
-  /** Drawing for the course's card on the home page. */
-  cover?: () => ReadonlyArray<SketchLayer>;
   loadLabs: () => Promise<CourseLabs>;
 }

@@ -2,7 +2,6 @@ import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "
 import { COURSES } from "./courses";
 import { courseHref, homeHref, useRoute } from "./routing";
 import { GlobalBar } from "./studio/Chrome";
-import { CourseHubHome } from "./studio/CourseHubHome";
 import { CoursePage } from "./studio/CoursePage";
 import type { CourseLabs, CourseManifest } from "./studio/types";
 import { Button } from "./studio/ui/Button";
@@ -55,6 +54,21 @@ function NotFound({ href, label }: { href: string; label: string }) {
   );
 }
 
+/** The root of the site has no page of its own. While developing, it opens the first course. */
+function ToAllCourses() {
+  useEffect(() => {
+    const first = COURSES[0];
+    window.location.replace(import.meta.env.DEV && first ? courseHref(first.id) : homeHref);
+  }, []);
+  return (
+    <Message title="Physics Courses">
+      <p>
+        <a className="link" href={homeHref}>See all courses</a>
+      </p>
+    </Message>
+  );
+}
+
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -100,7 +114,7 @@ function CurrentPage() {
     document.title = [page, course?.title, "Physics Courses"].filter(Boolean).join(" · ");
   }, [course, lab, route.questionsId, route.chapter]);
 
-  if (!route.courseId && route.valid) return <CourseHubHome courses={COURSES} />;
+  if (!route.courseId && route.valid) return <ToAllCourses />;
 
   const unit = course?.units.find((u) => u.loadQuestions && u.id === route.questionsId);
   if (course && unit?.loadQuestions) {

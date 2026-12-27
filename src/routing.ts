@@ -40,7 +40,8 @@ function parseRoute(hash: string): Route {
 
 const withTab = (path: string, tab?: string) => (tab ? `${path}?tab=${tab}` : path);
 
-export const homeHref = "#/";
+/** The list of all courses is on the group's own site. This site has only the courses themselves. */
+export const homeHref = "https://mavens-group.github.io/lectures/";
 export const courseHref = (courseId: string, tab?: string) => withTab(`#/course/${courseId}`, tab);
 export const labHref = (courseId: string, labId: string, tab?: string) =>
   withTab(`#/course/${courseId}/${labId}`, tab);
@@ -55,8 +56,8 @@ const lastCoursePage = new Map<string, string>();
 let arriveAt = 0;
 let returning = false;
 
-// The home page has two addresses, with and without "#/"
-const addressOf = (hash: string) => hash || homeHref;
+// The root has two addresses, with and without "#/"
+const addressOf = (hash: string) => hash || "#/";
 const isCoursePage = (r: Route) => Boolean(r.valid && r.courseId && !r.labId && !r.questionsId && r.chapter === undefined);
 
 /** The course page as it was last seen, on the same tab. */
