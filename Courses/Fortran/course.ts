@@ -13,7 +13,7 @@ export default {
       file: "fortran.pdf",
       title: "Computational Physics",
       subtitle: "With Fortran 2018. New chapters are added as they are written.",
-      web: [1, 2, 3, 4, 5], // chapters that are web pages too
+      web: [1, 2, 3, 4, 5, 6, 7], // chapters that are web pages too
     },
   ],
 
@@ -95,6 +95,24 @@ export default {
         "Lists and tables in one variable, calculating with all of it at once, heat along a rod, matrices, arrays that grow, picking out elements, and lists of bodies.",
       chapter: 5,
       furtherStudy: [{ book: "metcalf", where: "Ch. 7" }],
+    },
+    {
+      id: "procedures",
+      number: "Chapter 6",
+      title: "Functions and Subroutines: One Job, One Name",
+      summary:
+        "Writing your own functions and subroutines, what happens in a call, intent, local variables, arrays as arguments, building a program from tested pieces, and recursion.",
+      chapter: 6,
+      furtherStudy: [{ book: "metcalf", where: "Ch. 5" }],
+    },
+    {
+      id: "modules",
+      number: "Chapter 7",
+      title: "Modules: Write It Once, Use It Everywhere",
+      summary:
+        "Keeping procedures, constants and types in modules, building a program from several files, what to show and what to hide, vectors with their own operators, and handing a function to a procedure.",
+      chapter: 7,
+      furtherStudy: [{ book: "metcalf", where: "Ch. 5" }],
     },
   ],
 } satisfies CourseInfo;

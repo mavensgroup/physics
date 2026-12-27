@@ -1,0 +1,255 @@
+% Practice questions for chapter 6. The format is explained in Courses/README.md.
+% Numbers were checked with gfortran 16.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{Follow the call}
+\begin{minted}{fortran}
+program follow
+  implicit none
+  integer :: a, b
+  a = 2
+  b = 5
+  call mix(b, a)
+  write (*, *) a, b
+  write (*, *) twice(a) + twice(twice(b))
+contains
+  subroutine mix(a, b)
+    integer, intent(in) :: a
+    integer, intent(inout) :: b
+    b = b + 10 * a
+  end subroutine mix
+  function twice(n) result(m)
+    integer, intent(in) :: n
+    integer :: m
+    m = 2 * n
+  end function twice
+end program follow
+\end{minted}
+Trace it with pencil and paper. Draw a box for every variable, and write both names beside a box that has two.
+\begin{parts}
+\item What does the first \mnt{write} print?
+\item What does the second one print?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $52$ and $5$. The call is \mnt{mix(b, a)}, so inside \texttt{mix} the name \texttt{a} stands for the program's \texttt{b}, which is $5$, and \texttt{b} stands for the program's \texttt{a}, which is $2$. The line makes $2 + 10 \times 5 = 52$ and leaves it in the program's \texttt{a}. Only the order of the arguments counts, not their names.
+\item $124$. \mnt{twice(52)} is $104$. \mnt{twice(twice(5))} is worked out from the inside: first $10$, then $20$.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Function or subroutine?}
+For each job, choose a function or a subroutine, and give the \mnt{intent} of every argument.
+\begin{parts}
+\item The kinetic energy of a body, from its mass and its speed.
+\item The two roots of a quadratic equation, and whether they are real.
+\item Swapping two numbers.
+\item Printing a table of $x$ and $y$.
+\item The largest distance between any two points of a list.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item A function. Mass and speed are \mnt{in}.
+\item A subroutine. The coefficients are \mnt{in}; the two roots and the \mnt{logical} are \mnt{out}.
+\item A subroutine. Both numbers are \mnt{inout}: their old values are needed, and new ones are left behind.
+\item A subroutine, since it does something and has no answer. The arrays are \mnt{in}.
+\item A function. The list is \mnt{in}.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{A collision that stops everything}
+Two bodies collide head-on without losing energy. An AI writes:
+\begin{steps}
+\item Both velocities change, so they are \mnt{intent(inout)}.
+\item The formulas of the notes can go straight in:
+\begin{minted}{fortran}
+subroutine collide(m1, v1, m2, v2)
+  real(wp), intent(in)    :: m1, m2
+  real(wp), intent(inout) :: v1, v2
+  v1 = ((m1 - m2) * v1 + 2.0_wp * m2 * v2) / (m1 + m2)
+  v2 = ((m2 - m1) * v2 + 2.0_wp * m1 * v1) / (m1 + m2)
+end subroutine collide
+\end{minted}
+\item It compiles without a warning, and the first velocity agrees with the notes, so the subroutine is correct.
+\end{steps}
+Try it by hand with equal masses, $v_1 = 3$ and $v_2 = 0$. Find the invalid step and repair it.
+\begin{answer}
+Step 2 is wrong. When the second line runs, \texttt{v1} already holds the \emph{new} velocity, but the formula needs the old one.
+
+\emph{Test:} for equal masses the first line gives $v_1 = 0$, and then the second gives $v_2 = 0$. Both bodies stand still, and momentum and energy have vanished. The correct result is $v_1 = 0$, $v_2 = 3$: they exchange their velocities, as you can see with two coins.
+
+\emph{Repair:} work out both results in local variables, and store them only when both are ready.
+
+Step 3 shows why one number is not a test. Check what must stay the same: the momentum and the energy.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{Right once, wrong ever after}
+An AI writes a function for the mean of a list and tests it:
+\begin{steps}
+\item A total must start from zero, so declare it as
+\begin{minted}{fortran}
+real(wp) :: total = 0.0_wp
+\end{minted}
+\item Add up the list in a loop, and divide by \mnt{size(x)}.
+\item Test: the mean of $1, 2, 3$ comes out as $2.000$. The function is correct.
+\end{steps}
+What does the function give if it is called again with the same list, and then with a list that holds only the number $10$? Find the invalid step.
+\begin{answer}
+It gives $4.000$, and then $22.000$.
+
+Step 1 is wrong. A value in the declaration is put in once, before the program starts, and the variable is then \emph{saved} from call to call. The total goes $6$, $12$, $22$, and is divided by $3$, $3$ and $1$.
+
+\emph{Repair:} declare \mnt{real(wp) :: total} and write \mnt{total = 0.0_wp} as the first statement. Or use \mnt{sum(x)}.
+
+Step 3 is the second lesson. The first call is always right with this mistake. Call every procedure at least twice when you test it.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{Two functions, one counter}
+The program prints how many ways there are to put $0$ to $10$ electrons into a $d$ shell. An AI writes the loop
+\begin{minted}{fortran}
+do i = 0, 10
+  write (*, '(i9, i7)') i, choose(10, i)
+end do
+\end{minted}
+\begin{steps}
+\item \texttt{choose} calls \texttt{factorial}, which contains the loop \mnt{do i = 2, k}.
+\item The compiler accepts \texttt{factorial} without a declaration of \texttt{i}. With \mnt{implicit none} in force, this proves that no declaration is missing.
+\item The program compiles without a warning, so it will count from $0$ to $10$.
+\end{steps}
+Which steps are invalid, what is the danger, and how do you make sure?
+\begin{answer}
+Steps 2 and 3. A procedure after \mnt{contains} can see the variables of the program. So \texttt{factorial} uses the \emph{program's} \texttt{i}, and the outer loop finds its counter changed after every call. What happens then depends on the compiler: wrong lines, missing lines, or a loop that never ends.
+
+\emph{Test:} compile with \texttt{-fcheck=all}. The program stops with \texttt{Loop variable has been modified}.
+
+\emph{Repair:} declare \mnt{integer :: i} inside \texttt{factorial}. Then there are two boxes, and neither disturbs the other.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Are half of the spins up?}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Each of $n$ spins points up or down with equal chance. The probability that exactly $r$ point up is $\binom{n}{r}/2^n$. Write a function for it, and find the probability that exactly half are up for $n = 10$, $100$ and $1000$. The number $\binom{100}{50}$ is about $10^{29}$, too large for \mnt{int64}, so the function must avoid it.
+\begin{answer}
+$0.24609$, $0.07959$ and $0.02523$.
+
+Use \mnt{real(wp)}, and multiply by one factor $\tfrac{1}{2}$ for every spin along the way, so that the number never gets too large:
+\begin{minted}{fortran}
+q = 0.5_wp**(n - r)
+do k = 1, r
+  q = q * (n - r + k) / k * 0.5_wp
+end do
+\end{minted}
+Checks: $n = 2$, $r = 1$ gives $\tfrac{1}{2}$. For $n = 10$ the probabilities for $r = 0$ to $10$ add up to $1$. For large $n$ the answer approaches $\sqrt{2/(\pi n)}$, which is $0.07979$ for $n = 100$.
+
+The most likely single result becomes \emph{less} likely as $n$ grows, because there are more results close to it.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{A thermometer for any rod}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Turn one time step of the hot rod in the notes on arrays into \mnt{subroutine heat_step(t, r)}. It must work for a rod with any number of points and leave the two ends as they are. Keep one end at $100$ and the other at $0$, start with $0$ everywhere else, and use $r = 0.25$. Do $200$ steps with $6$ points, and then with $21$ points.
+\begin{answer}
+The heart of it is one line, with \mnt{real(wp), intent(inout) :: t(:)} and \mnt{n = size(t)}:
+\begin{minted}{fortran}
+t(2:n-1) = t(2:n-1) + r * (t(1:n-2) - 2.0_wp * t(2:n-1) + t(3:n))
+\end{minted}
+With $6$ points, $200$ steps give $100, 80, 60, 40, 20, 0$: the rod has settled. With $21$ points the middle is only at $31.52$, although it should end at $50$. After $3000$ more steps it is there.
+
+Tests that need no computer: a hot spot $0, 0, 100, 0, 0, 0$ must give $0, 25, 50, 25, 0, 0$ after one step, and a rod with only two points must not change.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{A comet in place of a planet}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Halley's comet has $a = 17.834\,\mathrm{AU}$, $e = 0.96714$ and a period of $75.32$ years. Use \mnt{solve_kepler} from the notes, without changing it, to find its distance from the Sun $0$, $0.25$, $1$, $5$, $10$, $20$ and $37.66$ years after it was nearest. Before you begin, write down two of the answers that you can find by hand.
+\begin{answer}
+By hand: at the start $a(1 - e) = 0.586\,\mathrm{AU}$, and after half a period $a(1 + e) = 35.082\,\mathrm{AU}$.
+
+The distances are $0.586$, $1.790$, $4.914$, $14.285$, $21.420$, $30.002$ and $35.082\,\mathrm{AU}$. After one year the comet is already almost as far away as Jupiter. It spends only about two years of the $75$ closer to the Sun than Jupiter is, which is why we see it so rarely.
+
+If your version with at most $100$ passes gives up, it is right to do so: with $e$ near $1$ the values can settle very slowly when the comet is close to the Sun. A good function says that it has failed. It does not return its last guess.
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{Which call is allowed?}
+A subroutine begins
+\begin{minted}{fortran}
+subroutine scale(x, factor)
+  real(wp), intent(inout) :: x
+  real(wp), intent(in) :: factor
+\end{minted}
+\texttt{a} and \texttt{b} are \mnt{real(wp)} variables. Which call is \emph{not} allowed?
+\begin{choices}
+\item \mnt{call scale(a, 2.0_wp)}
+\item \mnt{call scale(a, b + 1.0_wp)}
+\item \mnt{call scale(a + b, 2.0_wp)}
+\item \mnt{call scale(factor=b, x=a)}
+\end{choices}
+\begin{answer}
+\textbf{(c)}. An \mnt{intent(inout)} argument must be a variable, because the subroutine leaves a new value in it. \mnt{a + b} is a value without a box of its own. In (d) the names make the order free.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{What is printed?}
+\begin{minted}{fortran}
+program digits
+  implicit none
+  write (*, *) g(13)
+contains
+  recursive function g(n) result(r)
+    integer, intent(in) :: n
+    integer :: r
+    if (n < 2) then
+      r = n
+    else
+      r = 10 * g(n / 2) + mod(n, 2)
+    end if
+  end function g
+end program digits
+\end{minted}
+Give the output, and say what the function does.
+\begin{answer}
+\textbf{1101}. Going down, \texttt{n} is $13, 6, 3, 1$. Coming back up, \texttt{r} is $1$, then $10 \times 1 + 1 = 11$, then $110$, then $1101$. The function writes \texttt{n} in the binary system, as a decimal number that looks like it.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{How many calls?}
+\begin{minted}{fortran}
+recursive function f(n) result(r)
+  integer, intent(in) :: n
+  integer :: r
+  if (n <= 2) then
+    r = 1
+  else
+    r = f(n - 1) + f(n - 2)
+  end if
+end function f
+\end{minted}
+What is \mnt{f(5)}, and how many times does the function run in order to find it? Would you use it for \mnt{f(50)}?
+\begin{answer}
+\mnt{f(5)} is $5$, a Fibonacci number, and the function runs $9$ times: once for $5$, once for $4$, twice for $3$, three times for $2$ and twice for $1$. The same values are worked out again and again, and the number of calls grows as fast as the Fibonacci numbers themselves. \mnt{f(50)} would need about $2.5 \times 10^{10}$ calls, and its value is too large for a plain \mnt{integer} as well. A loop needs $48$ additions.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Write a function}
+Write a function \mnt{rms(x)} that returns the root mean square $\sqrt{\frac{1}{N}\sum x_i^2}$ of a list of any length. Declare everything.
+\begin{answer}
+\begin{minted}{fortran}
+function rms(x) result(r)
+  real(wp), intent(in) :: x(:)
+  real(wp) :: r
+
+  r = sqrt(sum(x**2) / size(x))
+end function rms
+\end{minted}
+Marks go to: \mnt{x(:)} with \mnt{intent(in)}, the declaration of the result, \mnt{size(x)} in place of a fixed number, and a value given to \texttt{r}. A careful answer also asks what should happen for an empty list.
+\end{answer}
+\end{question}
+\end{questions}

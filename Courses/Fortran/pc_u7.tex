@@ -1,0 +1,252 @@
+% Practice questions for chapter 7. The format is explained in Courses/README.md.
+% Numbers were checked with gfortran 16.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{In which order?}
+A program \texttt{orbit} uses the modules \texttt{gravity} and \texttt{output}. \texttt{gravity} uses \texttt{vectors} and \texttt{constants}. \texttt{vectors} uses \texttt{constants}, and so does \texttt{output}. Each is in a file of its own.
+\begin{parts}
+\item Draw the modules with an arrow for every ``uses'', and give an order in which the five files can be compiled.
+\item You correct a mistake in \texttt{vectors.f90}. What must be compiled again?
+\item Now \texttt{constants} is to use a function from \texttt{gravity}. Why is this impossible, and what would you do?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item \texttt{constants}, \texttt{vectors}, \texttt{gravity}, \texttt{output}, \texttt{orbit}. \texttt{output} may come anywhere between \texttt{constants} and \texttt{orbit}.
+\item \texttt{vectors}, \texttt{gravity} and \texttt{orbit}: everything from which arrows lead to \texttt{vectors}.
+\item The arrows would run in a circle, and neither module could be compiled first. Move what both need into a third module, or ask why a list of constants should need a force.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Who can see what?}
+\begin{minted}{fortran}
+module gas
+  implicit none
+  private
+  public :: pressure
+  real, parameter :: r_gas = 8.314462618
+contains
+  function pressure(n, t, v) result(p)
+    real, intent(in) :: n, t, v
+    real :: p
+    p = moles(n) * r_gas * t / v
+  end function pressure
+  function moles(n) result(m)
+    real, intent(in) :: n
+    real :: m
+    m = max(n, 0.0)
+  end function moles
+end module gas
+\end{minted}
+A program says \mnt{use gas}. Which of these may it write?
+\begin{parts}
+\item \mnt{write (*, *) pressure(1.0, 300.0, 0.025)}
+\item \mnt{write (*, *) r_gas}
+\item \mnt{write (*, *) moles(2.0)}
+\item \mnt{real :: moles}
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Yes. It is public. That \texttt{pressure} itself uses private things does not matter.
+\item No. \mnt{r_gas} is private, so with \mnt{implicit none} the program has no such name.
+\item No, for the same reason.
+\item Yes. The hidden name does not get in the way, so the program may use it for something else. That is one of the reasons for hiding.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{An atom larger than the orbit of Mars}
+An AI writes a module of constants:
+\begin{steps}
+\item \mnt{real(wp), parameter, public :: h_planck = 6.023e-23_wp}, with all other constants as in the notes.
+\item The module compiles without a warning, so the constants are correct.
+\item A module is tested only once, so no program that uses it needs a check.
+\end{steps}
+Put it into the program \texttt{hydrogen} of the notes. It gives an energy of $1.6 \times 10^{-21}\,\mathrm{eV}$ and a radius of $4.4 \times 10^{11}\,\mathrm{m}$. What happened? Find the invalid steps.
+\begin{answer}
+Step 1 mixes up two constants. The digits $6.02$ belong to Avogadro's number, $6.022 \times 10^{23}$. Planck's constant is $6.626 \times 10^{-34}\,\mathrm{J\,s}$. It is too large here by $9 \times 10^{10}$, and since the radius contains $h^2$, the atom has become larger than the orbit of Mars.
+
+Step 2 is wrong because the compiler knows nothing about physics. Every number is a legal constant.
+
+Step 3 is dangerous. The advantage of a module cuts both ways: a mistake in it reaches every program.
+
+\emph{Repair:} correct the line, and keep the hydrogen atom as a test that you run after every change to the module.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The field that was switched off}
+An AI uses the module \texttt{vectors} of the notes to find $\vec F = q(\vec E + \vec v \times \vec B)$:
+\begin{steps}
+\item The operators look like the formula, so write \mnt{force = q_e * (e_field + v .cross. b_field)}.
+\item Test it with $\vec E = 0$. The result agrees with the notes in all digits.
+\item The test covers the whole formula, so the line is correct.
+\end{steps}
+Now take $\vec E = (0,\, 3 \times 10^5,\, 0)\,\mathrm{V/m}$, $\vec B = (0, 0, 2)\,\mathrm{T}$ and $\vec v = (10^5, 0, 0)\,\mathrm{m/s}$ for a proton. Work out the force by hand. The program gives $(9.6, -3.2, 0) \times 10^{-14}\,\mathrm{N}$. Which steps are invalid?
+\begin{answer}
+By hand, $\vec v \times \vec B = (0,\, -2 \times 10^5,\, 0)$, so the sum is $(0,\, 10^5,\, 0)$ and the force is $(0,\, 1.6 \times 10^{-14},\, 0)\,\mathrm{N}$.
+
+Step 1 is wrong. An operator that you invent is done \emph{after} \mnt{+}. The line means $(\vec E + \vec v) \times \vec B$, which adds a field to a velocity. The compiler sees two vectors and has no objection.
+
+Step 3 is wrong because $\vec E = 0$ removes exactly the part that is broken.
+
+\emph{Repair:} \mnt{q_e * (e_field + (v .cross. b_field))}. Test with numbers that are all different, and none of them zero.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{Gravity that went to the Moon}
+\begin{minted}{fortran}
+module lab
+  implicit none
+  real :: g = 9.81
+contains
+  function fall(t) result(s)
+    real, intent(in) :: t
+    real :: s
+    s = 0.5 * g * t**2
+  end function fall
+  subroutine moon()
+    g = 1.62
+    write (*, '(a, f6.2)') "Moon ", fall(2.0)
+  end subroutine moon
+end module lab
+\end{minted}
+An AI argues:
+\begin{steps}
+\item \texttt{fall} needs \texttt{g}, and it is tidy to keep \texttt{g} in the module.
+\item \texttt{fall(2.0)} gives $19.62$. The function has only the argument \texttt{t}, so \texttt{fall(2.0)} always gives $19.62$.
+\end{steps}
+A program prints \texttt{fall(2.0)}, calls \texttt{moon}, and prints \texttt{fall(2.0)} again. What appears? Find the invalid step and repair the module.
+\begin{answer}
+First $19.62$, then $3.24$ from the Moon, and then $3.24$ again. The program has not returned to Earth.
+
+Step 2 is wrong. The answer depends on \texttt{t} \emph{and} on the hidden variable \texttt{g}, which anyone who uses the module can change. Nothing in the call shows it.
+
+\emph{Repair:} make \texttt{g} an argument, as in \mnt{fall(t, g)}, and offer the two values as parameters, \mnt{g_earth} and \mnt{g_moon}. Then the same call always gives the same answer.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{One line, half the digits}
+\emph{This one needs only your own computer.}
+
+In \texttt{constants.f90}, change the kind \texttt{wp} from \mnt{real64} to \mnt{real32}, in both places. Change nothing else. Compile the program \texttt{hydrogen} of the notes again. What happens, and why? Why is it good that one line could do this?
+\begin{answer}
+The calculation fails. \texttt{gfortran} reports \texttt{Arithmetic underflow} and then an error, \texttt{Arithmetic NaN}. The square of Planck's constant is about $4 \times 10^{-67}$, but the smallest positive \mnt{real32} number is near $10^{-45}$. So $h^2$ becomes $0$, and so do other products such as $e^4$. Zero divided by zero is not a number.
+
+The final answers, $13.6$ and $5.3 \times 10^{-11}$, would fit easily. Only the steps on the way do not, as with the factorials in the chapter on functions.
+
+Since \texttt{wp} is decided in one place, you can test in a minute how much the precision matters to any of your programs. Remember to change it back, and to compile \emph{everything} again.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{A jump from the edge of space}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Use \texttt{motion} and \texttt{forces} of the notes, without changing them, for a jump from $39\,\mathrm{km}$. What is the greatest speed, at what height and after how long? Call \texttt{move} for $0.1\,\mathrm{s}$ at a time and look at \texttt{x} and \texttt{v} after each call. How long does it take to come down to $1.5\,\mathrm{km}$, where the parachute opens?
+\begin{answer}
+The greatest speed is about $339\,\mathrm{m/s}$, at a height of $28.8\,\mathrm{km}$, after $49\,\mathrm{s}$. The skydiver reaches $1.5\,\mathrm{km}$ after about $248\,\mathrm{s}$, at $62\,\mathrm{m/s}$.
+
+Checks: without air, $49\,\mathrm{s}$ of falling would give $480\,\mathrm{m/s}$, so the speed must be below that. Ten times as many steps change it by only $0.01\,\mathrm{m/s}$. And at the moment of greatest speed the drag must balance the weight: put $x$ and $v$ into \texttt{air}, and the force is close to zero.
+
+Sound travels at about $300\,\mathrm{m/s}$ in the cold air at that height, so this is faster than sound. Near that speed the drag is in truth larger than our simple law says.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{The Earth's year from your own library}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Use \texttt{constants} and \texttt{vectors} to follow the Earth round the Sun, with $\vec a = -GM\,\vec r/r^3$ and $GM = 1.32712440 \times 10^{20}\,\mathrm{m^3/s^2}$. Start at $\vec r = (1.47098 \times 10^{11}, 0, 0)\,\mathrm{m}$ with $\vec v = (0, 3.029 \times 10^4, 0)\,\mathrm{m/s}$. Change the velocity first, then the position, in steps of one hour for $365$ days. How far from the Sun does the Earth get? Print $\vec r \times \vec v$ at the start and at the end.
+\begin{answer}
+The greatest distance is $1.5217 \times 10^{11}\,\mathrm{m}$. After $365$ days the Earth is almost back where it began.
+
+The step is two lines:
+\begin{minted}{fortran}
+v = v + (-gm / sqrt(r .dot. r)**3 * dt) * r
+r = r + dt * v
+\end{minted}
+Checks: energy gives the long axis, $1/a = 2/r - v^2/GM$ at the start, and the farthest point is at $2a - r = 1.52166 \times 10^{11}\,\mathrm{m}$. The product $\vec r \times \vec v$ is the same at the end as at the start, apart from rounding. That is Kepler's second law.
+
+Notice how little of this is new. The vectors were tested before you began.
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{What is printed?}
+\begin{minted}{fortran}
+module optics
+  implicit none
+  integer, parameter :: n = 3
+contains
+  function twice(k) result(m)
+    integer, intent(in) :: k
+    integer :: m
+    m = 2 * k + n
+  end function twice
+end module optics
+
+program lens
+  use optics, only: glass => n, f => twice
+  implicit none
+  integer :: n
+  n = 10
+  write (*, *) n + glass, f(n)
+end program lens
+\end{minted}
+\begin{answer}
+\textbf{13 and 23}. In the program, \texttt{n} is its own variable, $10$, and the module's \texttt{n} is called \texttt{glass}, $3$. The function \texttt{f} is \texttt{twice}. Inside it, \texttt{n} is still the module's constant: $2 \times 10 + 3 = 23$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Read the message}
+\texttt{waves.f90} holds a module and \texttt{main.f90} a program that uses it. Nothing has been compiled before. Which command makes the program?
+\begin{choices}
+\item \texttt{gfortran main.f90 -o main}
+\item \texttt{gfortran main.f90 waves.f90 -o main}
+\item \texttt{gfortran waves.f90 main.f90 -o main}
+\item \texttt{gfortran -c waves.f90 main.f90}
+\end{choices}
+What goes wrong with each of the others?
+\begin{answer}
+\textbf{(c)}. In (a) and (b) the compiler meets \mnt{use waves} before there is a \texttt{waves.mod}, and says \texttt{Cannot open module file}. In (d) both files are compiled, but \texttt{-c} stops before they are joined, so there is no program.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Which call fits?}
+A subroutine \mnt{area(f, a, b, s)} declares \mnt{procedure(curve) :: f}, where \texttt{curve} is a function of one \mnt{real(wp)} number with a \mnt{real(wp)} result. \texttt{g} is such a function. Which call is right?
+\begin{choices}
+\item \mnt{call area(g(x), 0.0_wp, 1.0_wp, s)}
+\item \mnt{call area(g, 0.0_wp, 1.0_wp, s)}
+\item \mnt{call area(g(), 0.0_wp, 1.0_wp, s)}
+\item \mnt{call area("g", 0.0_wp, 1.0_wp, s)}
+\end{choices}
+\begin{answer}
+\textbf{(b)}. The function itself is handed over, so its name stands alone. \mnt{g(x)} would be one number, the value at \texttt{x}.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Write a module}
+Write a module \texttt{relativity} that offers only one function, \mnt{gamma_factor(v)}, which gives $1/\sqrt{1 - v^2/c^2}$. The speed of light must be in the module, but hidden. The function must refuse speeds that are not below that of light.
+\begin{answer}
+\begin{minted}{fortran}
+module relativity
+  use, intrinsic :: iso_fortran_env, only: wp => real64
+  implicit none
+  private
+  public :: gamma_factor
+  real(wp), parameter :: c = 299792458.0_wp    ! m/s
+
+contains
+
+  function gamma_factor(v) result(g)
+    real(wp), intent(in) :: v                  ! m/s
+    real(wp) :: g
+
+    if (abs(v) >= c) error stop "gamma_factor: the speed must be below c"
+    g = 1.0_wp / sqrt(1.0_wp - (v / c)**2)
+  end function gamma_factor
+
+end module relativity
+\end{minted}
+Marks go to: \mnt{private} with one \mnt{public} name, the \mnt{parameter}, \mnt{intent(in)}, the check \emph{before} the division, and the unit of \texttt{v}.
+\end{answer}
+\end{question}
+\end{questions}
