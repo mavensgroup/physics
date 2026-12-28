@@ -150,6 +150,31 @@ Sound travels at about $300\,\mathrm{m/s}$ in the cold air at that height, so th
 \end{answer}
 \end{question}
 
+\begin{question}[lab]{An atom in a crystal}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Two neighbouring atoms push each other away when they are close and attract each other when they are further apart. In suitable units the force on one of them, at the distance $x$ from the other, is
+\[ F(x) = 24\left(\frac{2}{x^{13}} - \frac{1}{x^{7}}\right). \]
+Hold one atom fixed and let the other, of mass $1$, move with the subroutine \texttt{move} of the notes, in steps of $0.0001$. Only the force is new, so only a short module has to be written.
+\begin{parts}
+\item At which distance is there no force? This is the length of the bond.
+\item Let the atom go from rest at $x = 1.13$, and then at $1.16$, $1.20$, $1.25$ and $1.30$. Find the time of one full swing. When does the atom behave like a weight on a spring?
+\item For each swing, find the \emph{mean} distance over one full period. What does it have to do with a railway line in summer?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item From $2/x^{13} = 1/x^7$ follows $x = 2^{1/6} = 1.1225$.
+\item The times are $0.832$, $0.849$, $0.894$, $0.978$ and $1.085$. For a spring the time would not depend on the swing. Near the rest position the force is nearly that of a spring of stiffness $57.1$, with the period $2\pi/\sqrt{57.1} = 0.831$. Only the smallest swing comes close to that.
+\item The mean distances are $1.1227$, $1.1278$, $1.1416$, $1.1657$ and $1.1945$. They grow, up to $6\%$ beyond the length of the bond at rest. The push at short distance is hard and the pull at long distance is soft, so the atom spends more time outside than inside.
+
+Heat makes atoms swing further. The mean distance between them grows, and the whole crystal with it. That is why solids expand when they are heated, and why rails need gaps. With a perfect spring, nothing would expand.
+\end{parts}
+Checks: halve the step, and the digits must stay. The energy $\tfrac{1}{2}v^2 + 4(x^{-12} - x^{-6})$ must be the same after a full swing.
+
+A real atom has neighbours on all sides, so these numbers are not those of a real crystal. The reason for the expansion is the same.
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{The Earth's year from your own library}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 
