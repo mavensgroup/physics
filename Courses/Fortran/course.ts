@@ -13,14 +13,14 @@ export default {
       file: "fortran.pdf",
       title: "Computational Physics",
       subtitle: "With Fortran 2018. New chapters are added as they are written.",
-      web: [1, 2, 3, 4, 5, 6, 7, 8], // chapters that are web pages too
+      web: [1, 2, 3, 4, 5, 6, 7, 8, 9], // chapters that are web pages too
     },
   ],
 
   // Programs to run on Google Colab. colab/programs.mjs lists them; npm run check makes the notebooks
   notebooks: {
     folder: "https://colab.research.google.com/github/mavensgroup/physics/blob/main/Courses/Fortran/colab",
-    chapters: [1, 2, 3, 4, 5, 6, 7, 8],
+    chapters: [1, 2, 3, 4, 5, 6, 7, 8, 9],
   },
 
   references: [
@@ -128,6 +128,15 @@ export default {
         "Writing results to files and reading them back, how many digits to keep, finding the bad lines in real data, a crystal from a file, settings with names, and binary files.",
       chapter: 8,
       furtherStudy: [{ book: "metcalf", where: "Ch. 10–12" }],
+    },
+    {
+      id: "memory",
+      number: "Chapter 9",
+      title: "Memory: Room That Comes and Goes",
+      summary:
+        "Arrays that grow while the program runs, types that carry their own arrays, how data travels between procedures, a first simulated magnet, and pointers: for things that are shared, joined or chosen while the program runs.",
+      chapter: 9,
+      furtherStudy: [{ book: "metcalf", where: "Ch. 6" }],
     },
   ],
 } satisfies CourseInfo;

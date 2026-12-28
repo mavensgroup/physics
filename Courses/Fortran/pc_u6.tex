@@ -153,6 +153,28 @@ Step 3 tested only the new way of calling. A function with an optional argument 
 \end{answer}
 \end{question}
 
+\begin{question}[audit]{Sorted, but wrong}
+An AI sorts samples by their temperature. The names are in \texttt{name} and the temperatures in \texttt{t}.
+\begin{steps}
+\item Find the smallest temperature among the places $i$ to $n$. It is in place \texttt{k}.
+\item Exchange it with place \texttt{i}:
+\begin{minted}{fortran}
+t(i) = t(k)
+t(k) = t(i)
+\end{minted}
+\item Do this for $i = 1$ to $n - 1$. Then \texttt{t} is sorted. A check that no element is smaller than the one before it is passed.
+\item Print \texttt{name(i)} and \texttt{t(i)} side by side.
+\end{steps}
+There are \emph{two} mistakes. Find both, and say why the check did not notice them. Try it by hand with the temperatures $3$, $1$, $2$.
+\begin{answer}
+\emph{Step 2} loses a number. The first line overwrites \texttt{t(i)}, and the second copies the new value back. From $3, 1, 2$ comes $1, 1, 2$: the $3$ is gone and the $1$ is there twice. \emph{Repair:} keep the old value in a third variable.
+
+\emph{Step 4:} the names were never moved. Even with a correct exchange, each name would stand beside the wrong temperature. \emph{Repair:} sort a list of places, and print \mnt{name(order)} and \mnt{t(order)}.
+
+The check in step 3 is true for $1, 1, 2$. A test for sorting needs two parts: the numbers are in order, \emph{and} they are still the same numbers. Compare the sum before and after. It would have been $6$ and then $4$.
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{Are half of the spins up?}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 
@@ -242,6 +264,24 @@ end program digits
 Give the output, and say what the function does.
 \begin{answer}
 \textbf{1101}. Going down, \texttt{n} is $13, 6, 3, 1$. Coming back up, \texttt{r} is $1$, then $10 \times 1 + 1 = 11$, then $110$, then $1101$. The function writes \texttt{n} in the binary system, as a decimal number that looks like it.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{How should it be declared?}
+Write the declaration for each array \emph{inside} the procedure.
+\begin{parts}
+\item A function gets a list of any length and must not change it.
+\item A subroutine turns a vector with three components, in place.
+\item A subroutine needs a list for its own work, twice as long as its argument \texttt{x}.
+\item A subroutine reads a file and gives back a list whose length only the file knows.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item \mnt{real(wp), intent(in) :: x(:)}
+\item \mnt{real(wp), intent(inout) :: v(3)}
+\item \mnt{real(wp) :: work(2 * size(x))}, an automatic array. It has no \mnt{intent}, because it is not an argument.
+\item \mnt{real(wp), allocatable, intent(out) :: x(:)}
+\end{parts}
 \end{answer}
 \end{question}
 

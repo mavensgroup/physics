@@ -1,0 +1,224 @@
+% Practice questions for chapter 9. The format is explained in Courses/README.md.
+% Numbers were checked with gfortran 16.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{Follow the arrow}
+Draw two boxes, \texttt{a} and \texttt{b}, and two arrows, \texttt{p} and \texttt{q}. Then follow the lines one by one.
+\begin{minted}{fortran}
+a = 1
+b = 2
+p => a
+q => b
+p = q
+q => p
+q = 7
+\end{minted}
+\begin{parts}
+\item What are \texttt{a} and \texttt{b} at the end?
+\item To which box do \texttt{p} and \texttt{q} point?
+\item Which two lines change a box without naming it?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $a = 7$ and $b = 2$. The line \mnt{p = q} copies the number $2$ into \texttt{a}. Then \mnt{q => p} lays \texttt{q} on the box to which \texttt{p} points, and that is \texttt{a}. The $7$ goes there too.
+\item Both to \texttt{a}. A pointer never points to another pointer, only to the box at its tip.
+\item \mnt{p = q} and \mnt{q = 7}. Both change \texttt{a}.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Own it or refer to it?}
+Which of these variables \emph{own} their data, and which \emph{refer} to data of something else? Choose \mnt{allocatable}, an automatic array or a pointer, and say why.
+\begin{parts}
+\item A subroutine sorts a short list and needs a second list of the same length for its work.
+\item Each of a million electrons moves in the same magnetic field, a table of $100 \times 100 \times 100$ values. Each electron should know its field.
+\item The atoms of several molecules, each with a different number of atoms.
+\item In a liquid, each molecule should know its nearest partner. The partners change all the time.
+\item A program can use one of three rules for turning spins. The user names one at the start.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item It owns: \mnt{real(wp) :: work(size(x))}, automatic. It comes and goes with the call.
+\item They refer: a pointer to the one table. A million copies of a million numbers would need eight million megabytes. And if the field is changed, all electrons feel it.
+\item They own: a type \texttt{molecule} with an \mnt{allocatable} list of atoms, and an array of molecules.
+\item They refer: a pointer from one molecule to another. When the partner changes, one arrow moves. A copy of the partner would be out of date after the next step.
+\item It refers: a procedure pointer. The question is asked once, and not at every spin.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The list that lost everything}
+An AI writes a subroutine that makes room for more numbers:
+\begin{steps}
+\item Allocate a longer array and copy the old numbers into it:
+\begin{minted}{fortran}
+allocate (new(2 * size(a)))
+new(1:size(a)) = a
+\end{minted}
+\item Hand the boxes over without a copy:
+\begin{minted}{fortran}
+call move_alloc(from=a, to=new)
+\end{minted}
+\item It compiles without a warning. \texttt{a} is \mnt{allocatable, intent(inout)}, so the caller now has a list of twice the length.
+\end{steps}
+Find the invalid step. What does the caller really have?
+\begin{answer}
+Step 2 is wrong: the direction is reversed. \mnt{move_alloc} takes the boxes from \texttt{a} and gives them to \texttt{new}. The long list that was just made is thrown away, and \texttt{a} has \emph{no} boxes any more. \texttt{new} has the old, short list, and it disappears when the subroutine ends. The caller has nothing.
+
+\emph{Test:} print \mnt{allocated(a)} and \mnt{size(a)} after the call. The first gives \texttt{F}.
+
+\emph{Repair:} \mnt{call move_alloc(from=new, to=a)}. Always write the names \mnt{from} and \mnt{to}. Without them this mistake is nearly invisible.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{Two samples, one curve}
+To keep the original data safe, an AI wants to work on a copy:
+\begin{steps}
+\item A sample holds its readings:
+\begin{minted}{fortran}
+type :: sample
+  real(wp), pointer :: m(:) => null()
+end type sample
+\end{minted}
+\item Assignment copies all components of a type. So after \mnt{work = original}, the two are independent.
+\item Now \texttt{work\%m} can be divided by its largest value, and the original data stay as they are.
+\end{steps}
+Which step is wrong? What has happened to the original data, and which one word repairs it?
+\begin{answer}
+Step 2. The assignment does copy the component, but the component is an \emph{arrow}. Both arrows now point to the same boxes. The division in step 3 changes the original as well, and the measured values are gone.
+
+\emph{Test:} change one number in \texttt{work}, and print the same one in \texttt{original}.
+
+\emph{Repair:} write \mnt{allocatable} in place of \mnt{pointer} (and leave out \mnt{=> null()}). Then an assignment copies the boxes with everything in them.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The last box first}
+At the end of the Fibonacci program of the notes, an AI gives the boxes back in a shorter way:
+\begin{steps}
+\item Each box was made with \mnt{allocate}, so each must be given back.
+\item Begin at the last one, and go on until nothing is left:
+\begin{minted}{fortran}
+do while (associated(last))
+  deallocate (last)
+  last => last%before
+end do
+\end{minted}
+\item The arrow \mnt{before} was set for every box, so the loop finds them all.
+\end{steps}
+Find the invalid step. How many boxes are given back for certain? Repair it.
+\begin{answer}
+Step 2 is wrong. After \mnt{deallocate (last)} the box is gone, and with it the arrow \mnt{before} that was \emph{inside} it. \mnt{last} points to nothing, and the next line looks for a component of nothing. The program may crash there, after only \textbf{one} box.
+
+\emph{Repair:} keep the arrow before you give the box back:
+\begin{minted}{fortran}
+here => last%before
+deallocate (last)
+last => here
+\end{minted}
+It is like climbing down a ladder. Do not saw off the rung on which you stand before your foot is on the next one.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{How much heat does a magnet take?}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Use the module \mnt{spin_chain} of the notes, without changing it. The energy per spin jumps up and down a little, even when the chain has settled. These jumps tell how much heat the chain takes when it is warmed by one degree. For $n$ spins, with $T$ in units of $J/k_B$ and $e$ the energy for each spin,
+\[
+C = \frac{n\left(\langle e^2\rangle - \langle e\rangle^2\right)}{T^2} .
+\]
+\begin{parts}
+\item Find $C$ at $T = 1$, $2$ and $4$. Leave out the first sweeps.
+\item The exact result for a long chain is $C = \left(\dfrac{1/T}{\cosh(1/T)}\right)^2$. How close do you come?
+\item Halve the number of sweeps. Which suffers more, $\langle e\rangle$ or $C$?
+\item Try $T = 0.5$. Why is it so much harder?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item With $1000$ spins and $30\,000$ sweeps after the first $10\,000$ we found $0.4185$, $0.1944$ and $0.0594$.
+\item Exact: $0.4200$, $0.1966$ and $0.0588$. That is a difference of about one per cent.
+\item $C$. It is a small difference between two nearly equal numbers, so it needs many more sweeps than the energy does.
+\item At $T = 0.5$ we got $0.306$ in place of $0.283$. To turn a spin inside a row of equal ones costs $4J$, and that happens only with probability $\mathrm{e}^{-8} \approx 0.0003$. The chain hardly changes from sweep to sweep, so thirty thousand sweeps are far fewer than thirty thousand \emph{independent} pictures.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{When does the zinc hang together?}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Fill a sheet of $300 \times 300$ places with zinc by chance, as in the chapter on arrays. Two zinc atoms that are neighbours belong to the same \emph{cluster}, and so do their neighbours, and so on. Here the edges are \emph{not} joined.
+
+To find a cluster, start a list with one zinc atom. Take the atoms of the list one after another, and add those zinc neighbours that are not in it yet. The list grows while you walk along it. When you reach its end, the cluster is complete.
+\begin{parts}
+\item Which kind of memory does the list need? And how do you remember which places have been visited?
+\item Find the largest cluster for $30\%$, $50\%$, $55\%$, $65\%$ and $70\%$ zinc. Give it as a share of all zinc atoms.
+\item What happens between $55\%$ and $65\%$?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item A list that grows, as in \mnt{grow} in the notes, with one place (two numbers) for each atom. And a table of \mnt{logical} values, one for each place.
+\item One run gave clusters of $31$, $402$, $1974$, $55\,019$ and $61\,436$ atoms. As a share of the zinc: $0.1\%$, $0.9\%$, $4\%$, $94\%$ and $98\%$.
+\item Suddenly nearly all zinc atoms hang together, from one edge of the sheet to the other. For a very large sheet this happens at one sharp value, $59.27\%$. It is called the \emph{percolation threshold}. If only the zinc carried a current, the sheet would begin to conduct there.
+\end{parts}
+\emph{Check your program first} on a sheet of $5 \times 5$ that you have filled by hand. Then try $0\%$ and $100\%$.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{An atom joins the ring}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Start from the program \mnt{ring} of the notes, with all six atoms in the ring.
+\begin{parts}
+\item Declare a seventh atom with the name \texttt{N7} and put it between \texttt{C2} and \texttt{C3}. How many arrows must be changed, and does their order matter?
+\item Let \texttt{C6} point to \texttt{C6}, and call \mnt{walk(site(1))}. What happens? Make \mnt{walk} safe.
+\item Each atom knows only the next one. What must you add so that you can walk backwards too?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Two. First the new atom: \texttt{new\%next => site(2)\%next}. Then the old one: \texttt{site(2)\%next => new}. In the other order, the only arrow to \texttt{C3} is lost before you have used it, and \texttt{N7} ends up pointing to itself. (\texttt{new} must be a \mnt{target}.) The walk gives $7$ atoms.
+\item The walk never ends: it goes round and round at \texttt{C6} and does not meet \texttt{C1} again. Count the steps, and stop with a message when there are more than there can be.
+\item A second pointer in the type, \mnt{previous}. Then four arrows have to be changed when an atom joins.
+\end{parts}
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{Say who may change it}
+A module has the type \mnt{chain} of the notes. Write the \mnt{intent} of the argument for each of these subroutines, and say why.
+\begin{parts}
+\item \texttt{magnetisation} finds the sum of all spins.
+\item \texttt{warm\_up} raises the temperature by a given step.
+\item \texttt{read\_chain} makes a chain from a file.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item \mnt{intent(in)}. It only looks.
+\item \mnt{intent(inout)}. The new temperature depends on the old one, and the spins must stay.
+\item \mnt{intent(out)}. Everything is made afresh, and what was in it before is of no interest. The old spins are given back by themselves.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{How many moves?}
+A list starts with room for $4$ numbers and is made twice as long whenever it is full. How often has it been moved when $1000$ numbers are in it? How much room is then unused? And how many numbers have been copied in all?
+\begin{answer}
+The room goes $4, 8, 16, \dots, 1024$. That is \textbf{8} moves, since $4 \times 2^8 = 1024$. \textbf{24} places are unused. Copied were $4 + 8 + \dots + 512 = \mathbf{1020}$ numbers, about one for each number in the list. Growing by one each time would have copied nearly half a million.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Four ways to fail}
+What is wrong in each piece? \texttt{p} and \texttt{q} are \mnt{real, pointer :: p(:), q(:)}.
+\begin{parts}
+\item \mnt{if (associated(p)) deallocate (p)} as the first line of the program
+\item \mnt{allocate (p(100))}, and in the next line \mnt{allocate (p(200))}
+\item \mnt{q => p}, then \mnt{deallocate (p)}, then \mnt{q(1) = 0.0}
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item \texttt{p} has never been set, and then even the question is not allowed. Declare it with \mnt{=> null()}.
+\item The first hundred boxes can no longer be reached or given back: a memory leak. With \mnt{allocatable}, the program would have stopped with an error.
+\item \texttt{q} points to boxes that have been given back. The program writes into memory that may already belong to something else.
+\end{parts}
+\end{answer}
+\end{question}
+\end{questions}

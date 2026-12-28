@@ -139,6 +139,25 @@ The program reads $16$ bytes too early, and that is exactly two numbers. \texttt
 \end{answer}
 \end{question}
 
+\begin{question}[lab]{Take a formula apart}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+A sample is called \texttt{Fe50Rh50}, \texttt{Cu70Zn30} or \texttt{Fe74Cr18Ni8}. Write a subroutine that takes such a name apart and gives back the elements and their shares.
+\begin{parts}
+\item How can the program see where a number begins, and where the next element begins?
+\item Write it for any number of elements. Which arrays do you give back, and how do they get their length?
+\item What should happen with \texttt{Fe50Rh40}, and with \texttt{FeRh}? Give back a status.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item In the rest of the name, \mnt{scan(rest, "0123456789")} finds the first digit. Behind it, \mnt{verify(rest(k:), "0123456789")} finds the first sign that is no digit. There the next element begins, or a blank says that the name is finished.
+\item A list of \mnt{character(len=2)} and a list of integers, both \mnt{allocatable, intent(out)}. For each element add one place: \mnt{share = [share, number]}.
+\item The first one is readable, but the shares add up to $90$: say so. In the second there is no number at all, and \mnt{scan} gives $0$. Do not use this $0$ as a place in the text.
+\end{parts}
+\emph{Check:} \texttt{Fe74Cr18Ni8}, a stainless steel, has two shares with two digits and one with one digit. If your program counts on two digits, this name finds it out.
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{Where the magnetism ends}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 

@@ -16,6 +16,22 @@ j = -2**2
 \end{answer}
 \end{question}
 
+\begin{question}[conceptual]{Which message comes first?}
+The compiler gives five messages for a program of thirty lines. The first is about line $6$: \texttt{Syntax error in data declaration}. The other four say that \texttt{mass} has no \texttt{IMPLICIT type}, in the lines $11$, $14$, $20$ and $21$.
+\begin{parts}
+\item How many mistakes are there probably? Where?
+\item A classmate deletes \mnt{implicit none}, and the four messages disappear. Is that a good repair?
+\item Another message points to the last sign of line $9$, and there is nothing wrong at that place. What do you check?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item One, in line $6$. It is the line that should declare \texttt{mass}. Because it could not be read, \texttt{mass} is unknown everywhere else.
+\item No. The mistake in line $6$ is still there. And from now on every spelling mistake makes a new variable, without a word.
+\item The brackets and quotation marks in the whole of line $9$. The compiler notices that one is missing only when the line is over.
+\end{parts}
+\end{answer}
+\end{question}
+
 \begin{question}[conceptual]{Cosine of ninety degrees}
 With \mnt{pi = 4.0_wp * atan(1.0_wp)}, a program prints \mnt{cos(pi/2.0_wp)} and \mnt{tan(pi/2.0_wp)}. Explain why the first is not zero, and why the second is not \texttt{Infinity}. What do you expect to change in \mnt{real32}?
 \begin{answer}

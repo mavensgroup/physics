@@ -195,6 +195,25 @@ Fill a sheet of $1000 \times 1000$ places by chance, with zinc at three places i
 \end{answer}
 \end{question}
 
+\begin{question}[lab]{Up, down, up in three directions}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Take the cube of $4 \times 4 \times 4$ spins from the notes, with edges joined by \mnt{cshift} and the energy $-1$ for each pair of neighbours that agree and $+1$ for each that do not.
+\begin{parts}
+\item Let the spins change their direction from each place to the next, along $x$, along $y$ \emph{and} along $z$. Say the magnetisation and the energy before you run it.
+\item Now let them change along $x$ and $y$, but stay the same along $z$. The energy?
+\item In (a), turn one single spin over. How much does the energy change, and why just so much?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item The sign is $(-1)^{x+y+z}$. The magnetisation is $0$. All $3 \times 64 = 192$ pairs disagree, so the energy is $+192$, the highest possible.
+\item Two directions disagree and one agrees: $128 - 64 = +64$. The magnetisation is again $0$.
+\item It falls by $12$, to $180$. Each spin has six neighbours, and each of the six pairs changes from $+1$ to $-1$.
+\end{parts}
+The three arrangements of the notes and of this question all have the magnetisation $0$, and three different energies. A single number does not describe a magnet.
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{Four planets and a wobbling Sun}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 
@@ -253,6 +272,24 @@ end program pour
 \end{minted}
 \begin{answer}
 \textbf{4, 9, 2}. The table is filled column by column, so its rows are $1, 3, 5$ and $2, 4, 6$. The first row adds up to $9$, and a column has two elements.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Which direction disappears?}
+The table \texttt{t} has two rows and three columns: \texttt{1 3 5} in the first row and \texttt{2 4 6} in the second. Give
+\begin{parts}
+\item \mnt{sum(t, dim=1)},
+\item \mnt{sum(t, dim=2)},
+\item \mnt{maxval(t, dim=2)}, and
+\item the table after \mnt{where (t < 3) t = 0}.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $3, 7, 11$. The rows disappear, and one sum is left for each column.
+\item $9, 12$. The columns disappear.
+\item $5, 6$, the largest in each row.
+\item \texttt{0 3 5} in the first row and \texttt{0 4 6} in the second.
+\end{parts}
 \end{answer}
 \end{question}
 
