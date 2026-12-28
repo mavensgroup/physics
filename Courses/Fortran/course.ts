@@ -13,14 +13,14 @@ export default {
       file: "fortran.pdf",
       title: "Computational Physics",
       subtitle: "With Fortran 2018. New chapters are added as they are written.",
-      web: [1, 2, 3, 4, 5, 6, 7], // chapters that are web pages too
+      web: [1, 2, 3, 4, 5, 6, 7, 8], // chapters that are web pages too
     },
   ],
 
   // Programs to run on Google Colab. colab/programs.mjs lists them; npm run check makes the notebooks
   notebooks: {
     folder: "https://colab.research.google.com/github/mavensgroup/physics/blob/main/Courses/Fortran/colab",
-    chapters: [1, 2, 3, 4, 5, 6, 7],
+    chapters: [1, 2, 3, 4, 5, 6, 7, 8],
   },
 
   references: [
@@ -119,6 +119,15 @@ export default {
         "Keeping procedures, constants and types in modules, building a program from several files, what to show and what to hide, vectors with their own operators, and handing a function to a procedure.",
       chapter: 7,
       furtherStudy: [{ book: "metcalf", where: "Ch. 5" }],
+    },
+    {
+      id: "files",
+      number: "Chapter 8",
+      title: "Files: Results That Stay",
+      summary:
+        "Writing results to files and reading them back, how many digits to keep, finding the bad lines in real data, a crystal from a file, settings with names, and binary files.",
+      chapter: 8,
+      furtherStudy: [{ book: "metcalf", where: "Ch. 10–12" }],
     },
   ],
 } satisfies CourseInfo;

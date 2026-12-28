@@ -22,6 +22,10 @@ test("a program gets a cell to save it and a cell to run it", () => {
   assert.ok(cells.some((c) => c.includes("https://x.org/#/course/c/questions/u")));
 });
 
+test("writes the files that a program reads", () => {
+  assert.ok(make({ data: { "in.txt": "1 2" } }).includes("%%writefile in.txt\n1 2"));
+});
+
 test("names a program that the chapter does not have", () => {
   assert.throws(() => make({ name: "lost" }), /no program or module "lost"/);
 });

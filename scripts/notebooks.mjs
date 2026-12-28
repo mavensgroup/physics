@@ -75,6 +75,7 @@ These are programs from [Chapter ${chapter} of the notes](${page}/notes/${chapte
   const written = new Set();
   spec.programs.forEach((p, i) => {
     say(`## ${i + 1}. ${p.title}\n\n${p.about}`);
+    for (const [file, text] of Object.entries(p.data ?? {})) code(`%%writefile ${file}\n${text}`);
     const names = p.files ?? [p.name];
     for (const name of names) {
       if (written.has(name)) continue;

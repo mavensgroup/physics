@@ -1,6 +1,7 @@
 // The programs in the Colab notebook of each chapter. `npm run check` makes chapter-N.ipynb from this list.
 // A program is taken from the notes by its name. Only programs that are not in the notes are written out here, under `code`.
 //   typed   what the student would type at the keyboard      files   several files, in the order to compile
+//   data    files that the program reads, by name
 //   plot    Python that draws the result                     tries   what to change; keep answers out
 
 const flight = `program flight_table
@@ -474,6 +475,77 @@ second, height, speed = table("flight_table")
 plt.plot(second, speed)
 plt.xlabel("time (s)"); plt.ylabel("speed (m/s)")`,
           tries: ["The speed rises, and then falls a little. Why?", "Let a child of 30 kg jump: you must change the mass in two places. Which two, and how could you improve the module so that one is enough?"],
+        },
+      ],
+    },
+    8: {
+      programs: [
+        {
+          name: "weiss",
+          title: "A magnet, written to a file",
+          about: "The magnetisation of iron in the theory of Weiss. On the screen there is one line; the results are in `curve.txt`.",
+          plot: `
+rows = [line.split() for line in open("curve.txt") if not line.startswith("#")]
+plt.plot([float(r[0]) for r in rows], [float(r[1]) for r in rows], "o-")
+plt.xlabel("T (K)"); plt.ylabel("magnetisation m")`,
+          tries: ["Look into the file with `!cat curve.txt` in a cell of your own.", "Take steps of 10 K between 900 and 1100 K. How does the curve come down to zero?", "Change `replace` to `new`, and run the program twice."],
+        },
+        {
+          name: "digits",
+          title: "What survives a file",
+          about: "A number is written in three ways and read back.",
+          tries: ["Add `(f20.16)` to the list. Is that enough digits for 2/3? And for 2/3000?", "Let `x` be 1.0e-7. Which format loses everything?"],
+        },
+        {
+          name: "trusting",
+          title: "Reading, the trusting way",
+          about: "The list has two bad lines. This program does not notice, and that is the point.",
+          data: { "measured.txt": `# iron in a small field, first run
+# T (K)   M (MA/m)
+ 300.0    1.71
+ 400.0    1.66
+ 500.0    1.59
+ 600.0
+ 700.0    1.38
+ 80O.0    1.21
+ 900.0    0.95
+1000.0    0.50` },
+          tries: ["Where does the magnetisation of 700 come from?", "Repair the line of 600 degrees in the file: write 1.50. How far does the program get now?"],
+        },
+        {
+          name: "careful",
+          title: "Reading, the careful way",
+          about: "The same list, one line at a time.",
+          tries: ["Add a line `1100.0  -999`. Does the program notice? Add a test that leaves out impossible values.", "Write `1,21` in place of `1.21` in the file. What happens?"],
+        },
+        {
+          name: "neighbours",
+          title: "A crystal from a file",
+          about: "Two atoms of FeRh, repeated in all directions. The program counts the nearest neighbours of the first one.",
+          data: { "crystal.txt": `FeRh, two atoms in a cube
+2.99
+2
+Fe  0.0  0.0  0.0
+Rh  0.5  0.5  0.5` },
+          tries: ["Make the second atom Fe as well. What crystal is this now?", "Move the second atom to `0.5 0.5 0.0`. Say the number of neighbours before you run it."],
+        },
+        {
+          name: "settings",
+          title: "Settings with names",
+          about: "The settings are in a namelist, in a file of their own.",
+          data: { "run.txt": `&run
+  t_curie = 627.0      ! nickel
+  t_first = 100.0
+  t_last  = 600.0
+  points  = 6
+/` },
+          tries: ["Leave out two of the lines in the file. Which values does the program use?", "Misspell a name and read the message."],
+        },
+        {
+          name: "big",
+          title: "A million numbers",
+          about: "The same numbers as text and as bits.",
+          tries: ["How large would the files be for ten million numbers? Work it out before you try.", "Write the text with `es12.4`. What do you save, and what do you lose?"],
         },
       ],
     },

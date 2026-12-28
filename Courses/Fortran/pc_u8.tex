@@ -1,0 +1,222 @@
+% Practice questions for chapter 8. The format is explained in Courses/README.md.
+% Numbers were checked with gfortran 16.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{Which kind of file?}
+Choose text, a namelist or a binary file, and say what the format or the \mnt{status} should be.
+\begin{parts}
+\item The positions of a million atoms, saved every hour, so that a long simulation can go on after a power cut.
+\item A table of magnetisation against temperature that you will plot and send to a colleague.
+\item The temperature, the number of steps and the name of the crystal for the next run.
+\item The one result of a calculation that took three weeks.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Binary. It is large, only programs read it, and no digit may be lost. Do not overwrite the last good file with \mnt{"replace"}: if the power goes while the new one is being written, you have neither. Write to a second name.
+\item Text, with a header that names the columns and their units, and a few digits, for example \mnt{(f8.1, f9.4)}.
+\item A namelist. Every setting has a name, and the file can be kept with the results.
+\item Text with all digits, \mnt{es24.16}, and \mnt{status="new"}, so that no later run can destroy it.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{What is in the variables?}
+The file \texttt{e.txt} has three lines:
+\begin{minted}{text}
+1 2 3
+4 5 6
+7 8 9
+\end{minted}
+The program reads it with
+\begin{minted}{fortran}
+read (u, *) a
+read (u, *) b, c, d
+\end{minted}
+\begin{parts}
+\item What are \texttt{a}, \texttt{b}, \texttt{c} and \texttt{d}?
+\item What would they be if the first line of the file were only \texttt{1}?
+\item And if the second line were only \texttt{4 5}?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $1, 4, 5, 6$. Every \mnt{read} begins on a new line. The $2$ and the $3$ are passed over without a word.
+\item The same. Nothing shows you that the file has changed.
+\item $1, 4, 5, 7$. The third number is missing, so \mnt{read} takes the first one of the next line. That is how a wrong magnetisation got into the notes.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The last reading, twice}
+The file \texttt{n.txt} holds the numbers $1$, $2$ and $3$, one on each line. To find their mean, an AI writes:
+\begin{steps}
+\item Go on as long as there is no error:
+\begin{minted}{fortran}
+ios = 0
+do while (ios == 0)
+  read (u, *, iostat=ios) x
+  total = total + x
+  n = n + 1
+end do
+\end{minted}
+\item At the end of the file \texttt{ios} is no longer zero, so the loop stops.
+\item It stops at the right moment, so every number has been counted once.
+\end{steps}
+The program reports $4$ numbers and a mean of $2.25$. Find the invalid step and repair the program.
+\begin{answer}
+Step 3 is wrong. The loop does stop, but only when the question is asked again, and that is at the \emph{top}. In the last pass \mnt{read} fails and leaves the old $3$ in \texttt{x}. The two lines below it still run, and count the $3$ a second time. (Fortran does not even promise that the old value is still there.)
+
+\emph{Repair:} look at \texttt{ios} right after the \mnt{read}, before \texttt{x} is used.
+\begin{minted}{fortran}
+do
+  read (u, *, iostat=ios) x
+  if (ios /= 0) exit
+  total = total + x
+  n = n + 1
+end do
+\end{minted}
+With many readings the mistake is hard to see: one number in a thousand counts double. So test with three numbers whose mean you know.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{A calculation that was continued}
+A calculation repeats $x \leftarrow 3.9\,x\,(1 - x)$ a hundred times, starting from $0.3$. After $50$ passes the state is saved, and the next day the program goes on from the file. An AI argues:
+\begin{steps}
+\item At this moment $x = 0.87141548\dots$ Save it with \mnt{write (u, '(f8.4)') x}.
+\item The file then holds $0.8714$, which is wrong by only $0.002\%$.
+\item A start that is wrong by $0.002\%$ gives a result that is wrong by about $0.002\%$.
+\end{steps}
+Without the interruption the result is $0.882634$. With it, it is $0.348911$. Find the invalid step, and repair the program.
+\begin{answer}
+Step 3 is wrong. It is true for some calculations, but not for this one. Here every pass makes a small error larger, on average by more than half, and after $50$ passes nothing is left of the right value. Weather and many moving atoms behave in the same way. This is called \emph{chaos}.
+
+\emph{Repair:} save what the program really has: \mnt{es24.16}, or a binary file. Then the continued run gives $0.882634$ too.
+
+A good test for every program that can be continued: run it once without a break and once with one. The two results must be the same to the last digit.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{One night, two results}
+A program needs eight hours. It ends with
+\begin{minted}{fortran}
+open (newunit=u, file="result.txt", status="replace", action="write")
+write (u, *) energy
+close (u)
+\end{minted}
+An AI is asked whether this is safe:
+\begin{steps}
+\item The file is opened, written and closed, so the result will be on the disk.
+\item On the second night the program runs with another temperature and writes its result in the same way.
+\item After two nights there are two results.
+\end{steps}
+Find the invalid step and name everything that is missing in this file.
+\begin{answer}
+Step 3 is wrong. \mnt{status="replace"} has thrown away the first result without a question. After two nights there is \emph{one} file, and nobody can tell which of the two temperatures it belongs to.
+
+\emph{What is missing:} a name of its own for each run, for example \mnt{write (name, '(a, i4.4, a)') "result_", nint(temperature), ".txt"}; \mnt{status="new"}, so that nothing is ever overwritten; the settings, written into the same file with \mnt{write (u, nml=run)}; and the unit of the energy.
+
+There is one more danger. The file is opened only after eight hours. If the folder cannot be written to, you find out in the morning. Open the file at the \emph{beginning}.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Where the magnetism ends}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+In the theory of Weiss, $M^2$ falls almost along a straight line when the temperature comes close to the Curie temperature, and reaches zero there. So one can find $T_{\mathrm C}$ without ever measuring it.
+\begin{parts}
+\item Read \texttt{curve.txt}, which the program \texttt{weiss} of the notes has written. Draw a straight line through $M^2$ at $900$ and $1000\,\mathrm{K}$. Where does it reach zero? The program used $1043\,\mathrm{K}$.
+\item Do the same with the measured list of the notes. Take care of the bad lines.
+\item Why should you not use the points at $300$ and $400\,\mathrm{K}$?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $1048\,\mathrm{K}$, only $5\,\mathrm{K}$ too high. With points closer to the end the line is better still.
+\item $1038\,\mathrm{K}$, from the readings $0.95$ and $0.50$.
+\item Far below $T_{\mathrm C}$ the curve of $M^2$ is not straight at all. It is nearly flat, and a line through two points there would reach zero at some thousands of kelvin. A straight line is a good guess only where the theory says that it is straight.
+\end{parts}
+Check the program first on a list that you make yourself, with $M^2 = 1000 - T$. It must give $1000$.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Copper, silicon and salt}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Use the program \texttt{neighbours} of the notes \emph{without changing it}, and write a new \texttt{crystal.txt} for each of these.
+\begin{parts}
+\item Copper has the edge $3.615$, and four atoms: at $(0, 0, 0)$, $(0, \frac12, \frac12)$, $(\frac12, 0, \frac12)$ and $(\frac12, \frac12, 0)$.
+\item Silicon has the edge $5.431$, and eight atoms: the same four places, and the same four shifted by $(\frac14, \frac14, \frac14)$.
+\item Common salt has the edge $5.64$: sodium at the four places of copper, and chlorine at the same four shifted by $(\frac12, 0, 0)$.
+\end{parts}
+How many nearest neighbours does the first atom have, and at what distance? Check one of them by hand.
+\begin{answer}
+Copper: $12$ neighbours at $2.556$. Silicon: $4$ at $2.352$. Salt: $6$ at $2.820$, all in units of $10^{-10}\,\mathrm{m}$.
+
+By hand: in copper the nearest place is $(0, \frac12, \frac12)$, at the distance $3.615/\sqrt2 = 2.556$. In silicon it is $3.615$ replaced by $5.431$ and $\sqrt3/4$, which gives $2.352$. In salt it is half the edge.
+
+A metal packs its atoms closely, with twelve neighbours. Silicon has four, one for each of its bonds. You can see the chemistry in the numbers, and you did not change the program.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{One atom is missing}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Real crystals have gaps. Write a program that builds a larger piece of FeRh and stores it as a \texttt{crystal.txt} that \texttt{neighbours} can read.
+\begin{parts}
+\item Put $2 \times 2 \times 2$ cells of the notes together. What is the new edge, how many atoms are there, and what are their places, as parts of the new edge? The number of nearest neighbours must not have changed.
+\item Take out the rhodium atom that is nearest to the first iron atom. Remember to change the number of atoms. What does \texttt{neighbours} say now?
+\item The gap is repeated with the box. How far is it from one gap to the next, and why does one use still larger boxes for real calculations?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item The edge is $5.98$, and there are $16$ atoms. Cell $(i, j, k)$, with $i, j, k = 0$ or $1$, has its iron at $(i, j, k)/2$ and its rhodium at $(i, j, k)/2 + (\frac14, \frac14, \frac14)$. The answer is still $8$ neighbours at $2.589$.
+\item With the atom at $(\frac14, \frac14, \frac14)$ gone, $15$ are left, and the first iron atom has $7$ neighbours at $2.589$.
+\item The gaps are $5.98 \times 10^{-10}\,\mathrm{m}$ apart, only two cells. They still feel each other, and one atom in sixteen is missing, which is a great deal. To study a \emph{single} gap, it must be so far from its own copies that they do not matter.
+\end{parts}
+Checks: read your own file back before you trust it, and compare part (a) with the small cell. If the count is wrong there, it is the program that writes, not the physics.
+
+This is the first step of a real calculation on a disordered material. The next one gives this box to a program that works out what the electrons do around the gap.
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{What is printed?}
+\begin{minted}{fortran}
+write (*, '(a, i4, a, i4.4, a, i0, a)') "[", 42, "][", 42, "][", 42, "]"
+\end{minted}
+\begin{answer}
+\texttt{[  42][0042][42]}. \mnt{i4} fills up with blanks, \mnt{i4.4} with zeros, and \mnt{i0} takes just the space that it needs.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Which open is right?}
+A program must read \texttt{data.txt} and must never change it. Which statement is best?
+\begin{choices}
+\item \mnt{open (newunit=u, file="data.txt", status="replace", action="read")}
+\item \mnt{open (newunit=u, file="data.txt")}
+\item \mnt{open (newunit=u, file="data.txt", status="old", action="read", iostat=ios)}
+\item \mnt{open (newunit=u, file="data.txt", status="new", action="read")}
+\end{choices}
+\begin{answer}
+\textbf{(c)}. (a) asks for the file to be thrown away. (b) works, but if the name is mistyped it quietly makes a new, empty file. (d) demands that the file is not there. In (c), \mnt{"old"} finds a wrong name, and \mnt{"read"} protects the data.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{How large is the file?}
+A table \mnt{real(real64) :: a(500, 200)} is written once with \mnt{write (u) a} to a binary stream file, and once as text with one number on each line in the format \mnt{es24.16}. How large are the two files?
+\begin{answer}
+There are $100\,000$ numbers. Binary: $8$ bytes each, \textbf{0.8 MB}. Text: $24$ characters and the end of the line, $25$ bytes each, \textbf{2.5 MB}. (On Windows a line ends with two characters, which makes $2.6$.)
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Read a line safely}
+Write the lines that read one line from unit \texttt{u} and take an integer \texttt{n} and a real \texttt{x} out of it. Leave the loop at the end of the file, and go to the next line if this one is bad. Assume that everything is declared.
+\begin{answer}
+\begin{minted}{fortran}
+read (u, '(a)', iostat=ios) line
+if (ios == iostat_end) exit
+read (line, *, iostat=ios) n, x
+if (ios /= 0) cycle
+\end{minted}
+Marks go to: \mnt{'(a)'} for the whole line, the test for the end \emph{before} the line is used, and the second \mnt{read} from the text and not from the file. A careful answer also counts the bad lines, and stops if the first \mnt{read} fails for another reason.
+\end{answer}
+\end{question}
+\end{questions}
