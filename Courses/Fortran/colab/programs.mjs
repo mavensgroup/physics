@@ -289,7 +289,7 @@ plt.xlabel("distance from the centre (m)"); plt.ylabel("field (N/C)")`,
           title: "Reading until the end",
           about: "`cycle` skips one reading, and `exit` ends the list. In the second cell, each reading stands between quotation marks and is typed on a line of its own.",
           typed: "21.5\n-300\n22.5\n23.0\nend",
-          tries: ["Which reading was left out, and why?", "Send only `end`. Does the program divide by zero?"],
+          tries: ["Which reading was left out, and why?", "Send only `end`. Does the program divide by zero?", "Change `22.5` to `2x.5`, and then to `22,5`. What does the program make of each, and how would you notice?"],
         },
         {
           name: "kepler",

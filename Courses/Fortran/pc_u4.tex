@@ -117,6 +117,23 @@ end do
 \end{answer}
 \end{question}
 
+\begin{question}[audit]{Coffee for ten minutes}
+Coffee cools as in the notes, from $90\,^\circ\mathrm{C}$ in a room at $20\,^\circ\mathrm{C}$ with $k = 0.1\,\mathrm{min^{-1}}$. The temperature after $t_{\text{end}} = 10$ minutes is wanted, with steps of $3$ minutes. An AI writes:
+\begin{steps}
+\item The number of steps must be a whole number, so \mnt{n = nint(t_end / dt)}, which is $3$.
+\item Make \texttt{n} steps, each with \mnt{temp = temp - k * (temp - t_room) * dt}.
+\item The result, $44.0\,^\circ\mathrm{C}$, is close to the exact $45.75\,^\circ\mathrm{C}$. The small difference is the usual step error.
+\end{steps}
+Find the invalid step. Repair the program, and explain why the repaired answer is \emph{further} from the exact value.
+\begin{answer}
+Step 3 is wrong, and step 2 prepares the fault. Three steps of $3$ minutes end at \emph{nine} minutes, not ten. At nine minutes the exact temperature is $48.46\,^\circ\mathrm{C}$. So the true step error is $4.4$ degrees, and the answer looked good only because the missing minute hid most of it.
+
+\emph{Repair:} after choosing \texttt{n}, set \mnt{dt = t_end / n}, which is $3.33$ minutes. The result is $40.74\,^\circ\mathrm{C}$. That is $5$ degrees off, and it is honest: it shows how poor such long steps are. With $100$ steps the error is $0.13$ degrees.
+
+Two mistakes can cancel. A result that is close to the right one is not yet a right calculation.
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{A square root without sqrt}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 
