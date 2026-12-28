@@ -175,6 +175,26 @@ You now have everything for a real simulation of a magnet except the rule for tu
 \end{answer}
 \end{question}
 
+\begin{question}[lab]{How many neighbours are zinc?}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Fill a sheet of $1000 \times 1000$ places by chance, with zinc at three places in ten, as in \mnt{alloy} in the notes. Every place has four neighbours, and the edges are joined with \mnt{cshift}.
+\begin{parts}
+\item How many of the four neighbours are zinc, on the average? Say it before you run anything.
+\item Find the share of places that have $0$, $1$, $2$, $3$ and $4$ zinc neighbours.
+\item Work the same five numbers out with a formula, and compare. How large a difference may chance make?
+\item Which share of the \emph{zinc} atoms has no zinc neighbour at all? Why is it the same as the first number of (b)?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item $4 \times 0.3 = 1.2$.
+\item Use a table of integers, $1$ for zinc and $0$ for copper. Shift it in all four directions and add: that gives the number of zinc neighbours of every place. Then \mnt{count(near == k)}. One run gave $0.2396$, $0.4112$, $0.2653$, $0.0758$ and $0.0081$, with a mean of $1.2015$.
+\item The probability of $k$ zinc neighbours is $\binom{4}{k}\,0.3^k\,0.7^{4-k}$: $0.2401$, $0.4116$, $0.2646$, $0.0756$ and $0.0081$. With a million places, expect differences of about $1/\sqrt{10^6} = 0.001$ or less.
+\item About $0.24$ again (one run gave $0.2407$). The place itself does not know what its neighbours are. In a real alloy this need not be so: if zinc prefers zinc, the number is smaller. Experiments compare with just this random alloy to find out whether atoms attract their own kind.
+\end{parts}
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{Four planets and a wobbling Sun}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 

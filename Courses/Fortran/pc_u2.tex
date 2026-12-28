@@ -25,6 +25,28 @@ In \mnt{real32} the error in $\pi/2$ is much larger, and here the stored value l
 \end{answer}
 \end{question}
 
+\begin{question}[conceptual]{Whose digits are these?}
+The variable \texttt{a} is a \mnt{real(real32)}, and \texttt{b} and \texttt{c} are \mnt{real(real64)}.
+\begin{minted}{fortran}
+a = 0.1_real32
+b = a
+c = 0.1_real64
+\end{minted}
+Printed with \mnt{f20.16}, one of them gives \texttt{0.1000000000000000}, and the other two give \texttt{0.1000000014901161}.
+\begin{parts}
+\item Which is which?
+\item A classmate says that \texttt{b} is wrong because of the format. Another says that \texttt{c} is exactly $0.1$. What do you answer?
+\item With \mnt{f6.3} all three look the same. Has the mistake gone away?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item \texttt{c} is the good one. \texttt{a} and \texttt{b} are equal: a \mnt{real64} that is filled from a \mnt{real32} gets its digits, and no better ones.
+\item Neither is right. The format only shows what is there, and the digits were lost when \texttt{a} was stored. And no binary number is exactly $0.1$. For \texttt{c} the first wrong digit comes only after the sixteen that were printed. With \mnt{f24.20} you would see \texttt{0.10000000000000000555}.
+\item No, it is only out of sight. The program goes on calculating with the number in the box, not with the one on the screen.
+\end{parts}
+\end{answer}
+\end{question}
+
 \begin{question}[audit]{The typo that compiled}
 A student's program prints $0$ instead of $12.5$.
 \begin{minted}{fortran}

@@ -117,6 +117,28 @@ There is one more danger. The file is opened only after eight hours. If the fold
 \end{answer}
 \end{question}
 
+\begin{question}[audit]{The film that is out of step}
+The program \mnt{movie} of the notes has written \texttt{movie.dat}: a header with two integers of $4$ bytes and a real number of $8$, and then $1000$ snapshots of $64$ real numbers. In another program, an AI reads snapshot $730$:
+\begin{steps}
+\item Before it lie $729$ snapshots of $64 \times 8$ bytes.
+\item Positions count from $1$, not from $0$. So read it with
+\begin{minted}{fortran}
+read (u, pos=729 * 64 * 8 + 1) s
+\end{minted}
+\item There is no error message, and a plot of \texttt{s} shows a clean wave with the right length and height. So the reading is correct.
+\end{steps}
+Find the invalid step. Which atoms are really in \texttt{s(1)}, \texttt{s(2)} and \texttt{s(3)}? How would you have noticed?
+\begin{answer}
+Step 2 is wrong. It forgets the header of $16$ bytes. The snapshots begin at byte $17$, so the position is $729 \times 512 + 17$.
+
+The program reads $16$ bytes too early, and that is exactly two numbers. \texttt{s(1)} and \texttt{s(2)} are atoms $63$ and $64$ of snapshot $729$, and \texttt{s(3)} is atom $1$ of snapshot $730$. The whole wave is shifted by two atoms.
+
+\emph{How to notice:} the plot cannot show it, because a shifted wave is still a wave. Compare one number with a value that you know: \texttt{s(1)} should be $0.0785$, and here it is $-0.6004$. Or read snapshot $1$ in this way. Then the first two numbers are the header, read as if it were spins: \texttt{2.122-311} and $0.01$.
+
+\emph{Repair:} never count the header yourself. Read it, and ask \mnt{inquire (u, pos=start)}.
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{Where the magnetism ends}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 
@@ -178,12 +200,52 @@ This is the first step of a real calculation on a disordered material. The next 
 \end{questions}
 
 \begin{questions}{Exam practice}
+\begin{question}[lab]{Find the speed of the wave}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Run the program \mnt{movie} of the notes, so that you have \texttt{movie.dat}. Now forget the formula that made it. The file is all you have, as if it came from somebody else.
+\begin{parts}
+\item Read atom $5$ in all snapshots, without reading the others. After how many picoseconds does its motion repeat?
+\item Read one snapshot. After how many atoms does the wave repeat?
+\item How fast does the wave run, and in which direction? The atoms are $0.3\,\mathrm{nm}$ apart.
+\item Add ten more snapshots at the end of the file, and correct the number in the header. Show that the old snapshots have not changed.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item After $1.00\,\mathrm{ps}$, which is $100$ snapshots.
+\item After $16$ atoms.
+\item One wavelength in one period: $16 \times 0.3\,\mathrm{nm} = 4.8\,\mathrm{nm}$ in $1\,\mathrm{ps}$, so $4800\,\mathrm{m/s}$. For the direction, compare two snapshots that lie close together, and follow one crest. It moves towards larger numbers. Do not take two that are far apart: after half a period or more you cannot tell which way it went.
+\item Open the file with \mnt{action="readwrite"} and \mnt{position="append"}, and write the ten snapshots. The number of snapshots is the second integer, so it begins at byte $5$: \mnt{write (u, pos=5) 1010}. The file must then have $16 + 1010 \times 512 = 517\,136$ bytes. Read the header and snapshot $1$ again: the first spin is still $0.9461$. And snapshot $1010$ must be equal to snapshot $10$.
+\end{parts}
+Add the snapshots first and correct the header last. If the program stops in between, the header still tells the truth about the snapshots that it counts.
+\end{answer}
+\end{question}
+
 \begin{question}[exam]{What is printed?}
 \begin{minted}{fortran}
 write (*, '(a, i4, a, i4.4, a, i0, a)') "[", 42, "][", 42, "][", 42, "]"
 \end{minted}
 \begin{answer}
 \texttt{[  42][0042][42]}. \mnt{i4} fills up with blanks, \mnt{i4.4} with zeros, and \mnt{i0} takes just the space that it needs.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Write the format}
+A line of a table should look like this, with a name in the first two places and then three numbers in fields of $4$, $8$ and $11$ places:
+\begin{minted}{text}
+Fe  26   55.84  9.273E-26
+\end{minted}
+\begin{parts}
+\item Write the \mnt{write} statement for the variables \texttt{name}, \texttt{z} (an integer), \texttt{mass} and \texttt{kilograms}.
+\item What is printed by \mnt{write (*, '(3f7.2)') 1.0, 2.0, 3.0, 4.0}?
+\item What is printed by \mnt{write (*, '(f5.2)') -10.5}, and why?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item \mnt{write (*, '(a2, i4, f8.2, es11.3)') name, z, mass, kilograms}
+\item Two lines: \texttt{1.00}, \texttt{2.00} and \texttt{3.00} in the first, each in seven places, and \texttt{4.00} in the second. When the format is used up, it begins again on a new line.
+\item Five stars. \texttt{-10.50} needs six places.
+\end{parts}
 \end{answer}
 \end{question}
 
@@ -204,6 +266,22 @@ A program must read \texttt{data.txt} and must never change it. Which statement 
 A table \mnt{real(real64) :: a(500, 200)} is written once with \mnt{write (u) a} to a binary stream file, and once as text with one number on each line in the format \mnt{es24.16}. How large are the two files?
 \begin{answer}
 There are $100\,000$ numbers. Binary: $8$ bytes each, \textbf{0.8 MB}. Text: $24$ characters and the end of the line, $25$ bytes each, \textbf{2.5 MB}. (On Windows a line ends with two characters, which makes $2.6$.)
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{At which byte?}
+A binary file holds snapshots of $100$ real numbers of $8$ bytes each. Where, counted from $1$, does the number of atom $7$ in snapshot $3$ begin
+\begin{parts}
+\item if there is nothing else in the file,
+\item if the file starts with a header of $16$ bytes?
+\item Which of the two files can be opened with \mnt{access="direct"} and one snapshot for each record? What is \mnt{recl} then with \texttt{gfortran}, and which \mnt{rec} do you ask for?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Before it lie two snapshots and six numbers, $206$ numbers or $1648$ bytes. It begins at byte $\mathbf{1649}$.
+\item $16$ bytes later, at byte $\mathbf{1665}$.
+\item The first one. \mnt{recl} is $800$, since \texttt{gfortran} counts bytes, and you ask for \mnt{rec=3}. In the second file, the header would push every snapshot across the border of two records.
+\end{parts}
 \end{answer}
 \end{question}
 

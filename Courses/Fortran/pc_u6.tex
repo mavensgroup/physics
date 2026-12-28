@@ -128,6 +128,31 @@ Steps 2 and 3. A procedure after \mnt{contains} can see the variables of the pro
 \end{answer}
 \end{question}
 
+\begin{question}[audit]{The switch that is not there}
+A thermometer writes $-999$ when it fails. An AI adds an optional argument to \texttt{mean}, so that such readings can be left out:
+\begin{steps}
+\item Declare \mnt{real(wp), intent(in), optional :: bad}. Old calls such as \mnt{mean(t)} need no change.
+\item Decide in one line which readings are good:
+\begin{minted}{fortran}
+good = .not. present(bad) .or. x /= bad
+\end{minted}
+If \texttt{bad} was left out, the first half is true. Then the whole is true, and Fortran need not look at the second half.
+\item Test: \mnt{mean(t, bad=-999.0_wp)} gives the right mean, so the function is finished.
+\end{steps}
+Find the invalid step, say what can happen, and repair it.
+\begin{answer}
+Step 2 is wrong. Fortran \emph{need} not look at the second half, but it \emph{may}. If it does, it looks for \texttt{bad}, which is not there. With \texttt{gfortran}~16 the call \mnt{mean(t)} ended in \texttt{Segmentation fault}.
+
+\emph{Repair:} ask first, and use the argument only inside the \mnt{if}:
+\begin{minted}{fortran}
+good = .true.
+if (present(bad)) good = x /= bad
+\end{minted}
+
+Step 3 tested only the new way of calling. A function with an optional argument has two ways, and both must be tested. (The compiler also warns that \mnt{/=} compares real numbers. Here it is allowed, because $-999$ was put in as a mark and never calculated.)
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{Are half of the spins up?}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 
