@@ -151,6 +151,30 @@ A matrix outgrows an L3 cache of $S$ bytes when $N > \sqrt{S/8}$. For $S = 8\,\m
 \end{answer}
 \end{question}
 
+\begin{question}[lab]{A sheet of spins}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+In a simple model of a magnet every atom of a square sheet has a spin that points up ($+1$) or down ($-1$). Keep them in \mnt{integer :: s(8, 8)}. The magnetisation $M$ is the sum of all spins. Each pair of neighbours has the energy $-1$ if the two agree and $+1$ if they do not. (The unit is the strength of the coupling, $J$.) The function \mnt{cshift(s, 1, dim=1)} shifts the whole table by one row, and what falls out on one side comes in on the other. So the last row and the first are neighbours too, and no spin has an edge beside it. Then
+\begin{minted}{fortran}
+energy = -sum(s * (cshift(s, 1, dim=1) + cshift(s, 1, dim=2)))
+\end{minted}
+\begin{parts}
+\item Why does this line count every pair once, although each spin has four neighbours?
+\item Find $M$ and the energy when all spins are up. What does it cost to turn one spin over? And two spins that are neighbours?
+\item Make a chessboard of $+1$ and $-1$, and then a sheet whose left half is down and right half up. Both have $M = 0$. Which is the magnet that has lost its magnetism only when seen from far away?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Each spin is multiplied only with the neighbour in the next row and the one in the next column. The other two neighbours count it when it is their turn. That makes $2 \times 64 = 128$ pairs.
+\item All up: $M = 64$ and $E = -128$. One spin turned over: $M = 62$ and $E = -120$. It costs $8$, because four pairs change from $-1$ to $+1$. Two neighbours cost $12$ and not $16$, since the pair between them still agrees. That is why spins like to turn over in groups.
+\item The chessboard has $E = +128$, the highest energy possible: no pair agrees. The two halves have $E = -96$. Almost all pairs agree, and only those along the two borders do not. Real iron is like this: inside each \emph{domain} the spins agree, and the domains point in different directions.
+\end{parts}
+Check a small sheet by hand before you trust the line. And turn over a spin in the corner: it must cost $8$ too, which tests that the edges are joined correctly.
+
+You now have everything for a real simulation of a magnet except the rule for turning spins at a given temperature. That is the \mnt{if} block of Metropolis from the chapter on branching, and Part II puts the two together.
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{Four planets and a wobbling Sun}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 
