@@ -42,7 +42,7 @@ function build(path: string, info: CourseInfo): CourseManifest {
       }),
     ),
     chapterImages: `./courses/${info.id}/web/`,
-    reading: info.reading.map((r) => ({ ...r, href: `./courses/${info.id}/${r.file}` })),
+    reading: info.reading.map((r) => ({ ...r, href: `./courses/${info.id}/${r.file}?v=${__BUILD__}` })),
     units: info.units.map(({ chapter = [], ...unit }, i) => ({ ...unit, chapters: [chapter].flat(), loadQuestions: questions[`${folder}pc_u${i + 1}.tex`] })),
     loadLabs: async () => {
       const labs = await Promise.all(files.map((f) => f.load()));

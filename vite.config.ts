@@ -9,6 +9,8 @@ import { questionsPlugin } from "./scripts/questions.mjs";
 // (GitHub Pages /<repo>/, Cloudflare Pages root, or a local campus intranet folder).
 export default defineConfig({
   base: "./",
+  // Changes with every build, and is added to the addresses of files that keep their names
+  define: { __BUILD__: JSON.stringify(Date.now().toString(36)) },
   plugins: [coursesPlugin(), questionsPlugin(), react()],
   server: {
     watch: { ignored: ["**/Courses/*/notes/**"] },

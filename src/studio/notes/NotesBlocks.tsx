@@ -36,7 +36,8 @@ function Panel({ panel, figure, images }: { panel: NotesPanel; figure?: string }
   return (
     <div className="panel" id={panel.ids?.[0]}>
       <img
-        src={images + panel.image}
+        // A drawing keeps its name when it changes, so without this a browser would go on showing its old copy
+        src={`${images}${panel.image}?v=${__BUILD__}`}
         alt={figure ? `Figure ${figure}${panel.letter ?? ""}` : "Drawing"}
         loading="lazy"
         width={Math.round(panel.width * DRAWING_SCALE)}
