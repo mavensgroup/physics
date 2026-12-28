@@ -56,31 +56,33 @@ Comparing two branches at their boundary is a strong test, but passing it is not
 \end{answer}
 \end{question}
 
-\begin{question}[audit]{A star in the wrong class}
-Stars are sorted by surface temperature: class M below $3700\,\mathrm{K}$, K from $3700\,\mathrm{K}$, G from $5200\,\mathrm{K}$ and F from $6000\,\mathrm{K}$. Hotter classes are left out. An AI writes:
+\begin{question}[audit]{Diamond, the semiconductor}
+Solids can be sorted by their band gap, the energy that an electron needs before it can move through the crystal. Take this rough rule: no gap is a metal, a gap up to $3\,\mathrm{eV}$ is a semiconductor, and a larger one is an insulator. An AI writes:
 \begin{steps}
-\item Test the limits in the order in which they are given:
+\item Write one condition for each kind, with the limits as given:
 \begin{minted}{fortran}
-if (t >= 3700.0_wp) then
-  class = "K"
-else if (t >= 5200.0_wp) then
-  class = "G"
-else if (t >= 6000.0_wp) then
-  class = "F"
+if (gap > 0.0_wp) then
+  kind = "semiconductor"
+else if (gap > 3.0_wp) then
+  kind = "insulator"
 else
-  class = "M"
+  kind = "metal"
 end if
 \end{minted}
-\item Every temperature satisfies one of the conditions or reaches the \mnt{else}, so a class is always assigned.
-\item Each limit appears once and is correct, so the class is correct.
+\item Every gap satisfies one of the conditions or reaches the \mnt{else}, so a kind is always assigned.
+\item Copper, with no gap, gives ``metal'', and silicon, with $1.1\,\mathrm{eV}$, gives ``semiconductor''. The limits are correct, so the program is correct.
 \end{steps}
-Find the invalid step, give a star that exposes it, and repair the program.
+Find the invalid step, give a crystal that exposes it, and repair the program. Then think about this: another program has \emph{calculated} the gap of a metal and got $0.000001\,\mathrm{eV}$. What happens?
 \begin{answer}
-Step 3 is wrong. Step 2 is true, but a class can be assigned and still be the wrong one.
+Step 3 is wrong. Step 2 is true, but a kind can be assigned and still be the wrong one, and no insulator was tested.
 
-\emph{Test:} the Sun, with $5772\,\mathrm{K}$, is of class G. The program says K, because $5772 \ge 3700$ is tried first and is true. The lines for G and F can never run.
+\emph{Test:} diamond has a gap of $5.5\,\mathrm{eV}$. The program says ``semiconductor'', because $5.5 > 0$ is tried first and is true. The line for insulators can never run.
 
-\emph{Repair:} with \mnt{>=}, start from the largest limit: $6000$, then $5200$, then $3700$. Then test one star in each class and one exactly on each limit.
+\emph{Repair:} with \mnt{>}, start from the largest limit: first $3$, then $0$. Then test one crystal of each kind and one gap exactly on each limit.
+
+The calculated metal would be called a semiconductor. A computed zero is hardly ever exactly zero, so ask for \mnt{gap > smallest}, with a value that you choose. A good choice comes from physics: at room temperature $k_B T$ is about $0.025\,\mathrm{eV}$, and a much smaller gap hardly holds an electron back.
+
+The limit of $3\,\mathrm{eV}$ is a habit and not a law. Gallium nitride, with $3.4\,\mathrm{eV}$, is sold as a semiconductor in every white LED.
 \end{answer}
 \end{question}
 
@@ -120,6 +122,34 @@ Step 2 is wrong: a distance is never negative, but a difference can be. Step 3 m
 \emph{Test:} for $9.50$ the difference is $-0.31$, which is less than $0.06$. The program reports agreement, though the result is more than fifteen standard errors away.
 
 \emph{Repair:} \mnt{agrees = abs(g_measured - 9.81_wp) < 3.0_wp * sigma}. Always test both sides of a condition.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The fault in the book}
+This time the author of the notes made the mistake. The program \texttt{quadratic} is defended like this:
+\begin{steps}
+\item If $a \neq 0$, the program computes $d = b^2 - 4ac$.
+\item If $d > 0$ there are two real roots, and if $d < 0$ a complex pair. Otherwise $d = 0$.
+\item So the last \mnt{else} is reached only for a double root, and the answer there is always right.
+\end{steps}
+Give the program $a = 10^{200}$, $b = 3 \times 10^{200}$, $c = 2 \times 10^{200}$. Divide by $10^{200}$ in your head: what are the roots? What does the program say? Find the invalid step and repair the program.
+\begin{answer}
+The equation is $x^2 + 3x + 2 = 0$ in disguise, with the roots $-1$ and $-2$. The program answers \texttt{Double root: -1.500000E+00}.
+
+Step 2 is wrong. $b^2$ would be $9 \times 10^{400}$, far above the largest \mnt{real64} number, so it becomes infinity. So does $4ac$, and infinity minus infinity is \texttt{NaN}. Every comparison with \texttt{NaN} is false, and it falls into the last \mnt{else}. With $10^{-200}$ in place of $10^{200}$ the answer is the same and just as wrong: now both products are so small that they become $0$, and $d$ really is zero.
+
+\emph{Repair,} in two parts. First divide all three coefficients by the largest of their sizes. That does not change the roots:
+\begin{minted}{fortran}
+largest = max(abs(a), abs(b), abs(c))
+if (largest > 0.0_wp) then
+  a = a / largest
+  b = b / largest
+  c = c / largest
+end if
+\end{minted}
+Then do not let the last \mnt{else} mean ``everything is fine''. Ask \mnt{else if (d == 0.0_wp)} for the double root, and let the \mnt{else} stop the program with a message. Typing \texttt{nan} for a coefficient tests that line.
+
+The lesson is not that one must know this trick. It is that a path which nobody tested was wrong, in a printed book, a few pages before the warning against exactly this mistake.
 \end{answer}
 \end{question}
 
