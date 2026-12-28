@@ -82,6 +82,27 @@ Compute the gravitational force $F = GMm/r^2$ between the Earth, $M = 5.9722 \ti
 \end{answer}
 \end{question}
 
+\begin{question}[lab]{The electron that lost its energy}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+The kinetic energy of an electron is $K = (\gamma - 1)\,mc^2$, with $\gamma = 1/\sqrt{1 - \beta^2}$, $\beta = v/c$ and $mc^2 = 510\,998.95\,\mathrm{eV}$. The notes give a second form, which is equal on paper:
+\[ \gamma - 1 = \frac{\beta^2}{\sqrt{1 - \beta^2}\,(1 + \sqrt{1 - \beta^2})}. \]
+Work out $K$ in both ways for $\beta = 10^{-1}, 10^{-2}, \dots, 10^{-9}$, in \mnt{real64}.
+\begin{parts}
+\item From which $\beta$ do the two differ by more than $1\%$?
+\item What does the first form give for $\beta = 10^{-9}$, and why?
+\item How do you know which of the two is right, without trusting either?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item At $10^{-6}$ they still agree to about $0.01\%$. At $10^{-7}$ they differ by $2\%$, and at $10^{-8}$ the first form is more than four times too large.
+\item Exactly $0$. Here $\gamma - 1 = 5 \times 10^{-19}$, far below the gap between $1$ and its neighbours, so $\gamma$ is rounded to $1$. The electron moves at $0.3\,\mathrm{m/s}$ and has no energy.
+\item For small speeds $K$ must become $\tfrac{1}{2}mv^2 = \tfrac{1}{2}\beta^2 mc^2$. For $\beta = 10^{-8}$ that is $2.555 \times 10^{-11}\,\mathrm{eV}$, which is what the second form gives.
+\end{parts}
+Algebra says that the two forms are the same. The computer does not do algebra. It does arithmetic with sixteen digits.
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{Two particles as derived types}
 \emph{AI tools are allowed. What counts is your verification, not your code.}
 
@@ -146,7 +167,7 @@ What is \mnt{int(x) + nint(x) + floor(x) + ceiling(x)} for \mnt{x = -3.5_wp}?
 \begin{question}[exam]{The gap between neighbours}
 What is the distance from $2^{20}$ to the next larger number, in \mnt{real64} and in \mnt{real32}?
 \begin{answer}
-The gap is $2^{k-p}$ with $k = 20$. In \mnt{real64}, $p = 52$, so it is $2^{-32} \approx 2.3 \times 10^{-10}$. In \mnt{real32}, $p = 23$, so it is $2^{-3} = 0.125$.
+The gap is $2^{k-p+1}$ with $k = 20$. In \mnt{real64}, $p = 53$, so it is $2^{-32} \approx 2.3 \times 10^{-10}$. In \mnt{real32}, $p = 24$, so it is $2^{-3} = 0.125$.
 \end{answer}
 \end{question}
 
