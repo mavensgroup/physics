@@ -147,7 +147,7 @@ export default defineLab<KeplerParams, KeplerState>({
   presets: [
     { label: "Closed Kepler Ellipse (β = 0)", patch: { eccentricity: 0.55, beta: 0, integrator: "verlet" } },
     { label: "Repulsive Regression (β = +0.10)", patch: { eccentricity: 0.5, beta: 0.1, integrator: "verlet" } },
-    { label: "GR-like Advance (β = -0.08)", patch: { eccentricity: 0.5, beta: -0.08, integrator: "verlet" } },
+    { label: "Perihelion Advance (β = -0.08)", patch: { eccentricity: 0.5, beta: -0.08, integrator: "verlet" } },
     { label: "Escape: Parabola (e = 1, E = 0)", patch: { eccentricity: 1, beta: 0, integrator: "verlet", dtScale: 1 } },
     { label: "Flyby: Hyperbola (e = 1.3, E > 0)", patch: { eccentricity: 1.3, beta: 0, integrator: "verlet", dtScale: 1 } },
     { label: "Euler Spiral Failure", patch: { eccentricity: 0.4, beta: 0, integrator: "euler", dtScale: 3 } },
@@ -408,6 +408,7 @@ export default defineLab<KeplerParams, KeplerState>({
       heading: "Bertrand's Theorem & Precession Sign",
       paragraphs: [
         "Only two central potentials in nature (-k/r and ½κr²) produce closed bound orbits for all initial conditions. Adding +β/r² shifts the centrifugal barrier l² → l² + 2μβ, modifying the radial-to-orbital frequency ratio γ.",
+        "With β < 0 the perihelion advances, as Mercury's does. But this is a model and not general relativity: there the extra attraction in the potential goes like 1/r³, not 1/r². The perihelion moves the same way in both.",
       ],
       equationLatex:
         "\\gamma = \\sqrt{1 + \\frac{2\\mu\\beta}{l^2}}, \\qquad \\Delta\\theta_{\\text{apsidal}} = \\frac{2\\pi}{\\gamma} \\approx 2\\pi\\!\\left(1 - \\frac{\\mu\\beta}{l^2}\\right)",
