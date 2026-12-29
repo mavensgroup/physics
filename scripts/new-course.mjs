@@ -1,7 +1,7 @@
 // Starts a course that looks like all the others:   npm run new-course -- MMP "Mathematical Physics" [fortran]
 //   MMP        the folder, Courses/MMP, and the name of its book, mmp.tex
 //   fortran    only for a book with programs: their language
-// npm run latex-setup lets LaTeX find the shared look, Courses/latex/coursebook.sty, from any folder and any editor.
+// npm run latex-setup lets LaTeX find the shared look, book-style/coursebook.sty, from any folder and any editor.
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -50,7 +50,7 @@ export default {
 } satisfies CourseInfo;
 `,
     [`notes/${book}.tex`]: `\\documentclass[10pt]{scrbook}
-% The look of the book is in Courses/latex/coursebook.sty, shared by all courses. Here: only what belongs to this one.
+% The look of the book is in book-style/coursebook.sty, shared by all courses. Here: only what belongs to this one.
 \\usepackage${language ? `[code=${language}]` : ""}{coursebook}
 \\title{${title}}
 \\author{Rudra Banerjee}
@@ -98,7 +98,7 @@ function latexSetup() {
 }
 
 function newCourse(folder, title, language) {
-  if (!/^[A-Za-z][A-Za-z0-9-]*$/.test(folder ?? "") || !title || folder.toLowerCase() === "latex") {
+  if (!/^[A-Za-z][A-Za-z0-9-]*$/.test(folder ?? "") || !title) {
     throw new Error('Write: npm run new-course -- MMP "Mathematical Physics"      (add fortran, python, ... if the book has programs)');
   }
   const dir = join(COURSES, folder);

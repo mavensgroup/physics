@@ -1,13 +1,13 @@
 // Turns chapters of a course's private LaTeX notes into data for the studio's notes page.
 //
-// Runs only on the teacher's computer, where notes/ is. The result goes to Courses/<course>/web/ and is
+// Runs only on the teacher's computer, where notes/ is. The result goes to web/<course>/ and is
 // published; the source and its comments are not. Drawings and numbers come from LaTeX itself.
 // Anything this reader does not know stops the build with the file and line, so nothing can go missing quietly.
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import katex from "katex";
@@ -16,8 +16,11 @@ import { closing, FILL, held, holdVerbatim } from "./verbatim.mjs";
 
 const run = promisify(execFile);
 
+/** Where a course's chapters go when they are web pages: web/<course>/, beside Courses/ and not in it. */
+export const webFolder = (dir) => join(dir, "..", "..", "web", basename(dir));
+
 /** The look of every book, and the macros that all of them share. */
-export const STYLE_FOLDER = fileURLToPath(new URL("../Courses/latex/", import.meta.url));
+export const STYLE_FOLDER = fileURLToPath(new URL("../book-style/", import.meta.url));
 export const STYLE_FILE = "coursebook.sty";
 
 /** True if a book takes its look from the shared style file. */
@@ -842,7 +845,7 @@ async function latex(cwd, args, what, result) {
 const shorten = (svg) => svg.replace(/-?\d+\.\d{3,}/g, (n) => String(Number(Number(n).toFixed(2))));
 
 /**
- * Brings Courses/<course>/web/ up to date with notes/. Does nothing when the source has not changed,
+ * Brings web/<course>/ up to date with notes/. Does nothing when the source has not changed,
  * or on a computer without notes/, such as the one that publishes the site.
  * @returns {Promise<string[]>} the files it wrote
  */
@@ -869,7 +872,7 @@ export async function updateWebNotes({ name, dir, info }) {
     for (const f of [mainFile, ...included(main)]) hash.update(f).update(readFileSync(join(notes, f)));
     const stamp = hash.digest("hex").slice(0, 16);
 
-    const target = (n) => join(dir, "web", `chapter-${n}.json`);
+    const target = (n) => join(webFolder(dir), `chapter-${n}.json`);
     const stale = web.filter((n) => !existsSync(target(n)) || JSON.parse(readFileSync(target(n), "utf8")).stamp !== stamp);
     if (stale.length === 0) continue;
 
@@ -881,7 +884,7 @@ export async function updateWebNotes({ name, dir, info }) {
       const aux = readdirSync(book).filter((f) => f.endsWith(".aux")).map((f) => readFileSync(join(book, f), "utf8")).join("\n");
       const labels = readLabels(aux);
       const kinds = readKinds(aux);
-      mkdirSync(join(dir, "web"), { recursive: true });
+      mkdirSync(webFolder(dir), { recursive: true });
 
       for (const n of stale) {
         const { file, source, from, to } = locate(notes, main, n);
@@ -903,7 +906,7 @@ export async function updateWebNotes({ name, dir, info }) {
             const content = shorten(readFileSync(svg, "utf8"));
             const [, w, h] = /<svg[^>]*?width="([\d.]+)(?:pt)?" height="([\d.]+)/.exec(content);
             const image = `chapter-${n}-${i + 1}.svg`;
-            writeFileSync(join(dir, "web", image), content);
+            writeFileSync(join(webFolder(dir), image), content);
             return { image, width: Math.round(Number(w)), height: Math.round(Number(h)) };
           }),
         );
@@ -914,12 +917,12 @@ export async function updateWebNotes({ name, dir, info }) {
           return drawing === undefined ? rest : { ...sizes[drawing], ...rest };
         };
         // Drawings that no longer exist
-        for (const f of readdirSync(join(dir, "web"))) {
+        for (const f of readdirSync(webFolder(dir))) {
           const m = new RegExp(`^chapter-${n}-(\\d+)\\.svg$`).exec(f);
-          if (m && Number(m[1]) > drawings.length) rmSync(join(dir, "web", f));
+          if (m && Number(m[1]) > drawings.length) rmSync(join(webFolder(dir), f));
         }
         writeFileSync(target(n), `${JSON.stringify({ stamp, ...place(chapter) })}\n`);
-        written.push(`${name}/web/chapter-${n}.json`);
+        written.push(`web/${basename(dir)}/chapter-${n}.json`);
       }
     } finally {
       rmSync(work, { recursive: true, force: true });

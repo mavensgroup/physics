@@ -12,12 +12,12 @@ In a hurry? `npm run new-course -- MMP "Mathematical Physics"` does steps 1 to 4
 
 ## 0. Once on each computer
 
-LaTeX must find the file with the look of all books, `Courses/latex/coursebook.sty`. A link in your own `texmf` folder does
+LaTeX must find the file with the look of all books, `book-style/coursebook.sty`. A link in your own `texmf` folder does
 it. In the `course-hub` folder:
 
 ```bash
 mkdir -p "$(kpsewhich -var-value TEXMFHOME)/tex/latex"
-ln -s "$PWD/Courses/latex" "$(kpsewhich -var-value TEXMFHOME)/tex/latex/coursebook"
+ln -s "$PWD/book-style" "$(kpsewhich -var-value TEXMFHOME)/tex/latex/coursebook"
 kpsewhich coursebook.sty        # must print a path
 ```
 
@@ -58,7 +58,7 @@ backup of it: make one yourself.
 - **A book with programs** begins with `\usepackage[code=fortran]{coursebook}`, or another language. Then `\mnt{...}` shows
   code in a line, and `minted` shows listings.
 - **Never copy the preamble of another book, and never set a colour, a font or a box here.** The look belongs in
-  `latex/coursebook.sty`, where it changes every book at once.
+  `book-style/coursebook.sty`, where it changes every book at once.
 
 ## 3. The first chapter
 
@@ -107,6 +107,9 @@ Compile in `notes/`:
 latexmk -pdf mmp.tex
 latexmk -pdf -shell-escape mmp.tex      # a book with programs. The very first time, run it twice
 ```
+
+LuaLaTeX works too (`latexmk -lualatex mmp.tex`). Stay with the same one for a book: line breaks differ a little between them.
+*Classical Mechanics* is compiled with LuaLaTeX, *Computational Physics* with pdfLaTeX.
 
 ## 4. The course page
 
@@ -162,7 +165,7 @@ npm run check      # copies the PDF, makes the web chapters, and says in plain w
 npm run dev        # shows the site on your computer
 ```
 
-`npm run check` makes `mmp.pdf` and `web/` in the course folder. Never edit `web/` yourself. You will be reminded that there
+`npm run check` puts `mmp.pdf` into the course folder, and the web chapters into `web/MMP/`. Never edit `web/` yourself. You will be reminded that there
 is no `cover.ts` yet.
 
 ## 6. The opening figure
@@ -252,7 +255,7 @@ Last, add the course's card to the Lectures & Courses page. It is in the group's
 
 **A new look for all books**
 
-1. Change `latex/coursebook.sty`, and nothing else.
+1. Change `book-style/coursebook.sty`, and nothing else.
 2. Compile *every* book, and compare its pages with the old PDF. A small change can move a page break.
 3. Run `npm run check`. The web chapters are made afresh.
 

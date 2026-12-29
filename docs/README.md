@@ -1,6 +1,6 @@
 # Your courses
 
-Everything you write is here, one folder per course. This page has two parts: **how to** change things, and the
+Everything you write is in `Courses/`, one folder per course, and nothing else is there. This page has two parts: **how to** change things, and the
 **design principles** that every course follows. The principles are written for all courses, not only for the first one.
 
 - [How to](#how-to): [files](#files) · [everyday tasks](#everyday-tasks) · [a new course](#a-new-course) · [writing questions](#writing-questions)
@@ -18,7 +18,6 @@ The file names tell the site where things go.
 
 ```text
 Courses/
-├── latex/coursebook.sty          The look of every book. Not a course
 └── CMech/
     ├── course.ts                 Titles, summaries and the list of units
     ├── cmech.pdf                 The lecture notes
@@ -28,7 +27,6 @@ Courses/
     ├── pc_u1.tex                 Chapter 1, practice questions
     ├── pc_u2.tex                 Chapter 2, practice questions
     ├── cover.ts                  The figure at the top of the course page, and its caption
-    ├── web/                      Chapters as web pages. Made for you from notes/, so don't edit them
     ├── colab/                    Programs to run on Google Colab. Edit programs.mjs; the notebooks are made for you
     ├── class/                    Private: one sheet for each chapter, for the teacher. Never published
     └── notes/                    Private: the LaTeX source of the notes. Never published
@@ -45,14 +43,14 @@ The words after the number (`_kepler-orbits`) are only for you.
 | Add a demo | Create `demo_u2-4_any-name.ts`. [DEMO_GUIDE.md](DEMO_GUIDE.md) explains everything, with a working example |
 | Change the books | Open `course.ts`: `references` for the course, `furtherStudy` for a unit |
 | Change a title or summary | Open `course.ts` |
-| Ask a question for class | `inClass` in `course.ts`, one for each unit. **Never write the answer anywhere in this folder except in `class/`:** all the rest is public. Choices are of similar length, and the right one is not always in the same place |
+| Ask a question for class | `inClass` in `course.ts`, one for each unit. **Never write the answer anywhere in the course except in `class/`:** all the rest is public. Choices are of similar length, and the right one is not always in the same place |
 | Change "Can you catch the AI?" on the course page | `catchTheAI` in `course.ts`: the unit's `id`, the title of one of its audit questions, and the number of the first wrong step. Without it, the page has no such card |
 | Update the notes | Compile in `notes/`. `npm run dev` and `npm run check` copy the new PDF here |
 | Make a chapter a web page too | Add its number to `web: [1, 2, 3, 4, 5, 6]` in `course.ts`, then run `npm run check` |
 | Add a program to a Colab notebook | Add it to `colab/programs.mjs`, then run `npm run check` |
 | Change a card on the Lectures & Courses page | That page is the only list of courses, and it belongs to the group's website: `webpage/data/lectures.yaml` there |
 | Start a course | `npm run new-course -- MMP "Mathematical Physics"`. See [a new course](#a-new-course) |
-| Change the look of the books | Open `latex/coursebook.sty`. It changes every book |
+| Change the look of the books | Open `book-style/coursebook.sty`. It changes every book |
 
 Then, in the `course-hub` folder:
 
@@ -62,7 +60,7 @@ npm run check    # tells you in plain words if a file is misnamed or a formula i
 git add -A && git commit -m "What changed" && git push     # publish
 ```
 
-**This folder is public** once you push, except for `notes/` and `class/`, which stay on your computer. That also means GitHub is not
+**`Courses/` is public** once you push, except for `notes/` and `class/`, which stay on your computer. That also means GitHub is not
 a backup of them. Never run `git clean -x` here: it would delete them.
 
 **Never change an `id`** after students have started. It is part of the web address and of their saved work.
@@ -79,7 +77,7 @@ print it looks like every other course from the first minute, because both looks
 
 - **The web page** comes from the shared template in `src/studio/`. A course only fills in `course.ts`.
 - **The book** begins with `\usepackage{coursebook}`, or `\usepackage[code=fortran]{coursebook}` if it has programs. The
-  page, fonts, colours, boxes, headings and flowcharts are in `latex/coursebook.sty`. Under that line a book has only what
+  page, fonts, colours, boxes, headings and flowcharts are in `book-style/coursebook.sty`. Under that line a book has only what
   belongs to its subject, such as its macros and its bibliography.
 
 **Never copy a preamble from another book, and never change the look in one book only.** `npm run check` stops if a book
@@ -126,7 +124,7 @@ units: [
 ## Chapters as web pages
 
 You write only LaTeX. When the notes change, `npm run check` and `npm run dev` remake the chapters listed under `web` in
-`course.ts`, on your computer. They need `pdflatex`. The PDF is still yours to compile.
+`course.ts`, on your computer, and put them into `web/<course>/`, outside `Courses/`. Never edit them there. They need `pdflatex`. The PDF is still yours to compile.
 
 - **Numbers match the PDF.** They are compared with LaTeX's own, and a difference stops the check.
 - **Nothing is lost quietly.** A command the reader doesn't know stops the check with its file and line.

@@ -2,7 +2,7 @@
 import { copyFileSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { updateWebNotes } from "./notes.mjs";
+import { updateWebNotes, webFolder } from "./notes.mjs";
 
 const ROOT = fileURLToPath(new URL("../Courses/", import.meta.url));
 
@@ -82,13 +82,14 @@ export function checkCourse(folder, files, info) {
 export async function readCourses(root = ROOT) {
   const courses = [];
   for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name.startsWith(".") || entry.name === "latex") continue; // latex/ is the look of the books
+    if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
     const dir = join(root, entry.name);
     const files = Object.fromEntries(
       readdirSync(dir, { withFileTypes: true }).filter((f) => f.isFile()).map((f) => [f.name, statSync(join(dir, f.name)).size]),
     );
-    for (const made of ["web", "colab"]) {
-      if (existsSync(join(dir, made))) for (const f of readdirSync(join(dir, made))) files[`${made}/${f}`] = statSync(join(dir, made, f)).size;
+    // What is made for the course is listed with it, wherever it is kept
+    for (const [made, from] of [["web", webFolder(dir)], ["colab", join(dir, "colab")]]) {
+      if (existsSync(from)) for (const f of readdirSync(from)) files[`${made}/${f}`] = statSync(join(from, f)).size;
     }
     const source = join(dir, "course.ts");
     // Node reads course.ts directly: it is plain data once the types are ignored
@@ -153,7 +154,7 @@ export function coursesPlugin() {
   const listed = async () =>
     (await readCourses()).flatMap(({ dir, files, info }) =>
       [...(info?.reading ?? []).map((r) => basename(r.file)), ...Object.keys(files).filter((f) => /^web\/.*\.svg$/.test(f))]
-        .map((file) => ({ url: `courses/${info.id}/${file}`, path: join(dir, file) })),
+        .map((file) => ({ url: `courses/${info.id}/${file}`, path: file.startsWith("web/") ? join(webFolder(dir), basename(file)) : join(dir, file) })),
     );
   return {
     name: "courses",

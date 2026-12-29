@@ -6,8 +6,11 @@ Unified, static multi-course hub for **Dr. Rudra Banerjee (Department of Physics
 
 ```text
 course-hub/
-├── Courses/          Everything you write: notes, demos, questions. Start with Courses/README.md
-│                     (DEMO_GUIDE.md there explains how to build a demo; AGENTS.md here is for AI assistants)
+├── Courses/          Everything you write, one folder per course, and nothing else
+├── docs/             How it all works. Start with docs/README.md. NEW_COURSE.md starts a course, DEMO_GUIDE.md builds a demo
+├── web/              The chapters as web pages, one folder per course. Made from the notes: never edit them
+├── book-style/       The look of every book, for LaTeX
+├── AGENTS.md         For AI assistants
 ├── src/              The site itself. You rarely need to open this
 │   ├── courses.ts    Builds each course from its folder, using the file names
 │   ├── physics/      Integrators and rotations shared by the demos
@@ -23,7 +26,7 @@ particular course or demo, or if a colour or font size appears outside `tokens.c
 fix the template, never the demo.
 
 **Starting a course, or adding to one?** The design principles for notes, demos, questions and answers, and the checks to make
-before publishing, are in [Courses/README.md](Courses/README.md#design-principles). They apply to every course.
+before publishing, are in [docs/README.md](docs/README.md#design-principles). They apply to every course.
 
 ## Commands
 

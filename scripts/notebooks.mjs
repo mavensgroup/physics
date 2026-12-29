@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { webFolder } from "./notes.mjs";
 
 const ROOT = fileURLToPath(new URL("../Courses/", import.meta.url));
 const FLAGS = "-std=f2018 -Wall -Wextra -fcheck=all";
@@ -122,7 +123,7 @@ export async function updateNotebooks(root = ROOT) {
     for (const [number, spec] of Object.entries(plan.chapters)) {
       const file = `Courses/${entry.name}/colab/chapter-${number}.ipynb`;
       try {
-        const chapter = JSON.parse(readFileSync(join(dir, "web", `chapter-${number}.json`), "utf8"));
+        const chapter = JSON.parse(readFileSync(join(webFolder(dir), `chapter-${number}.json`), "utf8"));
         const at = info.units.findIndex((u) => [u.chapter].flat().includes(Number(number)));
         const practice = join(dir, `pc_u${at + 1}.tex`);
         const notebook = makeNotebook({
