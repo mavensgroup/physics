@@ -441,21 +441,21 @@ export default defineLab<PrincipalParams, PrincipalState>({
       setupPatch: { axesDeg: 67.5, omegaDeg: 0, x3: 1.0, y3: 1.0 },
       choices: [
         {
-          id: "both-align",
-          text: "I'_xy vanishes AND the physical cone of L(t) collapses onto ω as soon as the coordinate axes reach 67.5°.",
+          id: "matrix-diag-l-unchanged",
+          text: "I'_xy vanishes, but L(t) keeps wobbling around ω, just as it did before.",
         },
         {
-          id: "matrix-diag-l-unchanged",
-          text: "I'_xy vanishes and I'_xx + I'_yy stays equal to 8 kg·m², while L(t) keeps wobbling around ω until the physical axle ω itself is turned onto 67.5° or −22.5°.",
+          id: "both-align",
+          text: "I'_xy vanishes, and so does the wobble: L(t) now lies along ω.",
         },
         {
           id: "trace-shrinks",
-          text: "I'_xy vanishes because the sum I'_xx + I'_yy shrinks by 2|I_xy| = 2 kg·m².",
+          text: "I'_xy vanishes, because the sum I'_xx + I'_yy has become smaller.",
         },
       ],
       correctId: "matrix-diag-l-unchanged",
       explanation:
-        "Rotating coordinate axes diagonalises the matrix I' at β = 67.5° while preserving the trace I'_xx + I'_yy = 5 + 3 = 8 kg·m², but relabelling axes cannot balance a physical axle. The wobbling cone of L(t) and the shaking torque τ = ω × L vanish only when ω itself points along a principal axis (67.5° or −22.5°).",
+        "Rotating coordinate axes diagonalises the matrix I' at β = 67.5° while preserving the trace I'_xx + I'_yy = 5 + 3 = 8 kg·m², but relabelling axes cannot balance a physical axle. So L(t) goes on wobbling. The wobbling cone of L(t) and the shaking torque τ = ω × L vanish only when ω itself points along a principal axis (67.5° or −22.5°).",
     },
   ],
 

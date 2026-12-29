@@ -364,15 +364,15 @@ export default defineLab<PlateParams, PlateState>({
       choices: [
         {
           id: "half",
-          text: "Half a wobble per spin (the emblem goes round twice per wobble).",
+          text: "Half a wobble: the emblem goes round twice for each wobble.",
         },
         {
           id: "one",
-          text: "Exactly one wobble per spin, because no external torque acts on the plate.",
+          text: "One wobble: with no torque, the two have to keep in step.",
         },
         {
           id: "two",
-          text: "Two full wobbles per spin (φ̇ ≈ 2ω_3).",
+          text: "Two wobbles: the axis goes round twice for each turn.",
         },
       ],
       correctId: "two",

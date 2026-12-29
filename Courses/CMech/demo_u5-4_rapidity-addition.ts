@@ -505,16 +505,16 @@ export default defineLab<RapidityParams, RapidityState>({
       setupPatch: { pattern: "equal", stepBeta: 0.65, stages: 4 },
       choices: [
         {
-          id: "multiply-beta",
-          text: "ξ_4 = tanh⁻¹(4 × 0.65), which has no value because 4 × 0.65 > 1.",
+          id: "add-rapidity",
+          text: "ξ_4 = 4 × 0.775 = 3.10, and so γ_4 = cosh(3.10) ≈ 11.1.",
         },
         {
-          id: "add-rapidity",
-          text: "ξ_4 = 4 × 0.775 = 3.10, giving β_4 = tanh(3.10) ≈ 0.9960 and γ_4 = cosh(3.10) ≈ 11.1.",
+          id: "multiply-beta",
+          text: "Neither has a value: the speeds add up to 4 × 0.65 = 2.6, which is above 1.",
         },
         {
           id: "add-gamma",
-          text: "γ_4 = 4 cosh(0.775) ≈ 5.26, because Lorentz factors add linearly across stages.",
+          text: "ξ_4 = 4 × 0.775 = 3.10, but γ_4 = 4 cosh(0.775) ≈ 5.26.",
         },
       ],
       correctId: "add-rapidity",

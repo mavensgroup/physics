@@ -24,6 +24,10 @@
 /* Labs without guided steps give the whole side column to the controls */
 .workbench:not(:has(.guide)) { grid-template-areas: "stage controls" "stage controls"; }
 
+/* Leads back to the prediction that goes with this simulation */
+.prediction-line { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: var(--target); margin-bottom: var(--s4); padding: 0 var(--s2) 0 var(--s4); border-radius: var(--radius-control); background: var(--surface); font-size: var(--text-label); }
+.prediction-line p { padding: var(--s2) 0; }
+
 .stage { grid-area: stage; min-width: 0; }
 .guide { grid-area: guide; min-width: 0; }
 .controls { grid-area: controls; min-width: 0; display: grid; gap: var(--s4); }
@@ -142,8 +146,10 @@ figcaption strong { font-weight: var(--semibold); }
 
 /* Predict and theory: a single reading column */
 .reading-column { max-width: var(--measure); }
-.challenge + .challenge { margin-top: var(--s7); padding-top: var(--s7); border-top: 1px solid var(--line); }
-.challenge h2 { margin-top: var(--s1); font-size: var(--text-heading); line-height: 1.35; }
+.challenge { scroll-margin-top: var(--s8); }
+.challenge h2 { margin-top: var(--s1); font-size: var(--text-heading); line-height: 1.35; outline: 0; }
+.challenge-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.next-move { margin-bottom: var(--s4); color: var(--ink-soft); }
 .choices { display: grid; gap: var(--s2); margin: var(--s5) 0; }
 .feedback { margin-bottom: var(--s5); padding-left: var(--s4); border-left: 3px solid var(--tone); }
 .feedback h3 { color: var(--tone); }

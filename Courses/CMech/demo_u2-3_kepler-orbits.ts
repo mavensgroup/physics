@@ -377,16 +377,16 @@ export default defineLab<KeplerParams, KeplerState>({
       setupPatch: { eccentricity: 0.4, beta: 0.0, integrator: "euler", dtScale: 3 },
       choices: [
         {
-          id: "oscillate",
-          text: "Energy error oscillates boundedly around zero, keeping the semi-major axis constant on average.",
+          id: "outward",
+          text: "The energy and the angular momentum keep growing, and the planet spirals outwards.",
         },
         {
-          id: "outward",
-          text: "Every step lands slightly outside the true orbit, so energy and angular momentum keep growing and the planet spirals outward.",
+          id: "oscillate",
+          text: "The energy error swings to and fro about zero, and the orbit keeps its size on average.",
         },
         {
           id: "inward",
-          text: "Numerical damping drains kinetic energy at perihelion, causing the planet to crash into the Sun.",
+          text: "The energy drains away at every perihelion, and the planet spirals into the Sun.",
         },
       ],
       correctId: "outward",

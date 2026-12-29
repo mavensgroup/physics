@@ -382,16 +382,16 @@ export default defineLab<ThresholdParams, ThresholdState>({
       setupPatch: { mode: "fixed", kBeam: 2600, beamMass: 938, newMass: 1020 },
       choices: [
         {
-          id: "factor-two",
-          text: "A fixed target always needs twice the total kinetic energy of a collider (2040 MeV vs. 1020 MeV).",
+          id: "quadratic-penalty",
+          text: "2595 MeV on a fixed target, but only 510 MeV per beam in the collider.",
         },
         {
-          id: "quadratic-penalty",
-          text: "The collider needs 510 MeV per beam (1020 MeV total), whereas the fixed target needs 2595 MeV because the M_new²/(2m_p) penalty grows quadratically.",
+          id: "factor-two",
+          text: "2040 MeV on a fixed target, but 510 MeV per beam: always twice the total.",
         },
         {
           id: "same-total",
-          text: "Both machines require 1020 MeV of total kinetic energy by conservation of four-momentum.",
+          text: "1020 MeV on a fixed target, and 510 MeV per beam: the same total.",
         },
       ],
       correctId: "quadratic-penalty",

@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { checkSource } from "./architecture-rules.mjs";
+import { choiceWarnings } from "./choices.mjs";
 import { checkCourses, updateChapters, updatePdfs } from "./courses.mjs";
 import { updateNotebooks } from "./notebooks.mjs";
 import { parseQuestions } from "./questions.mjs";
@@ -53,7 +54,7 @@ for (const f of notebooks.updated) console.log(`Made ${f} from colab/programs.mj
 const courses = await checkCourses();
 const problems = [...publishedNotes(), ...chapters.errors, ...notebooks.errors, ...courses.errors, ...questionErrors(), ...files.flatMap((f) => checkSource(f, read(f), contentIds))];
 
-for (const w of courses.warnings) console.warn(`Note: ${w}`);
+for (const w of [...courses.warnings, ...(await choiceWarnings())]) console.warn(`Note: ${w}`);
 if (problems.length > 0) {
   console.error(`Please fix:\n${problems.map((v) => `  - ${v}`).join("\n")}`);
   process.exit(1);

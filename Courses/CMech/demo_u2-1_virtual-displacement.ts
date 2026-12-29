@@ -535,16 +535,16 @@ export default defineLab<DisplacementParams, DisplacementState>({
       setupPatch: { system: "elevator", constraintSpeed: 0.75, deltaQ: 0.8, deltaT: 0.5, friction: 0 },
       choices: [
         {
-          id: "n-survives",
-          text: "Because dr contains (∂r/∂t)dt, N · dr ≠ 0 — so the unknown reaction force N refuses to drop out of the equation!",
+          id: "same-limit",
+          text: "Nothing, once dt → 0: the part of dr that comes from the moving wire is negligible.",
         },
         {
-          id: "same-limit",
-          text: "Nothing goes wrong once we take the infinitesimal limit dt → 0, because (∂r/∂t)dt becomes negligible compared to (∂r/∂q)dq.",
+          id: "n-survives",
+          text: "N · dr is not zero, because the wire itself moves, so N stays in the equation.",
         },
         {
           id: "only-curved",
-          text: "It fails only on curved wires; on a straight moving incline N · dr always vanishes.",
+          text: "It fails only on a curved wire: on a straight moving one, N · dr always vanishes.",
         },
       ],
       correctId: "n-survives",

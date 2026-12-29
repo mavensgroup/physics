@@ -366,15 +366,15 @@ export default defineLab<RheonomicParams, RheonomicState>({
       choices: [
         {
           id: "both-zero",
-          text: "Because the wire is frictionless, N is perpendicular to the wire and does zero real work AND zero virtual work.",
-        },
-        {
-          id: "virtual-zero-real-nonzero",
-          text: "N·δr = 0 at frozen time (so D'Alembert's principle still holds!), yet N·dr ≠ 0 because dr has an upward elevator component u_y dt.",
+          text: "N does no real work and no virtual work, because the wire is frictionless.",
         },
         {
           id: "dalembert-fails",
-          text: "D'Alembert's principle breaks whenever u_y ≠ 0, requiring an extra Lagrange multiplier for the elevator motor.",
+          text: "N does virtual work too, so D'Alembert's principle fails while the wire moves.",
+        },
+        {
+          id: "virtual-zero-real-nonzero",
+          text: "N does real work on the rising bead, but its virtual work is zero all the same.",
         },
       ],
       correctId: "virtual-zero-real-nonzero",
@@ -389,9 +389,9 @@ export default defineLab<RheonomicParams, RheonomicState>({
       mathLatex: "(m\\mathbf{g} - \\dot{\\mathbf{p}})\\cdot\\delta\\mathbf{r} = 0",
       setupPatch: { liftSpeed: 0, curvature: 0.9, x0: 1.2 },
       choices: [
-        { id: "zero", text: "It is zero: a force that does no work has no effect on the motion." },
-        { id: "weight", text: "It stays equal to the weight mg, because the wire has to carry the bead." },
-        { id: "changes", text: "It changes all the time, and at the bottom it is larger than mg. It drops out only because it is perpendicular to δr." },
+        { id: "changes", text: "It changes all the time, and at the bottom of the wire it is larger than mg." },
+        { id: "zero", text: "It is zero, because a force that does no work cannot affect the motion." },
+        { id: "weight", text: "It stays equal to mg, because the wire has to carry the bead's weight." },
       ],
       correctId: "changes",
       explanation:

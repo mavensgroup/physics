@@ -537,16 +537,16 @@ export default defineLab<CoriolisParams, CoriolisState>({
       setupPatch: { experiment: "drop", latDeg: -45, height: 100, exag: 400 },
       choices: [
         {
-          id: "west-south",
-          text: "Due West, by the same distance, because the Coriolis deflection flips sign across the Equator.",
+          id: "east-both",
+          text: "Due East by the same distance, because cos λ is the same at ±45°.",
         },
         {
-          id: "east-both",
-          text: "Still due East, by the exact same distance ⅓Ωgt³cos λ, because cos(−λ) = cos λ.",
+          id: "west-south",
+          text: "Due West by the same distance, because the force changes sign at the Equator.",
         },
         {
           id: "southward",
-          text: "Due South, away from the Equator.",
+          text: "Due South by the same distance, because the force points away from the Equator.",
         },
       ],
       correctId: "east-both",
@@ -563,16 +563,16 @@ export default defineLab<CoriolisParams, CoriolisState>({
       setupPatch: { experiment: "foucault", latDeg: 0, height: 60, exag: 600 },
       choices: [
         {
-          id: "stops-and-reverses",
-          text: "Clockwise at 45° N (period 33.9 sidereal hours), zero rotation on the Equator (0°), and anticlockwise at 45° S.",
+          id: "fastest-equator",
+          text: "It is fastest at the Equator, where the ground itself moves fastest.",
         },
         {
-          id: "fastest-equator",
-          text: "Fastest on the Equator where Earth's surface speed ΩR_⊕ is largest, and zero at the poles.",
+          id: "stops-and-reverses",
+          text: "It slows down, stops at the Equator, and then turns the other way.",
         },
         {
           id: "twenty-four-everywhere",
-          text: "One full turn every 24 sidereal hours at every latitude, reversing sense at the Equator.",
+          text: "It always takes 24 hours, but the sense reverses at the Equator.",
         },
       ],
       correctId: "stops-and-reverses",

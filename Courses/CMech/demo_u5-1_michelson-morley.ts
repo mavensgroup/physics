@@ -456,15 +456,15 @@ export default defineLab<MMParams, MMState>({
       choices: [
         {
           id: "zero-at-zero",
-          text: "Because at θ = 0° the two travel times t_∥ and t_⊥ are equal; a difference appears only at 90°.",
-        },
-        {
-          id: "arm-inequality",
-          text: "Because the two 11 m arms could never be ground to equal length within a fraction of a 500 nm wavelength; rotating 90° swaps their roles relative to the wind and doubles the change.",
+          text: "Because at 0° the two travel times are equal, and they differ only at 90°.",
         },
         {
           id: "first-order-v",
-          text: "Because rotating by 90° converts a second-order v²/c² effect into a much larger first-order v/c effect.",
+          text: "Because turning by 90° makes the effect first order in v/c instead of second.",
+        },
+        {
+          id: "arm-inequality",
+          text: "Because nobody can make two 11 m arms equal to within a wavelength of light.",
         },
       ],
       correctId: "arm-inequality",

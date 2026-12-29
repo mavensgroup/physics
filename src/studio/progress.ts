@@ -43,6 +43,8 @@ export function loadCompletedKeys(): Set<string> {
 export interface Answer {
   choiceId: string;
   committed: boolean;
+  /** False from committing until the student has been to the simulation, or asks for the explanation. */
+  explained?: boolean;
 }
 
 export interface LogEntry {
@@ -73,7 +75,12 @@ export function loadLabRecord(key: string): LabRecord {
     if (isObject(parsed.answers)) {
       for (const [id, a] of Object.entries(parsed.answers)) {
         if (isObject(a) && typeof a.choiceId === "string") {
-          answers[id] = { choiceId: a.choiceId, committed: a.committed === true };
+          answers[id] = {
+            choiceId: a.choiceId,
+            committed: a.committed === true,
+            // Work saved before this was recorded had its explanation at once
+            ...(a.explained === false && { explained: false }),
+          };
         }
       }
     }
@@ -112,10 +119,37 @@ export function clearLab(courseId: string, labId: string): void {
   }
 }
 
-/** Removes every trace of the student: all labs, progress marks, name and roll number. */
+const ATTEMPTS_PREFIX = "course-hub:attempts:";
+export const attemptsKey = (courseId: string, unitId: string) => `${ATTEMPTS_PREFIX}${courseId}/${unitId}`;
+
+/** What a student has written under one unit's practice questions, by the question's title. */
+export type Attempts = Readonly<Record<string, string>>;
+
+export function loadAttempts(key: string): Attempts {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? "null");
+    if (!isObject(parsed)) return {};
+    return Object.fromEntries(Object.entries(parsed).filter((e): e is [string, string] => typeof e[1] === "string"));
+  } catch {
+    return {};
+  }
+}
+
+/** Returns false when the browser refuses to store it. */
+export function saveAttempts(key: string, attempts: Attempts): boolean {
+  try {
+    if (Object.keys(attempts).length === 0) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, JSON.stringify(attempts));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Removes every trace of the student: all labs and practice questions, progress marks, name and roll number. */
 export function clearAllWork(): void {
   try {
-    const keys = Object.keys(window.localStorage).filter((k) => k.startsWith(LAB_PREFIX));
+    const keys = Object.keys(window.localStorage).filter((k) => k.startsWith(LAB_PREFIX) || k.startsWith(ATTEMPTS_PREFIX));
     for (const k of [...keys, PROFILE_KEY, COMPLETED_KEY]) window.localStorage.removeItem(k);
   } catch {
     // Nothing was stored, so there is nothing to clear

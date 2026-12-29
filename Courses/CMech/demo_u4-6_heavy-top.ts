@@ -438,15 +438,15 @@ export default defineLab<TopParams, TopState>({
       choices: [
         {
           id: "flat-circle",
-          text: "It precesses steadily around a horizontal circle at θ = 45° without dipping at all.",
-        },
-        {
-          id: "cusps",
-          text: "It dips first to gain precession speed, then nods back up to sharp upward-pointing cusps at θ_1 = 45°.",
+          text: "It precesses steadily round a level circle and never dips at all.",
         },
         {
           id: "loops",
-          text: "It curls backward in closed loops because gravity pulls it opposite to the spin.",
+          text: "It curls backwards in closed loops, because gravity opposes the spin.",
+        },
+        {
+          id: "cusps",
+          text: "It dips, then climbs back again and again to sharp cusps at its starting height.",
         },
       ],
       correctId: "cusps",
@@ -464,20 +464,20 @@ export default defineLab<TopParams, TopState>({
       choices: [
         {
           id: "always-stable",
-          text: "Any nonzero spin keeps an upright top near 5°; at 4.5 rad/s it merely precesses slightly faster.",
+          text: "It stays near 5° all the time, and only precesses a little faster.",
         },
         {
           id: "wakes-below-six",
-          text: "The critical spin is ω_c = 2√(Mgl I_1)/I_3 = 6.0 rad/s: at 7.5 rad/s it stays near 5°, whereas at 4.5 rad/s the upright well turns upside-down and the axis plunges past 80°.",
+          text: "It stays near 5° until the spin drops below 6.0 rad/s, then tips far over.",
         },
         {
           id: "falls-straight",
-          text: "Below 6.0 rad/s the top falls straight to θ = 180° without precessing sideways.",
+          text: "It stays near 5° until 6.0 rad/s, then falls straight down without precessing.",
         },
       ],
       correctId: "wakes-below-six",
       explanation:
-        "With Mgl = 6.0 and I_1 = 1.5, 2√(Mgl I_1)/I_3 = 2√9 / 1.0 = 6.0 rad/s. Above 6.0 rad/s, V_eff(θ) curves steeply upward near θ = 0, confining the 5° disturbance. At 4.5 rad/s, the curvature near θ = 0 becomes negative: the potential minimum shifts deep out toward the equator, so the waking top tumbles into wide nutation loops while still precessing.",
+        "With Mgl = 6.0 and I_1 = 1.5, 2√(Mgl I_1)/I_3 = 2√9 / 1.0 = 6.0 rad/s. Above 6.0 rad/s, V_eff(θ) curves steeply upward near θ = 0, confining the 5° disturbance. At 4.5 rad/s, the curvature near θ = 0 becomes negative: the potential minimum shifts deep out toward the equator, so the waking top plunges past 80° into wide nutation loops while still precessing.",
     },
   ],
 

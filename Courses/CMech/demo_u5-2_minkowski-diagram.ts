@@ -535,16 +535,16 @@ export default defineLab<MinkowskiParams, MinkowskiState>({
       setupPatch: { beta: 0.9, xA: 0, ctA: 0, xB: 1.8, ctB: 2.0 },
       choices: [
         {
-          id: "flip-above-090",
-          text: "For β > 0.90, event B drops below ct'_A and happens before A.",
+          id: "same-place-never-flip",
+          text: "Beyond β = 0.90, B lies behind A, but still happens later.",
         },
         {
-          id: "same-place-never-flip",
-          text: "At β = 0.90 both events occur at the same place (Δx' = 0); for β > 0.90 only the spatial sign Δx' < 0 flips, while Δt' stays strictly positive — only spacelike pairs (|Δx/cΔt| > c) can reverse time order.",
+          id: "flip-above-090",
+          text: "Beyond β = 0.90, event B happens earlier than event A.",
         },
         {
           id: "simultaneous-at-090",
-          text: "At β = 0.90 the two events become simultaneous (cΔt' = 0).",
+          text: "At β = 0.90, events A and B happen at the same time.",
         },
       ],
       correctId: "same-place-never-flip",

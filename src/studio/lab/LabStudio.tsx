@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { backToCourseHref, labHref } from "../../routing";
 import { GlobalBar, PageBar, PageHeader } from "../Chrome";
 import {
@@ -55,21 +55,45 @@ export function LabStudio({
   }, [lab, work.answers]);
 
   const isDemo = lab.kind === "demo";
-  const tabs = [
-    { id: "workbench", label: isDemo ? "Explore" : "Workbench" },
-    { id: "predict", label: isDemo ? "Concept check" : "Predict" },
-    { id: "theory", label: "Theory" },
-    ...(isDemo ? [] : [{ id: "log", label: "Log", count: entries.length }]),
-  ];
-  const tab = tabs.find((t) => t.id === requestedTab)?.id ?? "workbench";
-  const hrefFor = (id: string) => labHref(course.id, lab.id, id === "workbench" ? undefined : id);
+  const tabs = isDemo
+    ? [
+        { id: "workbench", label: "Explore" },
+        { id: "predict", label: "Concept check" },
+        { id: "theory", label: "Theory" },
+      ]
+    : [
+        { id: "predict", label: "Predict" },
+        { id: "workbench", label: "Workbench" },
+        { id: "theory", label: "Theory" },
+        { id: "log", label: "Log", count: entries.length },
+      ];
+
+  const undecided = lab.challenges.findIndex((c) => !answers[c.id]?.committed);
+  const firstOpen = Math.max(0, lab.challenges.findIndex((c) => !answers[c.id]?.committed || answers[c.id]?.explained === false));
+  const [challengeIndex, setChallengeIndex] = useState(firstOpen);
+  // Where an address without a tab leads. Settled on arrival, so that committing the last prediction doesn't change the page
+  const arrival = () => (isDemo || undecided < 0 ? "workbench" : "predict");
+  const landing = useRef({ address: requestedTab, tab: arrival() });
+  if (landing.current.address !== requestedTab) {
+    landing.current = { address: requestedTab, tab: arrival() };
+    if (!requestedTab) setChallengeIndex(firstOpen);
+  }
+  const tab = tabs.find((t) => t.id === requestedTab)?.id ?? landing.current.tab;
+  const hrefFor = (id: string) => labHref(course.id, lab.id, isDemo && id === "workbench" ? undefined : id);
+
+  // The prediction being tested, and whether the student chose to go on without predicting
+  const [testing, setTesting] = useState(false);
+  const [skipped, setSkipped] = useState(false);
+  const waiting = !isDemo && undecided >= 0 && !testing && !skipped;
 
   const following = tabs[tabs.findIndex((t) => t.id === tab) + 1];
   const nextTab = following && { label: following.label, href: hrefFor(following.id) };
 
-  // Lecture view belongs to the workbench; leaving the tab leaves it too
+  // Lecture view and a test belong to the workbench; leaving the tab leaves them too
   useEffect(() => {
-    if (tab !== "workbench") setLecture(false);
+    if (tab === "workbench") return;
+    setLecture(false);
+    setTesting(false);
   }, [tab, setLecture]);
 
   const record = useCallback(
@@ -87,24 +111,46 @@ export function LabStudio({
     const challenge = lab.challenges.find((c) => c.id === challengeId);
     const answer = answers[challengeId];
     if (!challenge || !answer) return;
-    const verdict = answer.choiceId === challenge.correctId ? "Verified" : "Revised after check";
     const chosen = challenge.choices.find((c) => c.id === answer.choiceId)?.text ?? answer.choiceId;
     record(
-      { summary: `${challenge.kicker}: ${verdict}`, detail: `Committed to: "${chosen}"` },
-      { [challengeId]: { ...answer, committed: true } },
+      { summary: `${challenge.kicker}: Committed`, detail: `Committed to: "${chosen}"` },
+      { [challengeId]: { ...answer, committed: true, explained: false } },
     );
   };
+
+  /** Opens the explanations of these predictions, and only now writes in the log whether they held. */
+  const explain = useCallback(
+    (ids: ReadonlyArray<string>) =>
+      update((w) => {
+        const open = lab.challenges.filter((c) => ids.includes(c.id) && w.answers[c.id]?.committed && w.answers[c.id]?.explained === false);
+        if (open.length === 0) return w;
+        const at = new Date().toISOString();
+        const verdict = (c: (typeof open)[number]) => (w.answers[c.id]?.choiceId === c.correctId ? "Verified" : "Revised after check");
+        return {
+          answers: { ...w.answers, ...Object.fromEntries(open.map((c) => [c.id, { ...w.answers[c.id]!, explained: true }])) },
+          entries: [...open.map((c) => ({ at, summary: `${c.kicker}: ${verdict(c)}`, detail: "Compared with the explanation" })), ...w.entries],
+        };
+      }),
+    [lab, update],
+  );
+
+  // Whoever has been to the simulation may read the explanation
+  useEffect(() => {
+    if (tab === "workbench") explain(lab.challenges.map((c) => c.id));
+  }, [tab, lab, explain]);
 
   const hasWork = entries.length > 0 || Object.keys(answers).length > 0;
   const clearWork = (hasWork || profile.name || profile.rollNo) && (
     <ClearWork
-      onClearLab={() => {
+      onClearHere={() => {
         clearLab(course.id, lab.id);
         forget();
+        setChallengeIndex(0);
       }}
       onClearAll={() => {
         clearAllWork();
         forget();
+        setChallengeIndex(0);
         setProfile(loadStudentProfile());
       }}
     />
@@ -157,16 +203,31 @@ export function LabStudio({
             onLecture={setLecture}
             onRecord={record}
             nextTab={nextTab}
+            prediction={
+              testing || waiting
+                ? {
+                    href: hrefFor("predict"),
+                    waiting,
+                    onOpen: () => waiting && setChallengeIndex(undecided),
+                    onSkip: () => setSkipped(true),
+                  }
+                : undefined
+            }
           />
         )}
         {tab === "predict" && (
           <PredictView
             lab={lab}
+            index={challengeIndex}
+            onIndex={setChallengeIndex}
             answers={answers}
+            workbenchHref={isDemo ? undefined : hrefFor("workbench")}
+            onExplain={(id) => explain([id])}
             onPick={(id, choiceId) => update((w) => ({ ...w, answers: { ...w.answers, [id]: { choiceId, committed: false } } }))}
             onCommit={commit}
             onTest={(patch) => {
               setParams((prev) => ({ ...prev, ...patch }) as ParamRecord);
+              setTesting(true);
               window.location.hash = hrefFor("workbench");
             }}
             footer={hasWork && clearWork}

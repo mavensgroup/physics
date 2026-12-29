@@ -303,9 +303,9 @@ export default defineLab<SlowParams, SlowState>({
         "In the steps the string was pulled in. Now do the opposite: let it out slowly, from 1 m to 1.55 m, while the pendulum swings. The frequency falls by 20%. What happens to the energy of the swing?",
       setupPatch: { finalLength: 1.55, changeTime: 30, moment: "end" },
       choices: [
-        { id: "conserved", text: "It stays the same, because the change is slow and there is no friction." },
-        { id: "falls", text: "It falls by 20% as well." },
-        { id: "rises", text: "It rises, because the bob ends up lower and has gained energy on the way down." },
+        { id: "conserved", text: "It stays the same, because the change is slow and nothing rubs." },
+        { id: "rises", text: "It rises, because the bob ends up lower than where it started." },
+        { id: "falls", text: "It falls by 20% too, in step with the frequency of the swing." },
       ],
       correctId: "falls",
       explanation:

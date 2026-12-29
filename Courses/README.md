@@ -180,8 +180,8 @@ Each part has one job. If two parts do the same job, remove one.
 | Part | Its job |
 |---|---|
 | **Lecture notes** (PDF) | The full argument: motivation, derivations and worked examples |
-| **Demo** | Show one idea in class, in three to five guided steps, ending in one concept check |
-| **Workbench** | Let a student predict first, then test the prediction, then record what happened |
+| **Demo** | Show one idea in class, in three to five guided steps, ending in one concept check. It starts paused |
+| **Workbench** | Let a student predict first, then test the prediction, then read the explanation, then record what happened |
 | **Practice questions** | One page per unit: all practice and exercises, from drills to exam questions |
 
 ## 2. Where each question lives
@@ -226,7 +226,8 @@ Every question must:
    wrong result.
 6. **Say when it holds.** If a formula is approximate, state the range.
 7. **Round correctly,** and to the figures given in the question.
-8. **Give tall formulas their own line.** Within a sentence, write $a/b$: stacked fractions collide with the line above.
+8. **An attempt comes first.** The page asks for "Your answer, or your first step" and opens the answer after it, or through "I'm stuck, show me". What a student writes stays in their browser, kept by the question's title: another reason not to rename one.
+9. **Give tall formulas their own line.** Within a sentence, write $a/b$: stacked fractions collide with the line above.
 
 ## 5. Exam practice
 

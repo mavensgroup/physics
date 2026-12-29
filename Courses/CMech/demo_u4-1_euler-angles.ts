@@ -369,16 +369,16 @@ export default defineLab<EulerParams, EulerState>({
       setupPatch: { convention: "zxz", alphaDeg: 40, betaDeg: 0, gammaDeg: 25, autoSpin: "off" },
       choices: [
         {
-          id: "zero-vs-ninety",
-          text: "At θ = 0° (or 180°) for Proper Euler Z–X'–Z'', and at Pitch β = ±90° for Tait–Bryan Z–Y'–X''.",
+          id: "ninety-both",
+          text: "At 90° for both of them, because the middle turn is then a quarter turn.",
         },
         {
-          id: "ninety-both",
-          text: "At 90° for every Euler sequence, regardless of whether the 1st and 3rd axes repeat.",
+          id: "zero-vs-ninety",
+          text: "At θ = 0° or 180° for proper Euler angles, and at pitch ±90° for Tait–Bryan.",
         },
         {
           id: "never-zxz",
-          text: "Only Tait–Bryan angles suffer gimbal lock; Proper Euler Z–X'–Z'' is nonsingular everywhere.",
+          text: "At pitch ±90° for Tait–Bryan, and at no angle at all for proper Euler.",
         },
       ],
       correctId: "zero-vs-ninety",

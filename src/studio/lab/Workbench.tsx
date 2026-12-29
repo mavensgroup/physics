@@ -23,6 +23,7 @@ export function Workbench({
   onLecture,
   onRecord,
   nextTab,
+  prediction,
 }: {
   lab: AnyMechanicsLab;
   params: ParamRecord;
@@ -33,11 +34,25 @@ export function Workbench({
   onLecture: (on: boolean) => void;
   onRecord: (entry: Omit<LogEntry, "at">) => void;
   nextTab?: NextTab;
+  /** The line that leads back to the prediction: one still to make, or one being tested. */
+  prediction?: { href: string; waiting: boolean; onOpen: () => void; onSkip: () => void };
 }) {
   const steps = lab.steps ?? [];
   const activeStep = steps[stepIndex];
   const [lens, setLens] = useState(activeStep?.lens ?? lab.lenses?.[0]?.id ?? "default");
-  const sim = useSimulation(lab, params, lens, !activeStep?.pauseOnEnter && !prefersStill());
+  // A demo starts still, so that the class can say what will happen. A simulation waits for its prediction
+  const runsOnEnter = (index: number) => index !== 0 && !steps[index]?.pauseOnEnter && !prefersStill();
+  const testing = prediction?.waiting === false;
+  const sim = useSimulation(
+    lab,
+    params,
+    lens,
+    testing ? !prefersStill() : activeStep ? runsOnEnter(stepIndex) : !prediction?.waiting && !prefersStill(),
+  );
+  const skip = () => {
+    prediction?.onSkip();
+    sim.setRunning(!prefersStill());
+  };
 
   const change = (patch: Partial<ParamRecord>, restart: boolean) => {
     const next = { ...params, ...patch } as ParamRecord;
@@ -51,7 +66,7 @@ export function Workbench({
     onStepIndex(index);
     if (target.lens) setLens(target.lens);
     change(target.patch, true);
-    sim.setRunning(!target.pauseOnEnter && !prefersStill());
+    sim.setRunning(runsOnEnter(index));
   };
 
   // Left and right arrows change the step, so a presenter remote works in class
@@ -83,6 +98,18 @@ export function Workbench({
   }, [onRecord, params, sim.meters]);
 
   return (
+    <>
+      {prediction && !lecture && (
+        <div className="prediction-line" role="note">
+          <p>
+            {prediction.waiting ? "What do you expect to see? " : "Does it do what you expected? "}
+            <a className="link" href={prediction.href} onClick={prediction.onOpen}>
+              {prediction.waiting ? "Predict first" : "Back to your prediction"}
+            </a>
+          </p>
+          {prediction.waiting && <Button variant="text" onClick={skip}>Skip</Button>}
+        </div>
+      )}
     <div className="workbench">
       {activeStep && (
         <GuidePanel
@@ -100,7 +127,10 @@ export function Workbench({
             <Button
               variant="filled"
               icon={sim.running ? "pause" : "play"}
-              onClick={() => sim.setRunning(!sim.running)}
+              onClick={() => {
+                if (prediction?.waiting) prediction.onSkip();
+                sim.setRunning(!sim.running);
+              }}
             >
               {sim.running ? "Pause" : "Run"}
             </Button>
@@ -126,7 +156,11 @@ export function Workbench({
             <IconButton
               icon={lecture ? "collapse" : "expand"}
               label={lecture ? "Leave lecture view" : "Lecture view"}
-              onClick={() => onLecture(!lecture)}
+              onClick={() => {
+                // In class, the simulation never waits
+                if (!lecture && prediction?.waiting) skip();
+                onLecture(!lecture);
+              }}
             />
           </div>
         </div>
@@ -152,5 +186,6 @@ export function Workbench({
 
       <ControlPanel lab={lab} params={params} onChange={change} />
     </div>
+    </>
   );
 }
