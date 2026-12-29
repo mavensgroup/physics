@@ -10,7 +10,9 @@
     "check:arch": "node --test scripts/*.test.mjs && node scripts/verify-architecture.mjs",
     "check": "npm run check:arch && npm run typecheck",
     "build": "npm run check && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "new-course": "node scripts/new-course.mjs",
+    "latex-setup": "node scripts/new-course.mjs --latex-setup"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

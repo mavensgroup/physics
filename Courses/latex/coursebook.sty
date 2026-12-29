@@ -1,0 +1,306 @@
+%% coursebook.sty: the look of every course book in this folder.
+%% Page, fonts, colours, boxes, headings, flowcharts and program listings. No teaching text, and no macro of a single subject.
+%%
+%%   \documentclass[10pt]{scrbook}
+%%   \usepackage{coursebook}                 a book without programs
+%%   \usepackage[code=fortran]{coursebook}   \mnt{...} and listings in this language; needs -shell-escape
+%%   \title{...} \author{...} \affil{...}
+%%
+%% Change the look only here. `npm run check` stops if a book does not use this file.
+%% How LaTeX finds it: `npm run latex-setup`, once on each computer.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{coursebook}[2026/12/29 The look of the course books]
+\DeclareKeys[coursebook]{code.store = \coursebook@code}
+\ProcessKeyOptions[coursebook]
+% LTeX: language=en-GB
+\usepackage[a4paper, total={6.5in, 9.5in}]{geometry}
+% [MERGED] added: appendix, smartdiagram  (present in mmp.tex, absent here)
+\usepackage{graphicx, epstopdf, amsmath, amssymb, amsfonts, color, array, authblk, verbatim, url, subcaption, booktabs,
+	multirow, fontawesome5,xfrac,physics,marginnote, multirow, physics,authblk, wrapfig, blindtext, appendix,
+	nicematrix,listings, bytefield, fancyhdr,xfrac,nicefrac,blindtext,amsthm,mathrsfs, mathtools, textcomp,float,
+	smartdiagram}
+\PassOptionsToPackage{hyphens}{url}
+\newcommand{\etal}{\textit{et al.}}
+\newcommand{\figref}[1]{Figure(\ref{#1})}
+\newcommand{\eqnref}[1]{Eqn\eqref{#1}}
+\usepackage[export]{adjustbox}
+\renewcommand*{\marginfont}{\color{mplc2}\sffamily\footnotesize}
+\renewcommand\emph[1]{{\color{mplc2}{\sffamily\textit{#1}}}}
+% [MERGED] trailing slash added (the old {{fig}} form is unreliable); second path
+% lets MMP chapters that point at Figure/ be dropped in without editing.
+\graphicspath{{figures/}{fig/}{Figure/}}
+\theoremstyle{definition}
+\newtheorem{exmp}{Example}[section]
+\newtheorem{theorem}{Theorem}% NOTE: overwritten below by the tcolorbox `theorem'.
+% It is kept only so that the `theorem' counter exists; see the theorem block near
+% the end of the preamble.
+% ===========================================================================
+%  Google Material Design 3 (M3) Tonal Colour System (Light Surface Scheme)
+%  Note: mplc0 keeps the book's original chapter/section/heading blue (#1f77b4).
+%  Each M3 box role pairs four coordinated tonal tokens:
+%    Tone 40  (m3*Core / mplc*) -- accessible outline/accent stroke & TikZ curves
+%    Tone 90  (m3*Cont)         -- tonal header container
+%    Tone 96  (m3*Surf)         -- low-emphasis card surface container
+%    Tone 30  (m3*On)           -- rich dark-hue header ink (WCAG AAA on Tone 90)
+% ===========================================================================
+\definecolor{srm}{HTML}{034da1}
+\definecolor{cof}{RGB}{219,144,71}
+\definecolor{pur}{RGB}{186,146,162}
+\definecolor{greeo}{RGB}{91,173,69}
+\definecolor{greet}{RGB}{52,111,72}
+
+% Core palette (mplc0 preserved for chapters/sections; remaining accents M3 Tone 40)
+\definecolor{mplc0}{HTML}{1f77b4} % Original chapter/section/heading blue (preserved)
+\definecolor{mplc1}{HTML}{B06000} % M3 Amber-Ochre 40 (high contrast on light bg)
+\definecolor{mplc2}{HTML}{146C2E} % M3 Forest Green 40
+\definecolor{mplc3}{HTML}{B3261E} % M3 Error/Crimson Red 40
+\definecolor{mplc4}{HTML}{6750A4} % M3 Tertiary Violet 40
+\definecolor{mplc5}{HTML}{795548} % M3 Warm Umber 40
+\definecolor{mplc6}{HTML}{8E4585} % M3 Plum Rose 40
+\definecolor{mplc7}{HTML}{5F6368} % M3 Neutral Variant Slate 40
+\definecolor{mplc8}{HTML}{827717} % M3 Olive Gold 40
+\definecolor{mplc9}{HTML}{006A6A} % M3 Teal 40
+\definecolor{m3blueCore}{HTML}{0B57D0} % M3 Primary Sapphire Blue 40 (for M3 blue boxes)
+
+% M3 Container (Tone 90), Surface (Tone 96), and On-Container Header Ink (Tone 30)
+\definecolor{m3blueCont}{HTML}{D3E3FD}   \definecolor{m3blueSurf}{HTML}{F4F8FE}   \definecolor{m3blueOn}{HTML}{0842A0}
+\definecolor{m3amberCont}{HTML}{FFDFC2}  \definecolor{m3amberSurf}{HTML}{FFF8F3}  \definecolor{m3amberOn}{HTML}{7F4000}
+\definecolor{m3greenCont}{HTML}{C4EED0}  \definecolor{m3greenSurf}{HTML}{F2FBF5}  \definecolor{m3greenOn}{HTML}{0F5223}
+\definecolor{m3redCont}{HTML}{F9DEDC}    \definecolor{m3redSurf}{HTML}{FDF5F4}    \definecolor{m3redOn}{HTML}{8C1D18}
+\definecolor{m3violetCont}{HTML}{EADDFF} \definecolor{m3violetSurf}{HTML}{F9F5FF} \definecolor{m3violetOn}{HTML}{4F378B}
+\definecolor{m3tealCont}{HTML}{CCE8E7}   \definecolor{m3tealSurf}{HTML}{F2FAFA}   \definecolor{m3tealOn}{HTML}{005050}
+
+\definecolor{Astral}{HTML}{1F77B4}
+\definecolor{BG80}{HTML}{37474F}
+\definecolor{Green}{HTML}{146C2E}
+\definecolor{Red}{HTML}{B3261E}
+\usepackage[colorlinks=true, linkcolor=mplc0, urlcolor=mplc3, filecolor=mplc0, citecolor=mplc2,
+	pdfstartview=FitV, pdfpagemode={},
+	bookmarksopen=true, breaklinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref} % must precede the boxes below
+\renewcommand{\arraystretch}{1.4}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage[customcolors,shade]{hf-tikz}
+% [MERGED] arrows.meta added -- REQUIRED for >=Stealth and ->Stealth, which the
+% MMP chapters use in almost every tikzpicture.
+\usetikzlibrary{arrows,shadows,petri,shapes,positioning,arrows,trees, arrows.meta}
+\usetikzlibrary{decorations.pathmorphing,decorations.markings, patterns,angles,quotes}
+\usetikzlibrary{shadows.blur}
+\usetikzlibrary{shapes.arrows, shapes.geometric, shapes.misc}
+\tikzset{%
+	arrow_p2/.style={dashed,draw=mplc3, postaction={decorate},
+			decoration={markings,mark=at position.5 with {\arrow[mplc3]{triangle 45}}}},
+	arrow_p1/.style={thick,draw=mplc1, postaction={decorate},
+			decoration={markings,mark=at position.5 with {\arrow[mplc1]{triangle 45}}}},
+	startstop/.style={ rectangle, rounded corners, minimum width=.3cm, minimum height=.1cm,text
+			centered, fill=red!30 },
+	io/.style={trapezium, trapezium left angle=70, trapezium right angle=110, minimum width=.3cm,
+			minimum height=.1cm, text centered, fill=mplc0!30},
+	arrow/.style={thick,->,>=stealth, draw=mplc0},
+	decision/.style= {diamond, fill=mplc3!70, text badly centered, node distance=2.5em, inner sep=1pt, rounded corners=2pt,
+			text=white,font=\scriptsize},
+	cloud/.style={rectangle,fill=red!20, node distance=3em, minimum height=2em, rounded
+			corners=5pt},
+	block/.style={rectangle,  fill=mplc6!70!black, text=white, text centered, rounded corners=2pt,font=\scriptsize},
+	arw/.style={-latex,draw=mplc8!80!black},
+	trap/.style={trapezium, trapezium right angle=60, trapezium left
+			angle=120,   node distance=3.5em, fill=mplc2!30, text width=5em, text centered, rounded
+			corners=0pt, minimum height=0em},
+	spring/.style={line width=0.8,blue!7!black!80,thick,decorate,decoration={aspect=0.3, segment length=1mm,
+					amplitude=2mm,coil}}
+}
+\renewcommand{\intertext}[1]{%
+	\noalign{%
+		\vskip\belowdisplayshortskip
+		\vtop{\hsize=\linewidth#1\par
+			\expandafter}%
+		\expandafter\prevdepth\the\prevdepth
+	}%
+}
+\tcbuselibrary{xparse,skins,breakable}
+
+% ===========================================================================
+%  Unified Material 3 TColorBox System (all environments via \DeclareTColorBox)
+%  Arguments to m3box: {#1 = Tone40 accent}{#2 = Tone90 header}{#3 = Tone96 body}{#4 = Tone10 title ink}
+% ===========================================================================
+\tcbset{
+	m3box/.style n args={4}{
+			enhanced,
+			breakable,
+			arc=2.2mm,
+			outer arc=2.2mm,
+			boxrule=0.55pt,
+			colframe=#1!42!white,
+			titlerule=0.45pt,
+			titlerule style={#1!32!white},
+			colback=#3,
+			colbacktitle=#2,
+			coltitle=#4,
+			fonttitle=\sffamily\bfseries\small,
+			toptitle=2.0mm,
+			bottomtitle=1.8mm,
+			left=3.5mm,
+			right=3.5mm,
+			top=2.4mm,
+			bottom=2.4mm,
+		},
+	base/.style={m3box={m3blueCore}{m3blueCont}{m3blueSurf}{m3blueOn}, title={#1}},
+}
+
+\DeclareTColorBox[auto counter, number within=chapter, crefname={theorem}{theorems}, Crefname={Theorem}{Theorems}]{theorem}{ o O{} t\label g }{%
+	m3box={mplc9}{m3tealCont}{m3tealSurf}{m3tealOn},
+	IfValueTF={#1}{title={Theorem~\thetcbcounter:\ #1}}{title={Theorem~\thetcbcounter}},
+	IfBooleanTF={#3}{label=#4}{},#2}
+
+\DeclareTColorBox[auto counter, number within=chapter, crefname={example}{examples}, Crefname={Example}{Examples}]{exemple}{ o O{} t\label g }{%
+	m3box={mplc1}{m3amberCont}{m3amberSurf}{m3amberOn},
+	IfValueTF={#1}{title={Example~\thetcbcounter:\ #1}}{title={Example~\thetcbcounter}},
+	IfBooleanTF={#3}{label=#4}{},#2}
+% Alias `example' to `exemple' so both share one chapter-scoped counter:
+\let\example\exemple
+\let\endexample\endexemple
+
+\DeclareTColorBox{intuition}{ O{} m }{%
+	m3box={m3blueCore}{m3blueCont}{m3blueSurf}{m3blueOn}, title={#2}, #1}
+
+\DeclareTColorBox{whycare}{ O{} m }{%
+	m3box={mplc2}{m3greenCont}{m3greenSurf}{m3greenOn}, title={#2}, #1}
+
+\DeclareTColorBox{physapp}{ O{} m }{%
+	m3box={mplc3}{m3redCont}{m3redSurf}{m3redOn}, title={#2}, #1}
+
+\DeclareTColorBox{advanced}{ O{} m }{%
+	m3box={mplc4}{m3violetCont}{m3violetSurf}{m3violetOn}, title={$\star$\ #2}, #1}
+
+\usepackage{ifthen}
+\newboolean{firstanswerofthechapter}
+\usepackage{chngcntr}
+\usepackage{stackengine}
+\usepackage[lastexercise,answerdelayed]{exercise}
+\counterwithin{Exercise}{chapter}
+\counterwithin{Answer}{chapter}
+% \renewcounter{Exercise}[chapter]
+\renewcommand{\QuestionNB}{\bfseries\arabic{Question}.\ }
+\renewcommand{\ExerciseName}{Exercise}
+\renewcommand{\ExerciseHeader}{\noindent\def\stackalignment{l}% code from https://tex.stackexchange.com/a/195118/101651
+	\stackunder[0pt]{\colorbox{mplc3}{\textcolor{white}{\textbf{\large\ExerciseHeaderNB\;\large\ExerciseName}}}}{\textcolor{mplc3!40}{\rule{\linewidth}{2pt}}}\vspace{-1em}}
+\renewcommand{\AnswerName}{Exercises}
+\renewcommand\AtBeginAnswer{\sffamily\footnotesize}
+\renewcommand\AtBeginExercise{\sffamily\footnotesize}
+\renewcommand{\AnswerHeader}{\ifthenelse{\boolean{firstanswerofthechapter}}%
+	{\bigskip\noindent\textcolor{mplc3}{\textbf{Chapter \thechapter}}\newline\newline%
+		\noindent\bfseries\emph{\textcolor{mplc3}{\AnswerName\ \ExerciseHeaderNB, page %
+				\pageref{\AnswerRef}}}\smallskip}
+	{\noindent\bfseries\emph{\textcolor{mplc3}{\AnswerName\ \ExerciseHeaderNB, page \pageref{\AnswerRef}}}\smallskip}
+}
+\newcommand{\alignedintertext}[1]{%
+	\noalign{%
+		\vskip\belowdisplayshortskip
+		\vtop{\hsize=\linewidth#1\par
+			\expandafter}%
+		\expandafter\prevdepth\the\prevdepth
+	}%
+}
+
+% ===========================================================================
+% [MERGED FROM mmp.tex]  Theorem-like environments
+% ---------------------------------------------------------------------------
+% NOTE ON NUMBERING: mmp.tex writes \newtheorem{corollary}[theorem]{Corollary},
+% i.e. it shares the amsthm `theorem' counter. But `theorem' above is a tcolorbox
+% driven by its own [auto counter], so the amsthm counter is never stepped -- a
+% second corollary would still print "Corollary 1". Independent chapter-scoped
+% counters are used here instead. Cauchy--Schwarz therefore prints as
+% "Theorem 1" and its consequence as "Corollary 1.1"; they no longer share a
+% number, which is the honest behaviour given the two counters.
+% ===========================================================================
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}[chapter]
+\newtheorem{proposition}{Proposition}[chapter]
+\newtheorem{corollary}{Corollary}[chapter]
+\theoremstyle{definition}
+\newcounter{appendix}[chapter]
+
+% [MERGED FROM mmp.tex] inner product; \norm, \abs, \ket, \braket come from `physics'
+\newcommand{\inner}[2]{\left\langle #1,\, #2 \right\rangle}
+
+\providecommand{\enrich}{\textcolor{mplc1}{\small\textbf{$\star$\;Enrichment (skip on first reading).}}\ }
+
+\setlength{\QuestionIndent}{16pt}
+% \date{~}
+
+\newcommand{\cwarn}[1]{{\color{mplc3}{#1}}}
+\newcommand{\chl}[1]{{\color{mplc2}{#1}}}
+\addtokomafont{title}{\color{mplc0}}
+\addtokomafont{subtitle}{\color{mplc0}}
+\addtokomafont{author}{\color{mplc0}}
+\addtokomafont{date}{\color{mplc0}}
+\addtokomafont{part}{\color{mplc0}}
+\addtokomafont{chapter}{\color{mplc0}}
+\addtokomafont{section}{\color{mplc0}}
+\addtokomafont{subsection}{\color{mplc0}}
+\setkomafont{partnumber}{\Huge}
+% \titleformat*{\section}{\normalsize\bfseries}
+% \titleformat*{\subsection}{\normalsize\bfseries}
+% \titleformat*{\subsubsection}{\normalsize\bfseries}
+% \definecolor{mybluei}{RGB}{28,138,207}
+% \definecolor{myblueii}{RGB}{131,197,231}
+\addtokomafont{disposition}{\usefont{T1}{qhv}{b}{n}\selectfont\color{mplc0}}
+\addtokomafont{chapter}{\selectfont}
+\newkomafont{chapternumber}{\fontsize{50}{50}\selectfont\color{white}}
+\newkomafont{chaptername}{\itshape\rmfamily\small\color{white}}
+\addtokomafont{chapterentry}{\normalcolor}% entrys in tableofcontents not blue
+\KOMAoptions{numbers=noenddot}% "1.1" in every book, with or without parts, as on the web
+\renewcommand\chapterformat{%
+	\raisebox{-6pt}{\colorbox{mplc0}{%
+			\parbox[b][60pt]{\ifnum\value{chapter}>9 70pt\else 45pt\fi}{\centering%
+				{\usekomafont{chaptername}{\chapapp}}%
+				\vfill{\usekomafont{chapternumber}{\thechapter\autodot}}%
+				\vspace{6pt}%
+			}}}
+	\enskip
+}
+\usepackage{tikz-3dplot}
+\usepackage{makeidx}
+
+% Flowcharts: tonal shapes with thin outlines, grey arrows, answers in pills. These replace the older styles of the same names above.
+% Every chart is \begin{tikzpicture}[flowchart]. A chart in a coloured box needs no card behind it.
+\definecolor{flowLine}{HTML}{747775}
+\definecolor{flowPill}{HTML}{E4E8ED}
+\definecolor{flowStop}{HTML}{303134}
+\tikzset{%
+	flowchart/.style={>=Stealth, font=\sffamily\scriptsize, y=1.2cm},
+	flow shape/.style={shape=rectangle, draw, line width=.5pt, align=center, inner xsep=6pt, inner ysep=3.5pt, minimum height=5.6mm},
+	startstop/.style={flow shape, draw=flowStop, fill=flowStop, text=white, rounded corners=2.7mm, inner xsep=8pt},
+	io/.style={flow shape, trapezium, trapezium left angle=72, trapezium right angle=108, trapezium stretches body,
+			inner xsep=4pt, rounded corners=2pt, draw=m3blueCore!55, fill=m3blueCont, text=black!85},
+	proc/.style={flow shape, rounded corners=4pt, draw=mplc2!60, fill=m3greenCont, text=black!85},
+	job/.style={flow shape, double, double distance=1pt, rounded corners=3pt, draw=mplc4!75, fill=m3violetCont, text=black!85},
+	decision/.style={flow shape, diamond, aspect=2, inner xsep=0pt, inner ysep=1.5pt, rounded corners=2pt, draw=mplc1!65,
+			fill=m3amberCont, text=black!85},
+	arrow/.style={draw=flowLine, line width=.8pt, rounded corners=5pt, -{Latex[length=5pt, width=4.4pt]}},
+	answer/.style={anchor=center, font=\sffamily\fontsize{6.3}{7}\selectfont, text=black!75, fill=flowPill, sharp corners, rounded corners=4pt,
+			minimum height=8.4pt, inner xsep=3.6pt, inner ysep=1.2pt}
+}
+
+\AddToHook{begindocument}{\hypersetup{pdftitle={\@title}}}
+
+% ---- Books with programs: [code=<language>] ----
+\ifx\coursebook@code\@empty\else
+\usepackage{bm}
+\usepackage[inline]{enumitem}
+\usepackage[algochapter]{algorithm2e}
+\usepackage[newfloat]{minted}
+\renewcommand{\listingname}{Code}
+\crefname{listing}{Code}{Codes}
+\Crefname{listing}{Code}{Codes}
+\crefname{sublisting}{Code}{Codes}
+\Crefname{sublisting}{Code}{Codes}
+\setmintedinline{style=colorful,fontsize=\normalfont}
+\setminted{style=colorful,fontsize=\scriptsize}
+\newcommand{\mnt}[1]{\mintinline[breaklines]{\coursebook@code}{#1}}
+\AddToHook{begindocument/before}{\removefromtoclist[float]{lol}}
+\fi
+\endinput

@@ -4,6 +4,7 @@ Read these before changing anything:
 
 - **[Courses/README.md](Courses/README.md)**: how the folders work, and the design principles for every course.
 - **[Courses/DEMO_GUIDE.md](Courses/DEMO_GUIDE.md)**: how to build a demo or workbench.
+- **[Courses/NEW_COURSE.md](Courses/NEW_COURSE.md)**: how to start a course and its book.
 
 The rules that matter most:
 
@@ -13,4 +14,6 @@ The rules that matter most:
 3. Never edit `Courses/*/web/`. `npm run check` makes it from the notes.
 4. Never change an `id`. Web addresses and students' saved work depend on it.
 5. `npm run check` does not check physics. Compare with exact results yourself, and say honestly what you did not check.
-6. Pushing to `main` publishes the site at once.
+6. The look of every book is in `Courses/latex/coursebook.sty`. Never copy a preamble or change the look in one book. Start
+   a course with `npm run new-course`.
+7. Pushing to `main` publishes the site at once.

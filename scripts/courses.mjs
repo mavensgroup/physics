@@ -18,7 +18,7 @@ export function checkCourse(folder, files, info) {
   const wrong = (file, message) => errors.push(`${folder}/${file}: ${message}`);
 
   if (!info) {
-    wrong("course.ts", "is missing. Copy one from another course and change the text");
+    wrong("course.ts", "is missing. Start a course with: npm run new-course");
     return { errors, warnings };
   }
   if (!/^[a-z0-9-]+$/.test(info.id ?? "")) wrong("course.ts", `id "${info.id}" may use only a-z, 0-9 and -`);
@@ -54,6 +54,7 @@ export function checkCourse(folder, files, info) {
   for (const n of info.notebooks?.chapters ?? []) {
     if (!(`colab/chapter-${n}.ipynb` in files)) wrong("course.ts", `lists a notebook for chapter ${n}, but colab/programs.mjs has no such chapter`);
   }
+  if (!("cover.ts" in files)) warnings.push(`${folder}: has no cover.ts yet, so its page has no opening figure`);
   const books = (info.references ?? []).map((r) => r.id);
   if (new Set(books).size !== books.length) wrong("course.ts", "two references have the same id");
   if (books.length === 0) warnings.push(`${folder}/course.ts: has no references yet. List the course's books, and give each unit its further study`);
@@ -73,7 +74,7 @@ export function checkCourse(folder, files, info) {
 export async function readCourses(root = ROOT) {
   const courses = [];
   for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
+    if (!entry.isDirectory() || entry.name.startsWith(".") || entry.name === "latex") continue; // latex/ is the look of the books
     const dir = join(root, entry.name);
     const files = Object.fromEntries(
       readdirSync(dir, { withFileTypes: true }).filter((f) => f.isFile()).map((f) => [f.name, statSync(join(dir, f.name)).size]),

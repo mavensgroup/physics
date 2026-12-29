@@ -11,7 +11,7 @@ const info = (extra = {}) => ({
   units: [{ id: "a", title: "A", chapter: 1 }, { id: "b", title: "B" }],
   ...extra,
 });
-const files = (...names) => Object.fromEntries(["course.ts", "notes.pdf", ...names].map((n) => [n, 10]));
+const files = (...names) => Object.fromEntries(["course.ts", "cover.ts", "notes.pdf", ...names].map((n) => [n, 10]));
 const errors = (f, i = info()) => checkCourse("Courses/C", f, i).errors.join("\n");
 
 test("accepts the naming scheme", () => {
@@ -72,4 +72,9 @@ test("copies a newly compiled PDF out of notes/, but never a half-written or old
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("reminds you of a missing opening figure", () => {
+  const { "cover.ts": _, ...without } = files();
+  assert.match(checkCourse("Courses/C", without, info()).warnings.join(), /no cover\.ts yet/);
 });

@@ -8,12 +8,20 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import katex from "katex";
 import { SYMBOLS, typography } from "./questions.mjs";
 import { closing, FILL, held, holdVerbatim } from "./verbatim.mjs";
 
 const run = promisify(execFile);
+
+/** The look of every book, and the macros that all of them share. */
+export const STYLE_FOLDER = fileURLToPath(new URL("../Courses/latex/", import.meta.url));
+export const STYLE_FILE = "coursebook.sty";
+
+/** True if a book takes its look from the shared style file. */
+export const usesSharedStyle = (main) => /^[^%\n]*\\usepackage(?:\[[^\]]*\])?\{coursebook\}/m.test(main);
 
 /** Fills the place of a comment: not a blank line, and not text either. */
 const GONE = "\u0001";
@@ -816,7 +824,12 @@ async function latex(cwd, args, what, result) {
   // minted runs Pygments to colour code
   const options = ["-shell-escape", "-interaction=nonstopmode", "-file-line-error", ...(result ? [] : ["-halt-on-error"])];
   try {
-    await run("pdflatex", [...options, ...args], { cwd, maxBuffer: 1 << 28, timeout: 180_000 });
+    await run("pdflatex", [...options, ...args], {
+      cwd,
+      maxBuffer: 1 << 28,
+      timeout: 180_000,
+      env: { ...process.env, TEXINPUTS: `${STYLE_FOLDER}:${process.env.TEXINPUTS ?? ""}` }, // so that it works without the texmf link
+    });
   } catch (e) {
     if (e.code === "ENOENT") throw new Error("pdflatex is needed to update the web notes, but it isn't installed");
     if (result && existsSync(join(cwd, result))) return;
@@ -838,11 +851,21 @@ export async function updateWebNotes({ name, dir, info }) {
   const notes = join(dir, "notes");
   for (const { file: pdf, web = [] } of info?.reading ?? []) {
     const mainFile = pdf.replace(/\.pdf$/, ".tex");
-    if (web.length === 0 || !existsSync(join(notes, mainFile))) continue;
+    if (!existsSync(join(notes, mainFile))) continue;
     const main = readFileSync(join(notes, mainFile), "utf8");
+    if (!usesSharedStyle(main)) {
+      throw new Error(`${name}/notes/${mainFile}: write \\usepackage{coursebook} in place of a preamble of its own, so that all courses look the same`);
+    }
+    if (/\[code=/.test(main) && existsSync(join(notes, pdf))) {
+      // In the first run of a book, minted leaves a placeholder where the code should be
+      const { stdout } = await run("pdftotext", [join(notes, pdf), "-"], { maxBuffer: 1 << 28 });
+      if (stdout.includes("<MINTED>")) throw new Error(`${name}/notes/${pdf}: some programs show only <MINTED>. Compile the book once more`);
+    }
+    if (web.length === 0) continue;
+    const style = readFileSync(join(STYLE_FOLDER, STYLE_FILE), "utf8");
     const preamble = main.slice(0, main.indexOf("\\begin{document}"));
     // Remade when the book, or this program, has changed
-    const hash = createHash("sha256").update(readFileSync(new URL(import.meta.url)));
+    const hash = createHash("sha256").update(readFileSync(new URL(import.meta.url))).update(style);
     for (const f of [mainFile, ...included(main)]) hash.update(f).update(readFileSync(join(notes, f)));
     const stamp = hash.digest("hex").slice(0, 16);
 
@@ -863,7 +886,7 @@ export async function updateWebNotes({ name, dir, info }) {
       for (const n of stale) {
         const { file, source, from, to } = locate(notes, main, n);
         const { chapter, drawings } = parseChapter(source, {
-          file: `${name}/notes/${file}`, chapter: n, from, to, macros: readMacros(preamble), labels, kinds,
+          file: `${name}/notes/${file}`, chapter: n, from, to, macros: { ...readMacros(style), ...readMacros(preamble) }, labels, kinds,
         });
         const art = join(work, `art-${n}`);
         cpSync(book, art, { recursive: true });

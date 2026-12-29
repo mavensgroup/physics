@@ -3,7 +3,7 @@
 Everything you write is here, one folder per course. This page has two parts: **how to** change things, and the
 **design principles** that every course follows. The principles are written for all courses, not only for the first one.
 
-- [How to](#how-to): [files](#files) · [everyday tasks](#everyday-tasks) · [writing questions](#writing-questions)
+- [How to](#how-to): [files](#files) · [everyday tasks](#everyday-tasks) · [a new course](#a-new-course) · [writing questions](#writing-questions)
 - [Design principles](#design-principles): [the parts of a course](#1-the-parts-of-a-course) ·
   [where each question lives](#2-where-each-question-lives) · [questions](#3-questions) · [answers](#4-answers) ·
   [exam practice](#5-exam-practice) · [demos and workbenches](#6-demos-and-workbenches) ·
@@ -18,6 +18,7 @@ The file names tell the site where things go.
 
 ```text
 Courses/
+├── latex/coursebook.sty          The look of every book. Not a course
 └── CMech/
     ├── course.ts                 Titles, summaries and the list of units
     ├── cmech.pdf                 The lecture notes
@@ -47,7 +48,8 @@ The words after the number (`_kepler-orbits`) are only for you.
 | Make a chapter a web page too | Add its number to `web: [1, 2, 3, 4, 5, 6]` in `course.ts`, then run `npm run check` |
 | Add a program to a Colab notebook | Add it to `colab/programs.mjs`, then run `npm run check` |
 | Change a card on the Lectures & Courses page | That page is the only list of courses, and it belongs to the group's website: `webpage/data/lectures.yaml` there |
-| Start a course | Make a new folder and copy a `course.ts` into it. Change its text and its `id`. Then add its card to the Lectures & Courses page |
+| Start a course | `npm run new-course -- MMP "Mathematical Physics"`. See [a new course](#a-new-course) |
+| Change the look of the books | Open `latex/coursebook.sty`. It changes every book |
 
 Then, in the `course-hub` folder:
 
@@ -61,6 +63,34 @@ git add -A && git commit -m "What changed" && git push     # publish
 a backup of it. Never run `git clean -x` here: it would delete your notes.
 
 **Never change an `id`** after students have started. It is part of the web address and of their saved work.
+
+## A new course
+
+```bash
+npm run new-course -- MMP "Mathematical Physics"             # a book without programs
+npm run new-course -- Python "Physics in Python" python      # a book with programs in this language
+```
+
+This makes `Courses/MMP/` with a `course.ts`, a book in `notes/` that compiles, and its first chapter. On the web and in
+print it looks like every other course from the first minute, because both looks live in one place:
+
+- **The web page** comes from the shared template in `src/studio/`. A course only fills in `course.ts`.
+- **The book** begins with `\usepackage{coursebook}`, or `\usepackage[code=fortran]{coursebook}` if it has programs. The
+  page, fonts, colours, boxes, headings and flowcharts are in `latex/coursebook.sty`. Under that line a book has only what
+  belongs to its subject, such as its macros and its bibliography.
+
+**Never copy a preamble from another book, and never change the look in one book only.** `npm run check` stops if a book
+does not use the shared file. After a change in `coursebook.sty`, compile every book and look at it.
+
+**[NEW_COURSE.md](NEW_COURSE.md) explains every step by hand,** from an empty folder to the published course, and what to do
+when something goes wrong.
+
+Still to do by hand: the opening figure in `cover.ts` (copy one from another course; the figure must come from real
+physics), and the card on the Lectures & Courses page.
+
+**On a new computer,** run `npm run latex-setup` once. It puts a link into your own `texmf` folder, so that LaTeX finds
+`coursebook.sty` from any folder and any editor. The file itself stays here, with its history. To send a book to somebody
+else, or to Overleaf, put a copy of `coursebook.sty` beside it.
 
 ## References and further study
 
@@ -255,7 +285,7 @@ publishing:
 
 - **Pages** are clean and quiet, in the manner of Apple's. **Buttons, sliders and menus** behave as in Material Design 3.
 - It is an academic site. Nothing is decoration.
-- **One template for all courses.** A new course needs content, never new design.
+- **One template for all courses,** on the web and in print. A new course needs content, never new design.
 - Colours and text sizes are set in one place, `src/styles/tokens.css`. Colours have fixed meanings in every figure.
 - Every page works on a phone, in light and dark, and has a way back up.
 - **Plain British English, short sentences.** Say what happens, not how impressive it is.
