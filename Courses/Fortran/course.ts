@@ -34,6 +34,15 @@ export default {
       caution: "a reference more than a first course. Read the notes first, then look things up here.",
     },
     {
+      id: "nr",
+      short: "Numerical Recipes",
+      authors: "W. H. Press, S. A. Teukolsky, W. T. Vetterling and B. P. Flannery",
+      title: "Numerical Recipes: The Art of Scientific Computing",
+      edition: "3rd edition, Cambridge University Press, 2007",
+      note: "The companion for the second part, on methods: what each one does, when it fails, and which to choose. This edition has its programs in C++; earlier ones are in Fortran 77 and Fortran 90.",
+      caution: "its programs are under copyright and may not simply be copied into your own. Learn the method there, then write it yourself or use a library such as LAPACK.",
+    },
+    {
       id: "higham",
       short: "Higham",
       authors: "N. J. Higham",
@@ -48,7 +57,7 @@ export default {
       authors: "R. Banerjee",
       title: "Monte Carlo Methods for Physicists",
       edition: "online lecture notes, MAVENs Group, 2026",
-      href: "https://mavens-group.github.io/lectures/2026-05-mc/",
+      href: "https://mavens-group.github.io/mc-notes/",
       note: "Further reading once you can program: random sampling, the Metropolis algorithm and the Ising model. Its examples are in Python.",
     },
     {
