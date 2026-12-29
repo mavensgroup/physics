@@ -284,7 +284,7 @@ export type Block =
   | { type: "parts" | "choices" | "steps"; items: ReadonlyArray<ReadonlyArray<Block>> };
 
 export interface Question {
-  kind: "conceptual" | "audit" | "lab" | "exam";
+  kind: "conceptual" | "audit" | "lab" | "try" | "exam";
   title: ReadonlyArray<Inline>;
   body: ReadonlyArray<Block>;
   answer: ReadonlyArray<Block>;

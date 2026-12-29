@@ -152,7 +152,7 @@ more chapters have been read, turn it into a tool that converts any course's not
 
 ```latex
 \begin{questions}{Test yourself}
-\begin{question}[audit]{A short title}      % conceptual, audit, lab or exam
+\begin{question}[audit]{A short title}      % conceptual, audit, lab, try or exam
 Text with $formulas$, \emph{emphasis} and
 \[ \text{displayed formulas}. \]
 \begin{steps}  \item What the AI wrote.  \end{steps}
@@ -198,13 +198,14 @@ This holds for every course, including ones not yet written.
 
 ## 3. Questions
 
-**Two sections per unit:** *Test yourself* (conceptual, then audit, then lab), then *Exam practice*.
+**Two sections per unit:** *Test yourself* (conceptual, then audit, then lab, then try), then *Exam practice*.
 
 | Kind | What it tests | What makes a good one |
 |---|---|---|
 | `conceptual` | Can they reason without a long calculation? | A limiting case, a classification, a sketch, or "what changes if ...?" |
 | `audit` | Can they judge a fluent wrong solution? | Numbered steps with the error in a definite place. The student finds the step, exposes it with a test, and repairs it |
 | `lab` | Can they trust their own simulation? | AI and Python allowed. Marked on checks: known limits, conserved quantities, smaller time steps |
+| `try` | Can they measure it, with a phone and things from home? | Work that no AI can do for them: raw numbers, a photo or a clip, an estimate of the error, and a comparison with theory. The effect is large enough for a phone to resolve |
 | `exam` | Can they do it quickly and exactly? | See [exam practice](#5-exam-practice) |
 
 Every question must:
@@ -224,10 +225,11 @@ Every question must:
 4. **For an audit, always three parts:** the wrong step, a *Test* that exposes it, the *Repair*.
 5. **For a lab, say what a correct program shows,** with a number to compare with. Name the trap that gives a convincing
    wrong result.
-6. **Say when it holds.** If a formula is approximate, state the range.
-7. **Round correctly,** and to the figures given in the question.
-8. **An attempt comes first.** The page asks for "Your answer, or your first step" and opens the answer after it, or through "I'm stuck, show me". What a student writes stays in their browser, kept by the question's title: another reason not to rename one.
-9. **Give tall formulas their own line.** Within a sentence, write $a/b$: stacked fractions collide with the line above.
+6. **For a "try it yourself", say what a good measurement shows, what usually spoils it, and how to tell.** Work out the expected values first, and the size of effect that a phone can resolve.
+7. **Say when it holds.** If a formula is approximate, state the range.
+8. **Round correctly,** and to the figures given in the question.
+9. **An attempt comes first.** The page asks for "Your answer, or your first step" and opens the answer after it, or through "I'm stuck, show me". What a student writes stays in their browser, kept by the question's title: another reason not to rename one.
+10. **Give tall formulas their own line.** Within a sentence, write $a/b$: stacked fractions collide with the line above.
 
 ## 5. Exam practice
 
@@ -296,7 +298,7 @@ publishing:
 
 - [ ] The unit is in `course.ts`, with its chapter and its further study
 - [ ] Ideas tested in past papers are listed, and compared with the notes
-- [ ] *Test yourself* has at least one conceptual, one audit and one lab question
+- [ ] *Test yourself* has at least one conceptual, one audit and one lab question, and a "try it yourself" where the topic allows
 - [ ] *Exam practice* has about five to ten original questions of mixed types
 - [ ] Every exercise left in the notes has earned its place; the rest are here
 - [ ] No question repeats one in the notes, and the notes point to the questions here

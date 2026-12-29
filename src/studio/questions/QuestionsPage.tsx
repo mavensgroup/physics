@@ -13,6 +13,7 @@ const KIND_LABEL: Record<Question["kind"], string | null> = {
   conceptual: "Conceptual",
   audit: "Audit this AI solution",
   lab: "Modelling lab",
+  try: "Try it yourself",
   exam: null, // its section heading already says so
 };
 

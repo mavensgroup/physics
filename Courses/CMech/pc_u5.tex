@@ -43,6 +43,66 @@ Galilean relativity says that no mechanical experiment can find an absolute velo
 Without the experiment, the conflict between Maxwell's equations and Galilean relativity would remain as a matter of principle, but there would be much weaker evidence that the ether frame cannot be found.
 \end{answer}
 \end{question}
+
+\begin{question}[audit]{Two ships at right angles}
+Two ships leave a space station. In the station's frame, ship A moves along $x$ at $0.60c$ and ship B moves along $y$ at $0.80c$. Asked for the speed of B as measured from A, an AI writes:
+\begin{steps}
+\item Go to the frame of A, which moves at $v = 0.60c$ along $x$. In the station's frame, B has $u_x = 0$ and $u_y = 0.80c$.
+\item Along $x$, the velocity addition formula gives $u'_x = \dfrac{0 - v}{1 - 0} = -0.60c$.
+\item The boost is along $x$, and lengths at right angles to it do not change: $y' = y$. So $u'_y = u_y = 0.80c$.
+\item The speed is $\sqrt{0.60^2 + 0.80^2}\,c = 1.00c$. This does not exceed $c$, so it is allowed.
+\end{steps}
+Pinpoint the invalid step, expose it, and repair the result.
+\begin{answer}
+Step 3. The length $y$ does not change, but the \emph{time} does, and a velocity needs both.
+
+\emph{Test:} step 4 says that a ship moves at exactly $c$, although every body with mass must stay below it. With $0.70c$ and $0.80c$ the same steps would give $1.06c$.
+
+\emph{Repair:} with $u_x = 0$, $\Delta t' = \gamma\Delta t$, so $u'_y = u_y/\gamma = 0.80 \times 0.80c = 0.64c$. The speed is $\sqrt{0.60^2 + 0.64^2}\,c = 0.88c$.
+
+\emph{Check:} the ships must agree on their relative speed, so its Lorentz factor must treat them alike. For velocities at right angles it is $\gamma_A\gamma_B = 1.25 \times 1.667 = 2.08$, which gives $0.88c$ again.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The train that marks itself}
+A train is 500~m long when at rest. It passes at $0.60c$ through a tunnel that is 400~m long when at rest. In the tunnel's frame, a lamp at each end of the tunnel flashes once, both at the same moment, and burns a mark on the part of the train that is beside it. An AI writes:
+\begin{steps}
+\item Here $\gamma = 1.25$. In the tunnel's frame the train is $500/1.25 = 400$~m long. The lamps flash when it exactly fills the tunnel, so the marks are at its two ends.
+\item In the train's frame the tunnel moves, and is $400/1.25 = 320$~m long.
+\item The lamps are at the two ends of the tunnel and flash at the same moment, so in the train's frame the marks are 320~m apart.
+\item But the marks are at the two ends of the train, which are 500~m apart in its own frame. So length contraction contradicts itself.
+\end{steps}
+Pinpoint the invalid step, expose it, and repair it with numbers.
+\begin{answer}
+Step 3. The flashes are at the same moment only in the \emph{tunnel's} frame.
+
+\emph{Test:} the interval $c^2\Delta t^2 - \Delta x^2$ between the flashes must be the same in both frames. In the tunnel's frame it is $-(400\units{m})^2$. Step 3 would make it $-(320\units{m})^2$.
+
+\emph{Repair:} in the train's frame the flash at the exit comes first, by
+\[ \gamma\,\frac{v\,\Delta x}{c^2} = 1.25 \times \frac{0.60 \times 400\units{m}}{3.0\times 10^8\units{m\,s^{-1}}} = 1.0\units{\mu s}. \]
+In this time the tunnel, 320~m long, moves $0.60c \times 1.0\units{\mu s} = 180$~m along the train. So the marks are $320 + 180 = 500$~m apart, at the two ends of the train. The interval is now $(300\units{m})^2 - (500\units{m})^2 = -(400\units{m})^2$, as it must be.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{What a photograph of a fast rod shows}
+\emph{AI and Python are allowed. What counts is your verification, not your code.}
+
+A rod of rest length 1 moves lengthwise at $v = 0.8$, in units with $c = 1$. It passes a small camera at a distance of 2 from its line of motion, and its middle is nearest to the camera at $t = 0$. A photograph taken at time $T$ is made of the light that \emph{arrives} at $T$. Light from the two ends left at different times. Compute the length of the rod in the photograph, as the distance between the two places on the line where its ends are seen, for $T$ from $-100$ to $100$.
+\begin{parts}
+\item For each end, find the time $t$ at which the light left, from $T - t = $ the distance between the camera and that end at time $t$. Check your solver by putting $t$ back, and by a second method.
+\item Plot the length in the photograph against $T$. Check it for $v = 0.01$, and for the rod far away before and after it passes.
+\item At which moment does the photograph show exactly the contracted length? Why then?
+\item Someone gets the contracted length, 0.6, for every $T$. What did they do?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Squaring gives a quadratic equation for $t$, with the earlier root as the right one, so root finding and the exact formula can be compared. They should agree to rounding error.
+\item The length falls steadily: 2.99 at $T = -10$, 1.67 at $T = 0$, 0.348 at $T = 10$. For $v = 0.01$ it stays within about 1\% of 1. Far away, light from the far end needs longer. The length then tends to $\sqrt{(1+v)/(1-v)} = 3$ as the rod comes, and to $\sqrt{(1-v)/(1+v)} = 1/3$ as it goes. At $T = -100$ and $T = 100$ your program should give 2.9999 and 0.3335.
+\item At $T = \sqrt{2^2 + 0.3^2} = 2.02$. This light left at $t = 0$, when both ends were equally far from the camera. Both rays took the same time, so this one photograph shows both ends at the same moment, and that is what \emph{measuring} a length means.
+\item They took both ends at the same time $t$, not at the same arrival time $T$. The answer looks right, because it is the famous $L_0/\gamma$. But that is what is \emph{measured}, not what is \emph{seen}: a rod that comes towards you is seen longer than it is at rest.
+\end{parts}
+\end{answer}
+\end{question}
 \end{questions}
 
 \begin{questions}{Exam practice: the road to relativity}

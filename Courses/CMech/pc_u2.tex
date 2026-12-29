@@ -148,6 +148,31 @@ Simulate two gravitating bodies in a plane, with $m_1 = 1$ and $m_2 = 3$, \emph{
 \end{parts}
 \end{answer}
 \end{question}
+
+\begin{question}[try]{A solid cylinder races a tube}
+Find a solid cylinder, such as a candle or a wooden rod, and a thin empty tube, such as a piece of plastic or metal pipe. Make a ramp about 1~m long from a board, with one end about 17~cm higher (an angle of $10^\circ$). Release both from rest at the same line, by lifting a ruler that holds them back, and film the race from the side.
+\begin{parts}
+\item Before you start, use the Lagrangian to predict the ratio of the two times when both roll without slipping. Their masses and radii are different. Does it matter?
+\item Measure the inner and outer radius of your tube, $r_i$ and $r_o$, and correct the prediction for the thickness of its wall.
+\item Time at least five races from the video. Give every time, one frame that shows both on the ramp, and an estimate of the error of the ratio.
+\item Compare with the prediction. If they disagree by more than your error, find out why.
+\end{parts}
+\begin{answer}
+\textbf{Theory:} with $I = kmr^2$ the kinetic energy is $\tfrac{1}{2}(1+k)m\dot{x}^2$, so $\ddot{x} = g\sin\alpha/(1+k)$ and the time goes as $\sqrt{1+k}$. Mass and radius drop out. A solid cylinder has $k = \tfrac{1}{2}$ and a thin tube $k = 1$, so the tube takes $\sqrt{4/3} \approx 1.15$ times as long. A real tube has $k = \tfrac{1}{2}(1 + r_i^2/r_o^2)$: with $r_i = 0.9\,r_o$ the ratio is 1.13.
+
+\textbf{A good measurement} on this ramp shows about 1.33~s and 1.53~s. The gap of 0.2~s is six frames at 30 frames a second. One frame of error in each time makes the ratio uncertain by about 0.04 in one race, and by about 0.02 after five. Slow motion does much better.
+
+\textbf{What usually spoils it:}
+\begin{parts}
+\item \emph{A cardboard tube.} It is so light that air slows it. A kitchen-roll tube of 10~g needs about 1.6~s, and the ratio looks like 1.2.
+\item \emph{A bottle of water} is not a solid cylinder. The water hardly turns, so it takes only $\sqrt{2/3} \approx 0.82$ of the solid cylinder's time, and wins.
+\item \emph{Slipping,} on a steep or smooth ramp. The tube slips first, when $\tan\alpha > 2\mu$; the solid cylinder when $\tan\alpha > 3\mu$.
+\item \emph{A push,} or a late release of one of them.
+\end{parts}
+
+\textbf{How to tell:} draw a line on the end of each and count its turns in the video. Rolling means one turn for every $2\pi r_o$. Then repeat the race over half the length. The true ratio stays the same, but the effect of the air becomes smaller. Making the ramp steeper does not test for air: the drag and the pull along the slope grow together.
+\end{answer}
+\end{question}
 \end{questions}
 
 \begin{questions}{Exam practice}

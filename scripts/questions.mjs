@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import katex from "katex";
 
 const macros = JSON.parse(readFileSync(new URL("../src/studio/mathMacros.json", import.meta.url), "utf8"));
-const KINDS = ["conceptual", "audit", "lab", "exam"];
+const KINDS = ["conceptual", "audit", "lab", "try", "exam"];
 const LISTS = ["parts", "choices", "steps"];
 export const SYMBOLS = { "\\,": "\u2009", "\\%": "%", "\\&": "&", "\\$": "$", "\\_": "_", "\\#": "#", "\\ ": " ", "\\'": "\u2019" };
 

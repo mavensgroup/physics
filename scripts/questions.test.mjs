@@ -29,6 +29,12 @@ test("rejects mistakes, naming the line", () => {
   assert.throws(() => parseQuestions(wrap("Hi").replace("[audit]", "[quiz]")), /"quiz" is not one of/);
 });
 
+test("knows every kind of question", () => {
+  for (const kind of ["conceptual", "audit", "lab", "try", "exam"]) {
+    assert.equal(parseQuestions(wrap("Hi").replace("[audit]", `[${kind}]`)).sections[0].questions[0].kind, kind);
+  }
+});
+
 test("keeps code as typed", () => {
   const q = only("Run \\mnt{a%b} with \\texttt{--fast}:\n\\begin{minted}{fortran}\n  x = 1  ! {$\n\\end{minted}");
   assert.deepEqual(q.body.map((b) => b.type), ["paragraph", "code"]);
