@@ -12,8 +12,8 @@ export default {
   reading: [
     {
       file: "cmech.pdf",
-      title: "Classical Mechanics Lecture Notes",
-      subtitle: "Chapters 1–6 with worked examples, exercises, and answers at the back.",
+      title: "Lecture Notes",
+      subtitle: "To print, or to read offline",
       web: [1, 2, 3, 4, 5, 6], // chapters that are web pages too
     },
   ],

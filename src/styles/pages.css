@@ -47,7 +47,8 @@
 .pdf-card + .pdf-card { margin-top: var(--s2); }
 .pdf-card small { color: var(--ink-muted); }
 .read-card > span, .pdf-card > span:not(.row-end) { flex: 1; }
-.read-card > .icon:first-child, .pdf-card > .icon { width: 1.5rem; height: 1.5rem; }
+.read-card > .icon:first-child { width: 1.5rem; height: 1.5rem; }
+.pdf-card > .icon { width: 2.25rem; height: 2.25rem; color: var(--ink-soft); }
 .read-card strong, .pdf-card strong { font-weight: var(--medium); }
 .read-card small, .pdf-card small { display: block; font-size: var(--text-label); }
 

@@ -577,7 +577,7 @@ plt.xlabel("T (K)"); plt.ylabel("magnetisation m")`,
         {
           name: "trusting",
           title: "Reading, the trusting way",
-          about: "The list has two bad lines. This program does not notice, and that is the point.",
+          about: "The list is not real data: the numbers are made up. It has two bad lines. This program does not notice, and that is the point.",
           data: { "measured.txt": `# iron in a small field, first run
 # T (K)   M (MA/m)
  300.0    1.71

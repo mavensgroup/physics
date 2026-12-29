@@ -11,8 +11,8 @@ export default {
   reading: [
     {
       file: "fortran.pdf",
-      title: "Computational Physics",
-      subtitle: "With Fortran 2018. New chapters are added as they are written.",
+      title: "Lecture Notes",
+      subtitle: "To print, or to read offline",
       web: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // chapters that are web pages too
     },
   ],
@@ -75,7 +75,7 @@ export default {
     {
       id: "program-anatomy",
       number: "Chapter 2",
-      title: "The Anatomy of a Fortran Program",
+      title: "Variables: What Fits in the Box",
       summary:
         "A first program, variables, input and output, arithmetic and the built-in functions, then portable kinds, IEEE 754 rounding and derived types.",
       chapter: 2,

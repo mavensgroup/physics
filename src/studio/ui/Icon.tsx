@@ -12,7 +12,7 @@ const PATHS = {
   external: "M8 16L16.5 7.5M9.5 7.5h7v7",
   check: "M5.5 12.5l4.2 4.2 8.8-9.4",
   webPage: "M4 5h16v14H4zM4 9h16M6.7 7v.01M9 7v.01M7.5 12.5h9M7.5 15.5h6",
-  pdf: "M13.5 3.5H6v17h12V8zM13.5 3.5V8H18M9 12.5h6M9 16h6",
+  pdf: "M14.5 2H4v20h16V7.5zM14.5 2v5.5H20M7 18.5v-6h1.4a1.7 1.7 0 0 1 0 3.4H7M11.2 12.5v6h.6a2.2 2.2 0 0 0 2.2-2.2v-1.6a2.2 2.2 0 0 0-2.2-2.2zM16.2 18.5v-6h2M16.2 15.5h1.6",
   orbit: "M19.4 9A8 8 0 1 1 15 4.6M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M16.2 6.3a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0",
   sliders: "M4 8h9M17 8h3M4 16h3M11 16h9M13 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
   pencil: "M5 19l1-4L16.5 4.5l3 3L9 18zM14 7l3 3",
@@ -30,7 +30,7 @@ export function Icon({ name }: { name: IconName }) {
       viewBox="0 0 24 24"
       fill={solid ? "currentColor" : "none"}
       stroke="currentColor"
-      strokeWidth={name === "pause" ? 3 : 1.7}
+      strokeWidth={name === "pause" ? 3 : name === "pdf" ? 1.2 : 1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

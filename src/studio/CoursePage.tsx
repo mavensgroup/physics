@@ -206,7 +206,7 @@ export function CoursePage({
                   <strong>{r.title}</strong>
                   <small>{r.subtitle}</small>
                 </span>
-                <span className="row-end">PDF <Icon name="external" /></span>
+                <span className="row-end"><span className="sr-only">PDF</span><Icon name="external" /></span>
               </a>
             ))}
           </div>
