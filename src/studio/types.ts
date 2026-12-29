@@ -398,6 +398,8 @@ export interface CourseInfo {
   reading: ReadonlyArray<{ file: string; title: string; subtitle: string; web?: ReadonlyArray<number> }>;
   /** Chapters with a Google Colab notebook, and the web address of the folder that holds them. */
   notebooks?: { folder: string; chapters: ReadonlyArray<number> };
+  /** "Can you catch the AI?", at the top of the course page: an audit question of a unit (by the unit's `id`), its title, and its first wrong step, counted from 1. */
+  catchTheAI?: { unit: string; question: string; wrongStep: number };
   /** The course's books, in the order you recommend them. */
   references?: ReadonlyArray<Reference>;
   units: ReadonlyArray<UnitInfo>;

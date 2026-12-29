@@ -26,6 +26,10 @@ const textAt = (content: ReadonlyArray<Inline>, i: number) => {
   return c?.type === "text" ? c.value : "";
 };
 
+/** The same text without its marks: formulas as they are typed. */
+export const plainText = (content: ReadonlyArray<Inline>): string =>
+  content.map((c) => ("value" in c ? c.value : "content" in c ? plainText(c.content) : "")).join("");
+
 export function InlineText({ content }: { content: ReadonlyArray<Inline> }) {
   return content.map((c, i) => {
     switch (c.type) {

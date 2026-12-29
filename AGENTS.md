@@ -10,7 +10,7 @@ The rules that matter most:
 
 1. Demos contain physics only. All visuals come from the shared template in `src/studio/`.
 2. Never edit the teaching text in `Courses/*/notes/*.tex` unless asked. That folder is private and ignored by git: never
-   add it by force, and never run `git clean -x`.
+   add it by force, and never run `git clean -x`. The same holds for `Courses/*/class/`, the teacher's sheets for class.
 3. Never edit `Courses/*/web/`. `npm run check` makes it from the notes.
 4. Never change an `id`. Web addresses and students' saved work depend on it.
 5. `npm run check` does not check physics. Compare with exact results yourself, and say honestly what you did not check.

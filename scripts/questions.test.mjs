@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseQuestions } from "./questions.mjs";
+import { checkCatch, parseQuestions } from "./questions.mjs";
 
 const wrap = (body, answer = "Yes.") =>
   `\\begin{questions}{Test}\n\\begin{question}[audit]{A title}\n${body}\n\\begin{answer}\n${answer}\n\\end{answer}\n\\end{question}\n\\end{questions}`;
@@ -33,6 +33,16 @@ test("knows every kind of question", () => {
   for (const kind of ["conceptual", "audit", "lab", "try", "exam"]) {
     assert.equal(parseQuestions(wrap("Hi").replace("[audit]", `[${kind}]`)).sections[0].questions[0].kind, kind);
   }
+});
+
+test("checks the question of the course page", () => {
+  const set = parseQuestions(wrap("Look:\\begin{steps}\\item one \\item two\\end{steps}"));
+  const check = (catchTheAI) => checkCatch({ units: [{ id: "a" }], catchTheAI }, () => set);
+  assert.deepEqual(check(undefined), []);
+  assert.deepEqual(check({ unit: "a", question: "A title", wrongStep: 2 }), []);
+  assert.match(check({ unit: "b", question: "A title", wrongStep: 2 })[0], /not in the list/);
+  assert.match(check({ unit: "a", question: "Another", wrongStep: 2 })[0], /no question/);
+  assert.match(check({ unit: "a", question: "A title", wrongStep: 3 })[0], /has 2 steps/);
 });
 
 test("keeps code as typed", () => {

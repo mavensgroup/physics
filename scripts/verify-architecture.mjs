@@ -2,9 +2,9 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { checkSource } from "./architecture-rules.mjs";
 import { choiceWarnings } from "./choices.mjs";
-import { checkCourses, updateChapters, updatePdfs } from "./courses.mjs";
+import { checkCourses, readCourses, updateChapters, updatePdfs } from "./courses.mjs";
 import { updateNotebooks } from "./notebooks.mjs";
-import { parseQuestions } from "./questions.mjs";
+import { checkCatch, parseQuestions } from "./questions.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), "utf8");
@@ -14,10 +14,10 @@ const files = ["src", "Courses"].flatMap((dir) =>
     .filter((f) => /\.(tsx?|jsx?|css)$/.test(f) && !/^Courses\/[^/]+\/notes\//.test(f)),
 );
 
-/** The notes' source is private. .gitignore keeps it out; this catches a file added by force. */
+/** The notes' source and the sheets for class are private. .gitignore keeps them out; this catches a file added by force. */
 function publishedNotes() {
   try {
-    return execFileSync("git", ["ls-files", "--", "Courses/*/notes/*"], { cwd: root, encoding: "utf8" })
+    return execFileSync("git", ["ls-files", "--", "Courses/*/notes/*", "Courses/*/class/*"], { cwd: root, encoding: "utf8" })
       .split("\n")
       .filter(Boolean)
       .map((f) => `${f}: is private but would be published. Run: git rm --cached "${f}"`);
@@ -41,6 +41,18 @@ function questionErrors() {
     });
 }
 
+/** The question on each course page must exist. A file that can't be read is reported above. */
+async function catchErrors() {
+  return (await readCourses()).flatMap(({ name, files, info }) => {
+    const set = (n) => (`pc_u${n}.tex` in files ? parseQuestions(read(`${name}/pc_u${n}.tex`)) : undefined);
+    try {
+      return info ? checkCatch(info, set).map((m) => `${name}/course.ts: ${m}`) : [];
+    } catch {
+      return [];
+    }
+  });
+}
+
 // The ids of every course and lab: the shared code may not mention any of them
 const contentIds = files
   .filter((f) => /^Courses\/.*\/(course|demo_[^/]*)\.ts$/.test(f))
@@ -52,7 +64,7 @@ for (const f of chapters.updated) console.log(`Made ${f} from notes/`);
 const notebooks = await updateNotebooks();
 for (const f of notebooks.updated) console.log(`Made ${f} from colab/programs.mjs`);
 const courses = await checkCourses();
-const problems = [...publishedNotes(), ...chapters.errors, ...notebooks.errors, ...courses.errors, ...questionErrors(), ...files.flatMap((f) => checkSource(f, read(f), contentIds))];
+const problems = [...publishedNotes(), ...chapters.errors, ...notebooks.errors, ...courses.errors, ...questionErrors(), ...(await catchErrors()), ...files.flatMap((f) => checkSource(f, read(f), contentIds))];
 
 for (const w of [...courses.warnings, ...(await choiceWarnings())]) console.warn(`Note: ${w}`);
 if (problems.length > 0) {

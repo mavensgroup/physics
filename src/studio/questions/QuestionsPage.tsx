@@ -1,12 +1,12 @@
 import { useEffect, useId, useState } from "react";
-import { backToCourseHref } from "../../routing";
+import { backToCourseHref, settle } from "../../routing";
 import { GlobalBar, PageBar, PageHeader } from "../Chrome";
 import { ClearWork } from "../lab/ClearWork";
 import { clearAllWork } from "../progress";
-import type { CourseManifest, CourseUnit, Inline, Question, QuestionSet } from "../types";
+import type { CourseManifest, CourseUnit, Question, QuestionSet } from "../types";
 import { Typeset } from "../Typeset";
 import { Button, ButtonLink } from "../ui/Button";
-import { InlineText, RichText } from "./RichText";
+import { InlineText, plainText, RichText } from "./RichText";
 import { useAttempts } from "./useAttempts";
 
 const KIND_LABEL: Record<Question["kind"], string | null> = {
@@ -16,10 +16,6 @@ const KIND_LABEL: Record<Question["kind"], string | null> = {
   try: "Try it yourself",
   exam: null, // its section heading already says so
 };
-
-/** A question's title as plain text. No two questions of a unit share one, and the notes point to it, so it stays. */
-const plain = (content: ReadonlyArray<Inline>): string =>
-  content.map((c) => ("value" in c ? c.value : "content" in c ? plain(c.content) : "")).join("");
 
 function QuestionItem({
   question,
@@ -37,7 +33,7 @@ function QuestionItem({
   const answerId = useId();
   const tried = attempt.trim() !== "";
   return (
-    <article className="question">
+    <article className="question" id={`question-${number}`}>
       <p className="kicker">Question {number}{label && ` · ${label}`}</p>
       <h3><InlineText content={question.title} /></h3>
       <RichText blocks={question.body} />
@@ -88,6 +84,12 @@ export function QuestionsPage({
     };
   }, [load]);
 
+  const ready = set !== null && set !== "failed";
+  // The questions have just appeared: go to the one the address names
+  useEffect(() => {
+    if (ready) settle();
+  }, [ready]);
+
   return (
     <>
       <GlobalBar courses={allCourses} currentCourse={course} />
@@ -121,8 +123,9 @@ export function QuestionsPage({
                     key={i}
                     question={q}
                     number={before + i + 1}
-                    attempt={attempts[plain(q.title)] ?? ""}
-                    onAttempt={(text) => write(plain(q.title), text)}
+                    // By its title: no two questions of a unit share one, and the notes point to it, so it stays
+                    attempt={attempts[plainText(q.title)] ?? ""}
+                    onAttempt={(text) => write(plainText(q.title), text)}
                   />
                 ))}
               </section>

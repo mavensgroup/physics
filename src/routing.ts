@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 // Addresses look like  #/course/<course>/<lab>?tab=<tab>
-//                  or  #/course/<course>/questions/<unit>
+//                  or  #/course/<course>/questions/<unit>?at=<question>
 //                  or  #/course/<course>/notes/<chapter>?at=<label>
 // Hash routing keeps the site a plain static folder that works from any path.
 
@@ -23,7 +23,8 @@ function parseRoute(hash: string): Route {
   if (parts.length === 0) return { valid: true };
   if (parts[0] !== "course" || !parts[1]) return { valid: false };
   if (parts[2] === "questions" && parts.length === 4) {
-    return { courseId: parts[1], questionsId: parts[3], valid: true };
+    const at = new URLSearchParams(query).get("at") ?? undefined;
+    return { courseId: parts[1], questionsId: parts[3], at, valid: true };
   }
   if (parts[2] === "notes" && parts.length === 4) {
     const at = new URLSearchParams(query).get("at") ?? undefined;
@@ -46,8 +47,10 @@ export const courseHref = (courseId: string, tab?: string) => withTab(`#/course/
 export const labHref = (courseId: string, labId: string, tab?: string) =>
   withTab(`#/course/${courseId}/${labId}`, tab);
 
-export const questionsHref = (courseId: string, questionsId: string) =>
-  `#/course/${courseId}/questions/${questionsId}`;
+const withPlace = (path: string, at?: string) => (at ? `${path}?at=${encodeURIComponent(at)}` : path);
+
+export const questionsHref = (courseId: string, questionsId: string, at?: string) =>
+  withPlace(`#/course/${courseId}/questions/${questionsId}`, at);
 
 // Going back, by the browser or by the page's own Back link, returns to the place that was left;
 // going anywhere else starts at the top. Positions are kept until the page closes.
@@ -87,7 +90,7 @@ window.addEventListener("hashchange", (e) => {
 });
 
 export const notesHref = (courseId: string, chapter: number, at?: string) =>
-  `#/course/${courseId}/notes/${chapter}${at ? `?at=${encodeURIComponent(at)}` : ""}`;
+  withPlace(`#/course/${courseId}/notes/${chapter}`, at);
 
 function subscribe(onChange: () => void) {
   window.addEventListener("hashchange", onChange);

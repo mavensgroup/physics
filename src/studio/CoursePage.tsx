@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { lazy, Suspense, type CSSProperties } from "react";
 import { courseHref, labHref, notesHref, questionsHref } from "../routing";
 import { GlobalBar, PageBar, PageHeader } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
@@ -7,6 +7,9 @@ import { FurtherStudy, References } from "./References";
 import { Sketch } from "./Sketch";
 import { Typeset } from "./Typeset";
 import { Icon, type IconName } from "./ui/Icon";
+
+// It carries the maths typesetter, so the page doesn't wait for it
+const CatchTheAI = lazy(() => import("./questions/CatchTheAI").then((m) => ({ default: m.CatchTheAI })));
 
 function LabGrid({
   courseId,
@@ -185,6 +188,8 @@ export function CoursePage({
     { id: "workbenches", label: "Workbenches", count: workbenches.length },
   ].filter((t) => t.count !== 0); // no tab for an empty page
   const tab = tabs.find((t) => t.id === requestedTab)?.id ?? "syllabus";
+  const flawed = course.catchTheAI;
+  const flawedUnit = course.units.find((u) => u.id === flawed?.unit);
 
   return (
     <>
@@ -220,6 +225,21 @@ export function CoursePage({
 
         {tab === "syllabus" && (
           <>
+            {flawed && flawedUnit?.loadQuestions && (
+              <section className="block catch-card" aria-labelledby="catch-head">
+                <h2 id="catch-head">Can you catch the AI?</h2>
+                <Suspense fallback={null}>
+                  <CatchTheAI
+                    course={course}
+                    unit={flawedUnit}
+                    load={flawedUnit.loadQuestions}
+                    title={flawed.question}
+                    wrongStep={flawed.wrongStep}
+                  />
+                </Suspense>
+              </section>
+            )}
+
             <section className="block" aria-labelledby="units-head">
               <h2 id="units-head">Chapters</h2>
               <ol className="units">

@@ -7,6 +7,9 @@ dist
 # Private: the LaTeX source of each course's notes stays on this computer
 Courses/*/notes/
 
+# Private: the teacher's sheets for class. They hold answers, and questions that are not on the site
+Courses/*/class/
+
 # Editor leftovers
 .*.sw?
 *~
