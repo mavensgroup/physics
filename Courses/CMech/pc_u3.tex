@@ -87,7 +87,7 @@ with $e = 0.6$ over 100 periods, using forward Euler, RK4 and velocity Verlet at
 \begin{parts}
 \item Forward Euler spirals outwards. RK4 stays very close to the ellipse. Verlet keeps the shape and, to rounding error, the angular momentum, but its ellipse slowly turns: by about $6^\circ$ in 100 periods with 500 steps per period, and four times less with 1000. That precession is numerical, not physical.
 \item Forward Euler gains energy quickly; RK4's small error builds up steadily; velocity Verlet's oscillates but stays bounded. Verlet has $\det J = 1$ exactly. Forward Euler has $\det J \approx 1 - \dfrac{k(\Delta t)^2}{\mu r^3}$, slightly \emph{less} than 1, and yet its energy grows. So $\det J$ alone does not decide what happens to the energy.
-\item Verlet is symplectic, which is a stronger condition than $\det J = 1$. It follows a slightly altered Hamiltonian almost exactly, so its energy error cannot accumulate. RK4 is more accurate at first, but its error grows without limit.
+\item Verlet is symplectic, which is a stronger condition than $\det J = 1$. With a step that is small enough, it follows a slightly altered Hamiltonian almost exactly, so its energy error stays bounded and does not accumulate. RK4 is more accurate at first, but its error keeps growing.
 \end{parts}
 \end{answer}
 \end{question}
