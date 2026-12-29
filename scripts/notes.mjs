@@ -373,11 +373,7 @@ export function parseChapter(source, { file, chapter, from = 0, to = source.leng
         } else if (command === "emph" || command === "textit") wrap("em");
         else if (command === "textbf") wrap("strong");
         else if (command === "cwarn") wrap("warn");
-        else if (command === "enrich") {
-          flush();
-          out.push({ type: "strong", content: [{ type: "text", value: "\u2605 Enrichment (skip on first reading)." }] });
-          run += " ";
-        } else if (command === "texorpdfstring") {
+        else if (command === "texorpdfstring") {
           flush();
           out.push(...within(group(), () => inline()));
           group();

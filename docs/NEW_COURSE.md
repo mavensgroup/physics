@@ -95,7 +95,7 @@ Near the jump the sum in \eqnref{eq:square} always shoots too high, however many
 | `\begin{theorem}[Title]\label{thm:...}` | a result that is used again |
 | `\begin{intuition}{Title}` | a picture for the mind |
 | `\begin{physapp}{Title}` | where it matters in physics |
-| `\begin{advanced}{A Closer Look: ...}` | more depth. The main text never depends on it |
+| `\begin{advanced}{A Closer Look: ...}` | more depth. The main text never depends on it. Never call it advanced, and never tell students to skip it |
 | `\noindent\cwarn{\textbf{Trap check (...):}}` | a typical mistake |
 | `\begin{tikzpicture}[flowchart]` | a flowchart |
 
