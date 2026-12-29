@@ -256,8 +256,8 @@ export default defineLab<Params, State>({
       question: "Atoms are taken out one by one, at a steady rate. How does the largest network grow?",
       setupPatch: { target: 65, reach: "1", sample: 3 },
       choices: [
-        { id: "steady", text: "Steadily, in step with the number of gaps." },
-        { id: "sudden", text: "Slowly for a long time, then very quickly within a narrow range." },
+        { id: "steady", text: "Steadily, in step with the number of gaps that are made." },
+        { id: "sudden", text: "Slowly for a long time, then very quickly." },
         { id: "slower", text: "Quickly at first, then more and more slowly." },
       ],
       correctId: "sudden",
@@ -271,12 +271,12 @@ export default defineLab<Params, State>({
       setupPatch: { target: 30, reach: "2", sample: 2 },
       choices: [
         { id: "yes", text: "Yes. The sheet is only many copies of the same gap." },
-        { id: "no", text: "No. It depends on how far the gaps reach and how they are arranged together." },
-        { id: "average", text: "Yes, if the gap is an average one." },
+        { id: "no", text: "No. It depends on all the gaps together." },
+        { id: "average", text: "Yes, if the gap is an average one of its kind." },
       ],
       correctId: "no",
       explanation:
-        "The single gap tells you how far it reaches, and that matters: with two spacings the switch comes near 22%, with one spacing at 50%. But the switch itself is a property of all the gaps together. You have to put them on a grid and look, by simulation or, in a few simple cases, by an exact proof.",
+        "It depends on how far the gaps reach and on how they lie together. The single gap tells you how far it reaches, and that matters: with two spacings the switch comes near 22%, with one spacing at 50%. But the switch itself is a property of all the gaps together. You have to put them on a grid and look, by simulation or, in a few simple cases, by an exact proof.",
     },
   ],
 

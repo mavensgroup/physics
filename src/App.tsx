@@ -14,6 +14,8 @@ const QuestionsPage = lazy(() =>
   import("./studio/questions/QuestionsPage").then((m) => ({ default: m.QuestionsPage })),
 );
 
+const ClassPage = lazy(() => import("./studio/class/ClassPage").then((m) => ({ default: m.ClassPage })));
+
 const NotesPage = lazy(() => import("./studio/notes/NotesPage").then((m) => ({ default: m.NotesPage })));
 
 type LoadState =
@@ -110,9 +112,9 @@ function CurrentPage() {
   const lab = loaded && "labs" in loaded ? loaded.labs.all.find((l) => l.id === route.labId) : undefined;
 
   useEffect(() => {
-    const page = lab?.title ?? (route.questionsId ? "Practice questions" : route.chapter && `Chapter ${route.chapter}`);
+    const page = lab?.title ?? (route.questionsId ? "Practice questions" : route.classId ? "In class" : route.chapter && `Chapter ${route.chapter}`);
     document.title = [page, course?.title, "Physics Courses"].filter(Boolean).join(" · ");
-  }, [course, lab, route.questionsId, route.chapter]);
+  }, [course, lab, route.questionsId, route.classId, route.chapter]);
 
   if (!route.courseId && route.valid) return <ToAllCourses />;
 
@@ -121,6 +123,15 @@ function CurrentPage() {
     return (
       <Suspense fallback={<main className="page message" aria-busy="true" />}>
         <QuestionsPage key={unit.id} course={course} allCourses={COURSES} unit={unit} load={unit.loadQuestions} />
+      </Suspense>
+    );
+  }
+
+  const met = course?.units.find((u) => u.inClass && u.id === route.classId);
+  if (course && met?.inClass) {
+    return (
+      <Suspense fallback={<main className="page message" aria-busy="true" />}>
+        <ClassPage key={met.id} course={course} allCourses={COURSES} unit={met} ask={met.inClass} />
       </Suspense>
     );
   }
@@ -136,7 +147,7 @@ function CurrentPage() {
 
   let content: ReactNode;
   if (!course) content = <NotFound href={homeHref} label="See all courses" />;
-  else if (route.questionsId || route.chapter !== undefined) content = <NotFound href={courseHref(course.id)} label={`Go to ${course.title}`} />;
+  else if (route.questionsId || route.classId || route.chapter !== undefined) content = <NotFound href={courseHref(course.id)} label={`Go to ${course.title}`} />;
   else if (!loaded) content = <main className="page message" aria-busy="true" />;
   else if ("failed" in loaded) content = <LoadFailed />;
   else if (!route.labId) return <CoursePage course={course} allCourses={COURSES} labs={loaded.labs} tab={route.tab} />;

@@ -45,6 +45,7 @@ The words after the number (`_kepler-orbits`) are only for you.
 | Add a demo | Create `demo_u2-4_any-name.ts`. [DEMO_GUIDE.md](DEMO_GUIDE.md) explains everything, with a working example |
 | Change the books | Open `course.ts`: `references` for the course, `furtherStudy` for a unit |
 | Change a title or summary | Open `course.ts` |
+| Ask a question for class | `inClass` in `course.ts`, one for each unit. **Never write the answer anywhere in this folder except in `class/`:** all the rest is public. Choices are of similar length, and the right one is not always in the same place |
 | Change "Can you catch the AI?" on the course page | `catchTheAI` in `course.ts`: the unit's `id`, the title of one of its audit questions, and the number of the first wrong step. Without it, the page has no such card |
 | Update the notes | Compile in `notes/`. `npm run dev` and `npm run check` copy the new PDF here |
 | Make a chapter a web page too | Add its number to `web: [1, 2, 3, 4, 5, 6]` in `course.ts`, then run `npm run check` |
@@ -184,6 +185,7 @@ Each part has one job. If two parts do the same job, remove one.
 | **Lecture notes** (PDF) | The full argument: motivation, derivations and worked examples |
 | **Demo** | Show one idea in class, in three to five guided steps, ending in one concept check. It starts paused |
 | **Workbench** | Let a student predict first, then test the prediction, then read the explanation, then record what happened |
+| **Question for class** | One for each chapter, on the course page. The student guesses at home and gives a reason. The answer is not on the site: it is settled in class. In lecture view the page is the slide for the vote |
 | **Class sheet** (private) | One page per chapter, for the teacher: a flaw to find that is not on the site, a prediction to vote on, two minutes of argument, the demo with its settings, and the point to end on |
 | **Practice questions** | One page per unit: all practice and exercises, from drills to exam questions |
 

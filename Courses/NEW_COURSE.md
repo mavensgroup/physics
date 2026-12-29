@@ -207,8 +207,25 @@ Each is one file, and its name says where it belongs. The page then shows it by 
 | To add | Create | Explained in |
 |---|---|---|
 | Practice questions for Chapter 1 | `Courses/MMP/pc_u1.tex` | [README.md](README.md#writing-questions) |
+| The question for class of Chapter 1 | `inClass` in the unit, in `course.ts` | below |
+| Your own sheet for that class, with the answer | `Courses/MMP/class/chapter-1.md`. Private, like `notes/` | the sheets of the other courses |
 | The first demo of Chapter 1 | `Courses/MMP/demo_u1-1_any-name.ts` | [DEMO_GUIDE.md](DEMO_GUIDE.md) |
 | Programs to run on Google Colab (Fortran only, so far) | `Courses/MMP/colab/programs.mjs`, and `notebooks` in `course.ts` | the top of `Fortran/colab/programs.mjs` |
+
+**The question for class** is what makes a student come. They guess at home, and the page tells them that the answer is not
+on the site. In class, open the same page, choose "Lecture view", and vote by hand.
+
+```ts
+inClass: {
+  title: "More waves, a better corner?",
+  question: ["Eight sine waves shoot 18% too high beside the jump. You take eighty waves. How high now?"],
+  choices: ["Still 18% too high", "About 2% too high", "Not too high at all"],
+},
+```
+
+- **Never write the answer in `course.ts`,** not even in a comment: that file is public. It belongs in `class/`.
+- A good question has a surprising answer that can be *shown* in class, and wrong choices that come from real mistakes.
+- Work out the answer yourself, or run it. Make sure that the notes and the practice page do not give it away.
 
 ## 8. Publish
 

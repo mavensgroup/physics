@@ -218,12 +218,12 @@ export default defineLab<Params, State>({
       setupPatch: { start: 120, order: "new", dt: "0.01" },
       choices: [
         { id: "look", text: "See whether the curve looks smooth and natural." },
-        { id: "conserve", text: "Follow a quantity that must not change, such as the energy." },
-        { id: "digits", text: "Print more digits of the angle." },
+        { id: "conserve", text: "Follow a quantity that must not change." },
+        { id: "digits", text: "Print more digits, and see whether they settle." },
       ],
       correctId: "conserve",
       explanation:
-        "The wrong pendulum looks smooth and natural for many seconds, and more digits of a wrong number are still wrong. The energy must stay constant for a reason that has nothing to do with the program. So if it drifts, the program is wrong, and you know it at once.",
+        "The wrong pendulum looks smooth and natural for many seconds, and more digits of a wrong number are still wrong. Here the quantity is the energy. It must stay constant for a reason that has nothing to do with the program. So if it drifts, the program is wrong, and you know it at once.",
     },
   ],
 

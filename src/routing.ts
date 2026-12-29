@@ -3,12 +3,15 @@ import { useEffect, useSyncExternalStore } from "react";
 // Addresses look like  #/course/<course>/<lab>?tab=<tab>
 //                  or  #/course/<course>/questions/<unit>?at=<question>
 //                  or  #/course/<course>/notes/<chapter>?at=<label>
+//                  or  #/course/<course>/class/<unit>
 // Hash routing keeps the site a plain static folder that works from any path.
 
 export interface Route {
   courseId?: string;
   labId?: string;
   questionsId?: string;
+  /** The unit whose question for class is asked for. */
+  classId?: string;
   chapter?: number;
   /** The place on the page that the address points to. */
   at?: string;
@@ -30,6 +33,7 @@ function parseRoute(hash: string): Route {
     const at = new URLSearchParams(query).get("at") ?? undefined;
     return { courseId: parts[1], chapter: Number(parts[3]), at, valid: true };
   }
+  if (parts[2] === "class" && parts.length === 4) return { courseId: parts[1], classId: parts[3], valid: true };
   if (parts.length > 3) return { valid: false };
   return {
     courseId: parts[1],
@@ -52,6 +56,8 @@ const withPlace = (path: string, at?: string) => (at ? `${path}?at=${encodeURICo
 export const questionsHref = (courseId: string, questionsId: string, at?: string) =>
   withPlace(`#/course/${courseId}/questions/${questionsId}`, at);
 
+export const classHref = (courseId: string, unitId: string) => `#/course/${courseId}/class/${unitId}`;
+
 // Going back, by the browser or by the page's own Back link, returns to the place that was left;
 // going anywhere else starts at the top. Positions are kept until the page closes.
 const scrollPositions = new Map<string, number>();
@@ -61,7 +67,7 @@ let returning = false;
 
 // The root has two addresses, with and without "#/"
 const addressOf = (hash: string) => hash || "#/";
-const isCoursePage = (r: Route) => Boolean(r.valid && r.courseId && !r.labId && !r.questionsId && r.chapter === undefined);
+const isCoursePage = (r: Route) => Boolean(r.valid && r.courseId && !r.labId && !r.questionsId && !r.classId && r.chapter === undefined);
 
 /** The course page as it was last seen, on the same tab. */
 export const backToCourseHref = (courseId: string) => lastCoursePage.get(courseId) ?? courseHref(courseId);

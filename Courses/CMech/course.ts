@@ -9,7 +9,7 @@ export default {
     "Why does a thrown book turn itself over, and who pays for the energy of a bead on a spinning wire? Start from F = ma, see where it gets stuck, and learn a better way to ask.",
 
   // "Can you catch the AI?" at the top of the page: a question from pc_u1.tex, and its first wrong step
-  catchTheAI: { unit: "newton", question: "The railcar in the rain", wrongStep: 2 },
+  catchTheAI: { unit: "newton", question: "The car seen from the train", wrongStep: 3 },
 
   // PDFs in this folder. Each unit's "Read notes" card opens the first one.
   reading: [
@@ -66,6 +66,18 @@ export default {
       title: "Recapitulation: What Newton Gives Us (and Where It Breaks)",
       summary:
         "Inertial frames, Galilean invariance, variable-mass traps, systems of particles, and why free-body diagrams turn hostile on coupled constraints.",
+      inClass: {
+        title: "Two stages and a lighter load",
+        question: [
+          "Two rockets carry the same fuel, in tanks of the same total mass. One has a single stage, the other two equal stages. With a payload of 4 tonnes out of 100, the second one ends 1.0 km/s faster.",
+          "Now cut the payload to 1 tonne. What happens to the advantage of the two stages?",
+        ],
+        choices: [
+          "It gets larger",
+          "It stays about the same",
+          "It gets smaller",
+        ],
+      },
       chapter: 1,
       furtherStudy: [
         { book: "akr", where: "Ch. 1" },
@@ -78,6 +90,18 @@ export default {
       title: "The Lagrangian Formulation & Central Forces",
       summary:
         "Holonomic vs. non-holonomic constraints, virtual δr vs. real dr, D'Alembert's principle, Noether's theorem, Jacobi integral h vs. E, and Bertrand's central-force orbits.",
+      inClass: {
+        title: "A bead on a rising wire",
+        question: [
+          "A wire without friction is bent like a bowl. It is lifted at constant speed, while a bead swings to and fro along it.",
+          "You stand in the room and follow the energy of the bead, kinetic plus potential. What does it do?",
+        ],
+        choices: [
+          "It stays constant",
+          "It rises, but not evenly",
+          "It goes up and down in turn",
+        ],
+      },
       chapter: 2,
       furtherStudy: [
         { book: "akr", where: "Ch. 2–5 and 10" },
@@ -91,6 +115,18 @@ export default {
       title: "Hamiltonian Mechanics, Phase Space & Liouville's Theorem",
       summary:
         "Legendre transforms, canonical transformations, Poisson brackets, symplectic phase-space area conservation, and Hamilton–Jacobi theory.",
+      inClass: {
+        title: "A patch of pendulums",
+        question: [
+          "Take many pendulums that all have enough energy to go over the top. None of them is near the limit. In phase space they fill a small round patch.",
+          "You let them run for a while. What happens to the patch?",
+        ],
+        choices: [
+          "It stretches, and its area stays",
+          "It stretches, and its area grows",
+          "It keeps its shape and its area",
+        ],
+      },
       chapter: 3,
       alsoShow: ["u2-3"], // Kepler orbits belong to Chapter 2, but are useful here too
       furtherStudy: [
@@ -105,6 +141,18 @@ export default {
       title: "Rigid Body Dynamics & Rotating Frames",
       summary:
         "Degrees of freedom, SO(3) and Euler angles, the inertia tensor and principal axes, Euler's equations, the tennis-racket flip, the heavy top, and Coriolis forces on the rotating Earth.",
+      inClass: {
+        title: "The top that dips",
+        question: [
+          "A spinning top is held at 45° and let go from rest. It dips a little, and comes up again.",
+          "Now you spin it twice as fast. How far does it dip?",
+        ],
+        choices: [
+          "As far as before",
+          "About half as far",
+          "About a quarter as far",
+        ],
+      },
       chapter: 4,
       furtherStudy: [
         { book: "goldstein", where: "Ch. 4–5" },
@@ -118,6 +166,19 @@ export default {
       title: "Special Relativity",
       summary:
         "Galilean relativity and the ether, the Michelson–Morley experiment, Einstein's postulates, Lorentz transformations, and relativistic momentum and energy.",
+      inClass: {
+        title: "Two flashes along the road",
+        question: [
+          "Two lamps stand 2 m apart along your path. In the room they flash at the same moment. You ride past at 0.6 c, from lamp A towards lamp B.",
+          "You allow for the time that the light needs to reach you. Which lamp flashed first, in your frame?",
+        ],
+        choices: [
+          "Both at the same moment",
+          "Lamp B flashed first",
+          "Lamp A flashed first",
+          "It depends on where you are",
+        ],
+      },
       chapter: [5, 6],
       furtherStudy: [
         { book: "taylor", where: "Ch. 15" },

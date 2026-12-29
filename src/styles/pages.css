@@ -53,9 +53,9 @@
 .read-card small, .pdf-card small { display: block; font-size: var(--text-label); }
 
 .group-head { display: flex; align-items: center; gap: var(--s2); font-size: var(--text-label); font-weight: var(--medium); color: var(--ink-muted); }
-.unit-practice { padding: var(--s3) var(--s2) var(--s2); border-radius: var(--radius-stage); background: var(--surface); }
-.unit-practice .group-head { padding: 0 var(--s2) var(--s1); }
-.unit-practice .row-link { min-height: var(--target); padding: var(--s2); border-radius: var(--radius-card); line-height: 1.35; }
+.unit-panel { padding: var(--s3) var(--s2) var(--s2); border-radius: var(--radius-stage); background: var(--surface); }
+.unit-panel .group-head { padding: 0 var(--s2) var(--s1); }
+.unit-panel .row-link { min-height: var(--target); padding: var(--s2); border-radius: var(--radius-card); line-height: 1.35; }
 
 /* Phones: the picture beside the title. Wider screens: above it */
 .unit-gallery { display: grid; gap: var(--s5); }
@@ -68,7 +68,7 @@
 
 @media (hover: hover) {
   .read-card:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
-  .unit-practice .row-link:hover { background: var(--surface-strong); color: inherit; }
+  .unit-panel .row-link:hover { background: var(--surface-strong); color: inherit; }
   .pdf-card:hover { background: var(--surface-strong); }
   .lab-tile:hover p { color: var(--accent); }
 }
@@ -89,6 +89,28 @@
   .unit-practice { grid-area: 2 / 2; align-self: start; }
   .unit-gallery { grid-area: 3 / 1 / auto / span 2; margin-top: var(--s4); }
 }
+
+/* One question for class: at home a page to guess on, in lecture view the slide for the vote */
+.section-lead { margin-top: var(--s2); max-width: var(--measure); color: var(--ink-soft); }
+.class-page { display: grid; gap: var(--s5); max-width: 44rem; margin: 0 auto; }
+.class-page h1 { margin-top: var(--s1); font-size: var(--text-title); }
+.class-page .lead { margin: 0; }
+.class-page pre { overflow-x: auto; padding: var(--s4); border-radius: var(--radius-card); background: var(--surface); font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; line-height: 1.5; }
+.class-page legend { font-weight: var(--medium); }
+.class-page .choices { margin: var(--s3) 0 0; }
+.class-page .choice strong { display: inline-block; min-width: 1.5rem; font-weight: var(--semibold); }
+.class-choices { display: grid; gap: var(--s3); list-style: none; }
+.class-note { padding: var(--s4); border-radius: var(--radius-card); background: var(--surface); color: var(--ink-soft); }
+.class-note p + p { margin-top: var(--s2); }
+.class-note strong { font-weight: var(--medium); color: var(--ink); }
+.class-kept { font-size: var(--text-label); color: var(--ink-muted); }
+:root[data-lecture] .class-page { max-width: 72rem; }
+/* The program on the left and the choices on the right, so that a class sees both at once */
+@media (min-width: 860px) {
+  :root[data-lecture] .class-page:has(pre) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  :root[data-lecture] .class-page:has(pre) > :not(pre, .class-choices) { grid-column: 1 / -1; }
+}
+:root[data-lecture] .class-page :is(.lead, .choice, pre) { font-size: var(--text-heading); }
 
 /* One flawed solution at the front door */
 .catch-card { padding: var(--s5); border-radius: var(--radius-stage); background: var(--surface); }

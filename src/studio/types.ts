@@ -367,6 +367,17 @@ export interface Reference {
   caution?: string;
 }
 
+/** A question to guess before class and settle there. Never write the answer here: everything in this file is public. */
+export interface ClassQuestion {
+  title: string;
+  /** One string for each paragraph. */
+  question: ReadonlyArray<string>;
+  /** A short program that the question is about. */
+  code?: string;
+  /** Three or four, of similar length, so that none can be picked by its look. */
+  choices: ReadonlyArray<string>;
+}
+
 export interface UnitInfo {
   /** Web address of the unit's practice questions. Links in the notes use it, so keep it. */
   id: string;
@@ -377,6 +388,8 @@ export interface UnitInfo {
   chapter?: number | ReadonlyArray<number>;
   /** Where to read more: the books that suit this unit best, not every book. `where` is "Ch. 4–5". */
   furtherStudy?: ReadonlyArray<{ book: string; where: string }>;
+  /** The question for class. */
+  inClass?: ClassQuestion;
   /** Demos of other units to list here too, by number: "u2-3". */
   alsoShow?: ReadonlyArray<string>;
 }

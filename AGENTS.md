@@ -16,4 +16,6 @@ The rules that matter most:
 5. `npm run check` does not check physics. Compare with exact results yourself, and say honestly what you did not check.
 6. The look of every book is in `Courses/latex/coursebook.sty`. Never copy a preamble or change the look in one book. Start
    a course with `npm run new-course`.
-7. Pushing to `main` publishes the site at once.
+7. The answers to the class questions (`inClass` in `course.ts`) stand only in `Courses/*/class/`, which is private. Never write
+   them anywhere else, not even in a comment or a commit message.
+8. Pushing to `main` publishes the site at once.

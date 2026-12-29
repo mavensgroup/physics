@@ -224,12 +224,12 @@ export default defineLab<Params, State>({
       setupPatch: { n: 5, r: 2 },
       choices: [
         { id: "kept", text: "120, left over from the first call." },
-        { id: "new", text: "Nothing that you can rely on. It is a new box, and f = 1 has not run yet." },
+        { id: "new", text: "Nothing that you can rely on." },
         { id: "zero", text: "0, because Fortran sets every new variable to zero." },
       ],
       correctId: "new",
       explanation:
-        "The boxes of the first call are gone, and only the number 120 came back. The second call gets new ones, and Fortran does not set them to zero. That is why the function needs the line f = 1. Variables that are saved are the exception, and the notes warn about them.",
+        "It is a new box, and f = 1 has not run yet. The boxes of the first call are gone, and only the number 120 came back. Fortran does not set them to zero. That is why the function needs the line f = 1. Variables that are saved are the exception, and the notes warn about them.",
     },
     {
       id: "who-waits",

@@ -14,6 +14,24 @@ It fails the third. In (a) and (b) it gives $\ddot{X} \to 0$, as it should. For 
 \end{answer}
 \end{question}
 
+\begin{question}[audit]{The car seen from the train}
+How much energy does it take to bring a car of mass $m$ to twice the speed? Nothing is lost to friction. An AI writes:
+\begin{steps}
+\item From rest to the speed $v$, the engine must supply $\tfrac{1}{2}mv^2$.
+\item Now watch from a train that moves along at $v$. When the car goes from $v$ to $2v$, the passengers see it go from rest to $v$.
+\item The laws of physics are the same on the train, so the engine again supplies $\tfrac{1}{2}mv^2$.
+\item So $2v$ takes $mv^2$ in all, twice as much as $v$, and not four times.
+\end{steps}
+Find the invalid step, expose it, and say where the missing energy is.
+\begin{answer}
+Step 3. The laws are the same on the train, but the car is not alone. Its wheels push the Earth backwards, and seen from the train the Earth is moving.
+
+\emph{Test:} stay on the ground. From $v$ to $2v$ the car gains $\tfrac{1}{2}m(4v^2 - v^2) = \tfrac{3}{2}mv^2$, three times as much as in the first stage.
+
+\emph{Repair:} in the frame of the train, the Earth of mass $M$ moves backwards at $v$. While the car gains the momentum $mv$, the Earth gets the same amount backwards, and its kinetic energy grows by $v \times mv = mv^2$ (and a tiny $m^2v^2/2M$). Together with the $\tfrac{1}{2}mv^2$ of the car that is $\tfrac{3}{2}mv^2$ again. The energy that the engine supplies is the same in every frame. How it is shared between car and Earth is not.
+\end{answer}
+\end{question}
+
 \begin{question}[audit]{The railcar in the rain}
 A railcar of mass $m(t)$ rolls along a frictionless track at speed $v(t)$ while rain falls vertically into it at a constant rate $\dot{m} = \lambda > 0$. An AI writes:
 \begin{steps}

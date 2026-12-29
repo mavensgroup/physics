@@ -55,6 +55,14 @@ export function checkCourse(folder, files, info) {
     if (!(`colab/chapter-${n}.ipynb` in files)) wrong("course.ts", `lists a notebook for chapter ${n}, but colab/programs.mjs has no such chapter`);
   }
   if (!("cover.ts" in files)) warnings.push(`${folder}: has no cover.ts yet, so its page has no opening figure`);
+  const asked = info.units.filter((u) => u.inClass);
+  for (const { title, inClass } of asked) {
+    const { choices } = inClass;
+    if (choices.length < 3 || choices.length > 4 || new Set(choices).size !== choices.length) wrong("course.ts", `the class question of "${title}" needs three or four different choices`);
+    const long = choices.map((c) => [...c].length).sort((a, b) => b - a);
+    if (long[0] > 20 && long[0] > 1.6 * long[1]) warnings.push(`${folder}/course.ts: one choice of "${inClass.title}" is much longer than the others, so it draws the eye`);
+  }
+  if (asked.length > 0) for (const u of info.units) if (!u.inClass) warnings.push(`${folder}/course.ts: "${u.title}" has no question for class yet`);
   const books = (info.references ?? []).map((r) => r.id);
   if (new Set(books).size !== books.length) wrong("course.ts", "two references have the same id");
   if (books.length === 0) warnings.push(`${folder}/course.ts: has no references yet. List the course's books, and give each unit its further study`);

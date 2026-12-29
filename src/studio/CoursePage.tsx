@@ -1,8 +1,9 @@
 import { lazy, Suspense, type CSSProperties } from "react";
-import { courseHref, labHref, notesHref, questionsHref } from "../routing";
+import { classHref, courseHref, labHref, notesHref, questionsHref } from "../routing";
 import { GlobalBar, PageBar, PageHeader } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
 import type { AnyMechanicsLab, CourseLabs, CourseManifest, CourseUnit } from "./types";
+import { guessOf } from "./class/guess";
 import { FurtherStudy, References } from "./References";
 import { Sketch } from "./Sketch";
 import { Typeset } from "./Typeset";
@@ -98,13 +99,31 @@ function UnitLabs({
   );
 }
 
+/** The question for class, and the guess that this student has made. */
+function UnitClass({ course, unit }: { course: CourseManifest; unit: CourseUnit }) {
+  if (!unit.inClass) return null;
+  const guess = guessOf(course.id, unit.id, unit.inClass);
+  return (
+    <section className="unit-panel">
+      <h4 className="group-head"><Icon name="people" />In class</h4>
+      <a href={classHref(course.id, unit.id)} className="row-link">
+        <span>
+          <Typeset text={unit.inClass.title} />
+          <small>{guess ? `You say ${guess}. Bring it to class.` : "Make your guess before you come"}</small>
+        </span>
+        <span className="row-end"><Icon name="chevronRight" /></span>
+      </a>
+    </section>
+  );
+}
+
 /** The questions, and the chapter's programs on Google Colab, where they can be run and changed. */
 function UnitPractice({ course, unit }: { course: CourseManifest; unit: CourseUnit }) {
   const { folder, chapters } = course.notebooks ?? { folder: "", chapters: [] };
   const notebooks = unit.chapters.filter((c) => chapters.includes(c));
   if (!unit.loadQuestions && notebooks.length === 0) return null;
   return (
-    <section className="unit-practice">
+    <section className="unit-panel">
       <h4 className="group-head"><Icon name="pencil" />Practice</h4>
       <ul>
       {unit.loadQuestions && (
@@ -155,6 +174,7 @@ function Unit({
         {unit.chapters.map((c) => (
           <ReadingLink key={c} course={course} chapter={c} only={unit.chapters.length === 1} />
         ))}
+        <UnitClass course={course} unit={unit} />
       </div>
       {labs.length > 0 && (
         <div className="unit-gallery">
@@ -162,7 +182,7 @@ function Unit({
           <UnitLabs {...shared} icon="sliders" one="Workbench" many="Workbenches" labs={labs.filter((l) => l.kind === "exercise")} />
         </div>
       )}
-      <UnitPractice course={course} unit={unit} />
+      <div className="unit-practice"><UnitPractice course={course} unit={unit} /></div>
     </li>
   );
 }
@@ -242,6 +262,9 @@ export function CoursePage({
 
             <section className="block" aria-labelledby="units-head">
               <h2 id="units-head">Chapters</h2>
+              {course.units.some((u) => u.inClass) && (
+                <p className="section-lead">Every chapter has a question for class. Make your guess here first. The answer is not on this site.</p>
+              )}
               <ol className="units">
                 {course.units.map((u, i) => (
                   <Unit key={u.id} course={course} unit={u} labs={labs.byUnit[i] ?? []} completed={completed} />
