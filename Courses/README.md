@@ -260,6 +260,7 @@ looks wrong, fix the shared template, never the demo.
    long as it runs. Otherwise use smaller steps, more points, or end the run.
 7. **When a method is meant to fail, give the true reason,** and check that reason too.
 8. **Explain in the same words and symbols as the notes.** Presets and steps sit exactly on the slider's marks.
+9. **The notes lead to it.** One line in the section it belongs to, just before the result is given away: a question, then an `\href` to the demo in the same form as the links to the practice questions. Once per demo, twice at most.
 
 ## 7. Correctness
 
