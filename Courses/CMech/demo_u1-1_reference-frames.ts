@@ -334,16 +334,16 @@ export default defineLab<FrameParams, PlanetaryState>({
       setupPatch: { observer: "earth", showHalley: "off", zoomRange: 3.6, speed: 1.25 },
       choices: [
         {
-          id: "opposition",
-          text: "At opposition — when inner, faster Earth passes directly between the Sun and slower Mars (minimum Observer–Mars distance).",
+          id: "conjunction",
+          text: "At conjunction, when Mars passes behind the Sun, farthest from Earth.",
         },
         {
-          id: "conjunction",
-          text: "At superior conjunction — when Mars passes behind the Sun at maximum distance from Earth.",
+          id: "opposition",
+          text: "At opposition, when Earth passes between the Sun and Mars, nearest to it.",
         },
         {
           id: "perihelion",
-          text: "Only when Mars has large orbital eccentricity; perfectly circular orbits never show retrograde loops.",
+          text: "At perihelion, when Mars moves fastest: a circular orbit has no loops.",
         },
       ],
       correctId: "opposition",

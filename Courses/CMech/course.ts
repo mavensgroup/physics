@@ -6,7 +6,10 @@ export default {
   level: "B.Sc. (Hons.) / M.Sc.",
   title: "Classical Mechanics",
   subtitle:
-    "From Newtonian breakdown to Lagrangian symmetries, Hamiltonian phase-space geometry, rigid-body rotations, and Special Relativity — paired with interactive demos and numerical workbenches.",
+    "Why does a thrown book turn itself over, and who pays for the energy of a bead on a spinning wire? Start from F = ma, see where it gets stuck, and learn a better way to ask.",
+
+  // "Can you catch the AI?" at the top of the page: a question from pc_u1.tex, and its first wrong step
+  catchTheAI: { unit: "newton", question: "The railcar in the rain", wrongStep: 2 },
 
   // PDFs in this folder. Each unit's "Read notes" card opens the first one.
   reading: [

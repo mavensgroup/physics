@@ -337,17 +337,17 @@ export default defineLab<ActionParams, ActionState>({
           text: "The path you started from was not the true one, because the true path has the least action.",
         },
         {
-          id: "still-stationary",
-          text: "Nothing is wrong. The principle asks only that S does not change to first order, and the slope at α = 0 is still zero.",
+          id: "principle-fails",
+          text: "Hamilton's principle has failed: it holds only for motions shorter than half a period.",
         },
         {
-          id: "principle-fails",
-          text: "Hamilton's principle holds only for motions shorter than half a period.",
+          id: "still-stationary",
+          text: "Nothing is wrong: the principle asks only that S does not change to first order.",
         },
       ],
       correctId: "still-stationary",
       explanation:
-        "Hamilton's principle says that S is stationary, not that it is least. Halve α and the change of S falls to a quarter, so there is no first-order part, and Lagrange's equation follows as before. The first choice is the usual mistake, and the name “least action” invites it. For motions that are short enough, the true path does have the least action.",
+        "Hamilton's principle says that S is stationary, not that it is least. Halve α and the change of S falls to a quarter, so there is no first-order part, and Lagrange's equation follows as before. To expect the least action is the usual mistake, and the name “least action” invites it. For motions that are short enough, the true path does have the least action.",
     },
   ],
 

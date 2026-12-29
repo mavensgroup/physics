@@ -365,9 +365,9 @@ export default defineLab<RocketParams, RocketState>({
         "Two rockets start from rest in free space. Both have 100 t at launch, a payload of 4 t, and the same fuel in tanks of the same total mass. The first keeps its tank to the end. The second has two equal stages, and drops the first tank when it is empty. Which is faster when all the fuel is gone?",
       setupPatch: { payload: 4, tankPercent: 10, splitPercent: 50, exhaust: 3, gravity: "off" },
       choices: [
-        { id: "same", text: "They are equally fast: the same fuel leaves at the same speed, so it gives the same push." },
-        { id: "two-faster", text: "The rocket with two stages, because its second half of the fuel no longer has to push the empty tank." },
-        { id: "one-faster", text: "The rocket with one stage, because the other one throws away mass that already has momentum." },
+        { id: "two-faster", text: "The one with two stages, because its second burn does not push an empty tank." },
+        { id: "same", text: "Neither: the same fuel leaves at the same speed, so it gives the same push." },
+        { id: "one-faster", text: "The one with one stage, because the other throws away mass that has momentum." },
       ],
       correctId: "two-faster",
       explanation:
@@ -380,9 +380,9 @@ export default defineLab<RocketParams, RocketState>({
         "You may divide the fuel between the two stages as you like. Each tank weighs 10% of its own stage. Which division gives the highest final speed for a payload of 4 t out of 100 t?",
       setupPatch: { payload: 4, tankPercent: 10, splitPercent: 85, exhaust: 3, gravity: "off" },
       choices: [
-        { id: "equal", text: "Equal halves, so that both stages do the same work." },
-        { id: "second", text: "Most of it in the second stage, so that the fuel is burned when the rocket is light." },
-        { id: "first", text: "Most of it in the first stage: about five sixths." },
+        { id: "equal", text: "Equal halves, so that both stages do the same amount of work." },
+        { id: "second", text: "Most of it in the second stage, which burns when the rocket is light." },
+        { id: "first", text: "Most of it in the first stage, which has to push all the rest." },
       ],
       correctId: "first",
       explanation:

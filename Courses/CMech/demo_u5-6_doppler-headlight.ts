@@ -377,15 +377,15 @@ export default defineLab<HeadlightParams, HeadlightState>({
       choices: [
         {
           id: "unshifted",
-          text: "ν_lab = ν_0 — there is no radial motion along the line of sight at θ = 90°.",
+          text: "ν_lab = ν_0, because nothing moves along the line of sight at 90°.",
         },
         {
           id: "redshifted-inv-gamma",
-          text: "Redshifted to ν_lab = ν_0 / γ = 0.600 ν_0, measuring the time dilation of the moving emitter directly.",
+          text: "ν_lab = ν_0/γ = 0.600 ν_0, because the clock of a moving atom runs slow.",
         },
         {
           id: "blueshifted-gamma",
-          text: "Blueshifted to ν_lab = γ ν_0 = 1.667 ν_0, because the headlight effect squeezes energy sideways.",
+          text: "ν_lab = γν_0 = 1.667 ν_0, because the light is squeezed sideways.",
         },
       ],
       correctId: "redshifted-inv-gamma",
@@ -403,15 +403,15 @@ export default defineLab<HeadlightParams, HeadlightState>({
       choices: [
         {
           id: "ninety-degrees",
-          text: "90° — aberration tilts individual rays, but half still stay in the forward hemisphere.",
+          text: "90°, because half of the photons still fly into the forward half.",
         },
         {
           id: "twenty-six-degrees",
-          text: "About 25.8° (from sin θ_½ = 1/γ = √(1 − 0.90²) ≈ 0.436, i.e. cos θ_½ = 0.90).",
+          text: "About 25.8°, because the edge of the cone has cos θ_½ = β.",
         },
         {
           id: "five-degrees",
-          text: "About 5.7° (from θ_½ ≈ 1 − β = 0.10 rad).",
+          text: "About 5.7°, because the half-angle is 1 − β = 0.10 rad.",
         },
       ],
       correctId: "twenty-six-degrees",

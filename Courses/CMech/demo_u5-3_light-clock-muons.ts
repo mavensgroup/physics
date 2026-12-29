@@ -345,20 +345,20 @@ export default defineLab<MuonParams, MuonState>({
       choices: [
         {
           id: "both-dilate-and-contract",
-          text: "In S' the muon benefits from both effects at once: its lifetime dilates to γτ_0 AND the atmosphere shrinks to H/γ.",
-        },
-        {
-          id: "atmosphere-contracts",
-          text: "The 10 km atmosphere is at rest in the ground frame, so in S' it rushes upward as a Lorentz-contracted column of thickness H' = H/γ = 0.632 km, arriving in 2.11 μs < τ_0.",
+          text: "Its lifetime is dilated to γτ_0, and the atmosphere is contracted as well.",
         },
         {
           id: "faster-than-c",
-          text: "In S' the ground approaches faster than c at speed γv ≈ 15.8 c.",
+          text: "The ground rushes up faster than light, at a speed of γv ≈ 15.8 c.",
+        },
+        {
+          id: "atmosphere-contracts",
+          text: "The atmosphere is contracted to H/γ, and passes in about 2.1 μs.",
         },
       ],
       correctId: "atmosphere-contracts",
       explanation:
-        "Proper time τ_0 belongs to the muon (one clock present at birth and decay), whereas proper length H = 10 km belongs to the Earth. In S' the clock is not dilated, so you must never apply γ twice; instead the moving atmosphere contracts to H/γ = 0.632 km, giving the exact same exponent H'/(vτ_0) = H/(γvτ_0) = 0.960 and 38.3% survival.",
+        "Proper time τ_0 belongs to the muon (one clock present at birth and decay), whereas proper length H = 10 km belongs to the Earth. In S' the clock is not dilated, so you must never apply γ twice; instead the moving atmosphere contracts to H/γ = 0.632 km, which passes in 2.11 μs, giving the exact same exponent H'/(vτ_0) = H/(γvτ_0) = 0.960 and 38.3% survival.",
     },
   ],
 

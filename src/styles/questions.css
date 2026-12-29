@@ -3,7 +3,7 @@
 .questions > section + section { margin-top: var(--s8); }
 .questions > .btn { margin-top: var(--s7); }
 
-.question { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+.question { scroll-margin-top: var(--s8); padding: var(--s6) 0; border-top: 1px solid var(--line); }
 .questions h2 + .question { margin-top: var(--s4); }
 .question h3 { margin: var(--s1) 0 var(--s4); font-size: var(--text-lead); line-height: 1.35; }
 .question p:not(.kicker) { color: var(--ink-soft); line-height: 1.65; }
@@ -27,12 +27,20 @@
 /* What the AI wrote, set apart from the question itself */
 .question-list[data-list="steps"] { padding: var(--s4) var(--s4) var(--s4) 2.5rem; border-radius: var(--radius-card); background: var(--surface); }
 
-.answer { margin-top: var(--s5); }
-.answer > summary { list-style: none; cursor: pointer; }
-.answer > summary::-webkit-details-marker { display: none; }
-.answer[open] .when-closed, .answer:not([open]) .when-open { display: none; }
-.answer-body { margin-top: var(--s4); padding-left: var(--s4); border-left: 3px solid var(--accent); }
+/* The student's own attempt comes first, then stands beside the answer */
+.attempt { margin-top: var(--s5); }
+.attempt-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.answer { min-width: 0; margin-top: var(--s5); padding-left: var(--s4); border-left: 3px solid var(--accent); }
+.answer h4 { font-size: var(--text-label); font-weight: var(--medium); color: var(--ink-muted); }
+.answer > :not(h4):first-of-type { margin-top: var(--s1); }
+.questions .notice { font-size: var(--text-label); color: var(--tone); }
+
+/* Room for it to the right of the reading column */
+@media (min-width: 1120px) {
+  .answered { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: var(--s6); margin-right: -20rem; }
+  .answered .answer { order: -1; }
+}
 
 @media print {
-  .answer > summary { display: none; }
+  .attempt-actions { display: none; }
 }

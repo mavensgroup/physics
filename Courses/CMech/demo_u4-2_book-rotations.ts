@@ -372,15 +372,15 @@ export default defineLab<BookParams, BookState>({
       choices: [
         {
           id: "halves",
-          text: "About 0.015 — it halves linearly with ε, so even dθ/dt fails to commute.",
-        },
-        {
-          id: "quarters",
-          text: "About 0.0076 — it drops by a factor of 4 (scaling as ε²), so dividing dθ by dt leaves zero order mismatch as dt → 0.",
+          text: "About 0.015: it halves with the angle, because the mismatch goes as ε.",
         },
         {
           id: "vanishes",
-          text: "Exactly zero for any angle below 15°, where sin ε = ε.",
+          text: "Exactly zero, because below 15° the sine is the same as the angle.",
+        },
+        {
+          id: "quarters",
+          text: "About 0.0076: it falls to a quarter, because the mismatch goes as ε².",
         },
       ],
       correctId: "quarters",

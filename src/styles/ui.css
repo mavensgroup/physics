@@ -151,7 +151,7 @@
 
 .text-field { display: grid; gap: var(--s1); font-size: var(--text-label); color: var(--ink-soft); }
 
-.text-field input {
+.text-field :is(input, textarea) {
   min-height: var(--target);
   padding: 0 var(--s3);
   border: 1px solid var(--outline);
@@ -161,7 +161,8 @@
   font-size: var(--text-body);
 }
 
-.text-field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.text-field textarea { padding: var(--s3); line-height: 1.5; resize: vertical; field-sizing: content; }
+.text-field :is(input, textarea):focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 
 /* Radio choice */
 .choice {

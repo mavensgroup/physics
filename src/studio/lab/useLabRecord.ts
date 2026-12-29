@@ -21,7 +21,9 @@ export function useLabRecord(courseId: string, labId: string) {
   const update = useCallback(
     (change: (current: LabRecord) => LabRecord) => {
       // Start from what is stored, so work done in another tab is never overwritten
-      const next = change(latest.current.saved ? loadLabRecord(key) : latest.current.record);
+      const current = latest.current.saved ? loadLabRecord(key) : latest.current.record;
+      const next = change(current);
+      if (next === current) return;
       const ok = saveLabRecord(key, next);
       latest.current = { record: next, saved: ok };
       setRecord(next);

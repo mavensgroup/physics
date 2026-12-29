@@ -90,6 +90,19 @@
   .unit-gallery { grid-area: 3 / 1 / auto / span 2; margin-top: var(--s4); }
 }
 
+/* One flawed solution at the front door */
+.catch-card { padding: var(--s5); border-radius: var(--radius-stage); background: var(--surface); }
+.catch-card h3 { margin-top: var(--s3); }
+.catch-card > p { margin-top: var(--s2); max-width: var(--measure); color: var(--ink-soft); }
+.catch-card fieldset { margin-top: var(--s4); }
+.catch-card legend { font-weight: var(--medium); }
+.catch-card .choices { margin: var(--s3) 0 0; }
+.catch-card .choice:not([data-selected]) { background: var(--page-bg); }
+.catch-card .step-text { min-width: 0; overflow-wrap: anywhere; }
+.catch-card .step-number { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.catch-card .feedback { margin: var(--s4) 0 0; }
+.catch-card h4 { color: var(--tone); }
+
 /* The course's own figure, with a caption like any other figure */
 .course-hero { margin-bottom: var(--s7); }
 .course-hero .page-header { margin-bottom: var(--s5); }

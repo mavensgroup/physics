@@ -459,15 +459,15 @@ export default defineLab<RacketParams, RacketState>({
       choices: [
         {
           id: "smallest",
-          text: "Axis 1 (the smallest moment I_1), because small inertia offers the least gyroscopic resistance.",
+          text: "Axis 1, because the smallest moment of inertia resists a disturbance least.",
         },
         {
           id: "intermediate",
-          text: "Axis 2 (the intermediate moment I_2), where the two transverse Euler couplings share the same sign and feed each other exponentially.",
+          text: "Axis 2, because there the two small wobbles feed each other and grow.",
         },
         {
           id: "largest",
-          text: "Axis 3 (the largest moment I_3), because it carries the highest angular momentum at fixed spin.",
+          text: "Axis 3, because the largest moment of inertia carries the most angular momentum.",
         },
       ],
       correctId: "intermediate",
@@ -484,16 +484,16 @@ export default defineLab<RacketParams, RacketState>({
       setupPatch: { axis: "2", i1: 1.4, i2: 2.2, i3: 3.6, wobble: 0.2 },
       choices: [
         {
-          id: "energy-loss",
-          text: "Tumbling converts rotational kinetic energy T into angular momentum until L reverses.",
+          id: "saddle-separatrix",
+          text: "The curves near +L_2 meet at a saddle and lead right round to −L_2.",
         },
         {
-          id: "saddle-separatrix",
-          text: "The constant-L sphere touches the middle semi-axis √(2I_2 T) at a saddle X, so adjacent level curves wrap all the way around the ellipsoid to −L_2.",
+          id: "energy-loss",
+          text: "Tumbling turns kinetic energy into angular momentum until L reverses.",
         },
         {
           id: "space-flip",
-          text: "The angular momentum vector L flips upside-down in the laboratory frame every half-period.",
+          text: "The vector L turns upside down in the laboratory every half-period.",
         },
       ],
       correctId: "saddle-separatrix",

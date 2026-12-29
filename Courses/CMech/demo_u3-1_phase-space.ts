@@ -356,16 +356,16 @@ export default defineLab<LiouvilleParams, LiouvilleState>({
       setupPatch: { centerTheta: -1.4, centerP: 1.45, patchRadius: 0.32, integrator: "verlet" },
       choices: [
         {
-          id: "violates",
-          text: "Yes — chaotic or hyperbolic stretching near an unstable saddle increases phase-space area exponentially.",
+          id: "preserves",
+          text: "No: the outline grows longer and longer, but the area inside it stays the same.",
         },
         {
-          id: "preserves",
-          text: "No — Hamiltonian flow acts like an incompressible fluid: boundary perimeter stretches while enclosed 2D area stays strictly constant.",
+          id: "violates",
+          text: "Yes: stretching near the unstable point makes the area grow exponentially.",
         },
         {
           id: "harmonic-only",
-          text: "Area is conserved only inside the small-angle harmonic region, not across the nonlinear separatrix.",
+          text: "Yes: the area is conserved only for small swings, not across the separatrix.",
         },
       ],
       correctId: "preserves",
@@ -380,9 +380,9 @@ export default defineLab<LiouvilleParams, LiouvilleState>({
       mathLatex: "q_{n+1} = q_n + p_n\\Delta t, \\qquad p_{n+1} = p_n - q_n\\Delta t",
       setupPatch: { centerTheta: -1.1, centerP: 0.8, patchRadius: 0.3, integrator: "euler" },
       choices: [
-        { id: "one", text: "det J = 1 identically, with errors appearing only in phase angle." },
-        { id: "inflate", text: "det J = 1 + (Δt)² > 1, inflating phase-space area by (1 + Δt²)^N after N steps." },
-        { id: "shrink", text: "det J = 1 - (Δt)² < 1, shrinking the patch toward the origin." },
+        { id: "one", text: "det J = 1 exactly, so only the phase of the motion goes wrong." },
+        { id: "inflate", text: "det J = 1 + (Δt)², so the area grows at every step." },
+        { id: "shrink", text: "det J = 1 − (Δt)², so the area shrinks at every step." },
       ],
       correctId: "inflate",
       explanation:

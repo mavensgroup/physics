@@ -41,10 +41,13 @@ files in `Courses/`.
 | For | The teacher, in class | The student, alone |
 | Built on | `steps`: three to five guided steps | `presets`, `lenses`, sliders |
 | Ends in | One concept check | Predictions to commit to, then test |
-| Tabs | Explore, Concept check, Theory | Workbench, Predict, Theory, Log |
+| Tabs | Explore, Concept check, Theory | Predict, Workbench, Theory, Log |
+| On arrival | The first step, paused, so that the class can say what will happen | Predict, until every prediction is committed. After that, the Workbench |
 | Extra | Arrow keys and presenter remotes change the step | "Record" writes the meters to the student's log |
 
 One lab, one idea. If the title needs "and", it may be two labs.
+
+**Predict first.** Students who only watch a demonstration understand it no better than those who never see it; those who predict first do (Crouch, Fagen, Callan and Mazur, *Am. J. Phys.* 72, 835, 2004, [doi:10.1119/1.1707018](https://doi.org/10.1119/1.1707018)). So the template shows one question at a time. After committing, the student is sent to the simulation, and the explanation opens when they come back, or if they ask for it. A workbench opened before its predictions are committed stands still, with a link to the prediction and a "Skip" button. Nobody is ever locked out, and lecture view ignores all of this.
 
 ## 3. What happens to your file
 
@@ -84,7 +87,7 @@ The exact types are in [`src/studio/types.ts`](../src/studio/types.ts): `Mechani
 | `dt`, `stepsPerFrame` | See above |
 | `movesPerSecond` | Only for labs that go from move to move, such as one line of a program after another. Each `step` is then one move, and the step button makes one |
 | `init`, `step`, `views`, `meters` | See section 3. All four are pure: same input, same output. `step` returns a **new** state and never changes the old one |
-| `challenges` | `question`, `choices`, `correctId`, `explanation`, and `setupPatch`: the parameters loaded by "Test it in the simulation" |
+| `challenges` | `question`, `choices`, `correctId`, `explanation`, and `setupPatch`: the parameters loaded by "Test it in the simulation". Choices of one question have similar length and detail, wrong ones come from real misconceptions, and the reason goes into the explanation. `npm run check` warns when the right choice is more than 25% longer than every other. Vary the place of the right one too |
 | `notes` | The Theory tab: headings, paragraphs, an optional equation each |
 
 **Text.** Titles, labels, prose, captions and choices are plain text with Unicode: `ω₀`, `θ̇`, `½mv²`, `−`. An underscore
@@ -116,6 +119,8 @@ makes a subscript: `V_eff`. LaTeX works only in `equationLatex` and `mathLatex`,
 | `reference` | Auxiliary frames, phase space, the line of nodes |
 | `neutral` | Bodies, rods, tracks, supports |
 | `muted` | Ghosts, history, reference lines |
+
+**The first figure is the main one.** On a phone it comes first and stays in view, at about a third of the height of the screen, while the student moves the controls under it. So put there what the sliders change, and check that it can be read when it is that small. The second figure and the readings come after the controls.
 
 Good to know:
 - Items are drawn in order, so put the background first. `scene3d` hides nothing behind anything else: draw far things

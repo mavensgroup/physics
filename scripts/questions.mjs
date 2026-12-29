@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import katex from "katex";
 
 const macros = JSON.parse(readFileSync(new URL("../src/studio/mathMacros.json", import.meta.url), "utf8"));
-const KINDS = ["conceptual", "audit", "lab", "exam"];
+const KINDS = ["conceptual", "audit", "lab", "try", "exam"];
 const LISTS = ["parts", "choices", "steps"];
 export const SYMBOLS = { "\\,": "\u2009", "\\%": "%", "\\&": "&", "\\$": "$", "\\_": "_", "\\#": "#", "\\ ": " ", "\\'": "\u2019" };
 
@@ -186,6 +186,21 @@ export function parseQuestions(source, file = "questions") {
     sections.push(section);
   }
   return { sections };
+}
+
+const plain = (content) => content.map((c) => c.value ?? plain(c.content ?? [])).join("");
+
+/** Whether course.ts names a real question, with a real step, for "Can you catch the AI?". Returns what is wrong. */
+export function checkCatch(info, readSet) {
+  const { unit, question, wrongStep } = info.catchTheAI ?? {};
+  if (!info.catchTheAI) return [];
+  const n = info.units.findIndex((u) => u.id === unit) + 1;
+  if (n === 0) return [`catchTheAI names the unit "${unit}", which is not in the list of units`];
+  const found = readSet(n)?.sections.flatMap((s) => s.questions).find((q) => plain(q.title) === question);
+  if (!found) return [`catchTheAI names "${question}", but pc_u${n}.tex has no question with this title`];
+  const steps = found.body.find((b) => b.type === "steps")?.items.length ?? 0;
+  if (!Number.isInteger(wrongStep) || wrongStep < 1 || wrongStep > steps) return [`catchTheAI: "${question}" has ${steps} steps, so wrongStep cannot be ${wrongStep}`];
+  return [];
 }
 
 /** Vite plugin: `import set from "./unit.tex"` gives the parsed questions. */

@@ -24,6 +24,10 @@
 /* Labs without guided steps give the whole side column to the controls */
 .workbench:not(:has(.guide)) { grid-template-areas: "stage controls" "stage controls"; }
 
+/* Leads back to the prediction that goes with this simulation */
+.prediction-line { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: var(--target); margin-bottom: var(--s4); padding: 0 var(--s2) 0 var(--s4); border-radius: var(--radius-control); background: var(--surface); font-size: var(--text-label); }
+.prediction-line p { padding: var(--s2) 0; }
+
 .stage { grid-area: stage; min-width: 0; }
 .guide { grid-area: guide; min-width: 0; }
 .controls { grid-area: controls; min-width: 0; display: grid; gap: var(--s4); }
@@ -142,8 +146,10 @@ figcaption strong { font-weight: var(--semibold); }
 
 /* Predict and theory: a single reading column */
 .reading-column { max-width: var(--measure); }
-.challenge + .challenge { margin-top: var(--s7); padding-top: var(--s7); border-top: 1px solid var(--line); }
-.challenge h2 { margin-top: var(--s1); font-size: var(--text-heading); line-height: 1.35; }
+.challenge { scroll-margin-top: var(--s8); }
+.challenge h2 { margin-top: var(--s1); font-size: var(--text-heading); line-height: 1.35; outline: 0; }
+.challenge-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.next-move { margin-bottom: var(--s4); color: var(--ink-soft); }
 .choices { display: grid; gap: var(--s2); margin: var(--s5) 0; }
 .feedback { margin-bottom: var(--s5); padding-left: var(--s4); border-left: 3px solid var(--tone); }
 .feedback h3 { color: var(--tone); }
@@ -193,6 +199,37 @@ figcaption strong { font-weight: var(--semibold); }
   .figure-data:has(.program) { min-height: 0; }
   .guide { padding-bottom: 0; border-bottom: 0; }
   .controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--s4) var(--s6); }
+}
+
+/* Phones: the main figure comes first and stays below the bar while the controls move under it.
+   Then the second figure, the readings and the rest slide over it. Lecture view keeps its own layout */
+@media (max-width: 720px) {
+  :root:not([data-lecture]) {
+    --bar: 3rem;
+    --main-figure: clamp(12.5rem, 35vh, 18.5rem);
+  }
+  :root:not([data-lecture]) .workbench { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  :root:not([data-lecture]) :is(.stage, .figures, .figures > .figure:first-child) { display: contents; }
+
+  :root:not([data-lecture]) .figures > .figure:first-child > .figure-frame { order: 1; z-index: 2; box-shadow: 0 0 0 var(--s2) var(--page-bg); }
+  :root:not([data-lecture]) .figures > .figure:first-child :is(.figure-canvas, .figure-data) { height: var(--main-figure); min-height: 0; }
+  :root:not([data-lecture]) .figures > .figure:first-child .figure-data { overflow-y: auto; }
+  :root:not([data-lecture]) .figures > .figure:first-child > figcaption { order: 2; }
+  :root:not([data-lecture]) .stage-bar { order: 3; margin: var(--s4) 0 0; }
+  :root:not([data-lecture]) .guide { order: 4; margin-top: var(--s4); }
+  :root:not([data-lecture]) .controls { order: 5; margin-top: var(--s5); }
+  :root:not([data-lecture]) .figures > .figure:not(:first-child) { order: 6; padding-top: var(--s6); }
+  :root:not([data-lecture]) .meters { order: 7; margin-top: 0; padding-top: var(--s5); border-top: 0; }
+  :root:not([data-lecture]) :is(.figures > .figure:not(:first-child), .meters) { position: relative; z-index: 3; background: var(--page-bg); }
+
+  /* The figure takes the place of the title that hangs under the bar */
+  :root:not([data-lecture]) .tab-bar:has(~ main .workbench) .tab-title { display: none; }
+}
+
+/* A phone on its side is too low to keep the figure in view */
+@media (max-width: 720px) and (min-height: 30rem) {
+  :root:not([data-lecture]) .figures > .figure:first-child > .figure-frame { position: sticky; top: calc(var(--bar) + var(--s2)); }
+  :root:not([data-lecture]) :is(.controls, .guide, .stage-bar) :is(input, button, a) { scroll-margin-top: calc(var(--bar) + var(--main-figure) + var(--s5)); }
 }
 
 @media print {
