@@ -381,6 +381,13 @@ export interface UnitInfo {
   alsoShow?: ReadonlyArray<string>;
 }
 
+/** cover.ts: the figure at the top of the course page. It traces itself once, all lines but the accent ones in step. */
+export interface CourseCover {
+  /** What it shows, and what to notice. */
+  caption: string;
+  sketch: () => ReadonlyArray<SketchLayer>;
+}
+
 export interface CourseInfo {
   id: string;
   code: string;
@@ -414,6 +421,7 @@ export interface CourseLabs {
 export interface CourseManifest extends Omit<CourseInfo, "reading" | "units"> {
   reading: ReadonlyArray<{ href: string; title: string; subtitle: string }>;
   units: ReadonlyArray<CourseUnit>;
+  cover?: CourseCover;
   labCount: number;
   /** Chapters of the notes that can be read as web pages, by number. */
   chapters: ReadonlyMap<number, () => Promise<NotesChapter>>;

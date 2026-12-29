@@ -1,48 +1,12 @@
-import { useMemo } from "react";
+import type { CSSProperties } from "react";
 import { courseHref, labHref, notesHref, questionsHref } from "../routing";
 import { GlobalBar, PageBar, PageHeader } from "./Chrome";
 import { loadCompletedKeys } from "./progress";
-import type { AnyMechanicsLab, CourseLabs, CourseManifest, SketchLayer } from "./types";
+import type { AnyMechanicsLab, CourseLabs, CourseManifest, CourseUnit } from "./types";
 import { FurtherStudy, References } from "./References";
+import { Sketch } from "./Sketch";
 import { Typeset } from "./Typeset";
-import { Icon } from "./ui/Icon";
-
-function SketchPreview({ compute }: { compute: () => ReadonlyArray<SketchLayer> }) {
-  const svgPaths = useMemo(() => {
-    const layers = compute();
-    const all = layers.flatMap((l) => l.points);
-    if (all.length === 0) return [];
-    const xs = all.map((p) => p[0]);
-    const ys = all.map((p) => p[1]);
-    const xMin = Math.min(...xs);
-    const xMax = Math.max(...xs);
-    const yMin = Math.min(...ys);
-    const yMax = Math.max(...ys);
-    // One scale for both axes, so circles stay circles
-    const scale = Math.min(444 / Math.max(1e-6, xMax - xMin), 134 / Math.max(1e-6, yMax - yMin));
-    const xMid = (xMin + xMax) / 2;
-    const yMid = (yMin + yMax) / 2;
-
-    return layers.map((layer) => ({
-      role: layer.role,
-      d: layer.points
-        .map(([x, y], idx) => {
-          const sx = 240 + (x - xMid) * scale;
-          const sy = 85 - (y - yMid) * scale;
-          return `${idx === 0 ? "M" : "L"}${sx.toFixed(1)} ${sy.toFixed(1)}`;
-        })
-        .join(" "),
-    }));
-  }, [compute]);
-
-  return (
-    <svg className="sketch" viewBox="0 0 480 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      {svgPaths.map((p, i) => (
-        <path key={i} data-role={p.role} d={p.d} />
-      ))}
-    </svg>
-  );
-}
+import { Icon, type IconName } from "./ui/Icon";
 
 function LabGrid({
   courseId,
@@ -59,7 +23,7 @@ function LabGrid({
         <li key={lab.id}>
           <a href={labHref(courseId, lab.id)} className="lab-card">
             <div className="lab-thumb">
-              <SketchPreview compute={lab.sketch} />
+              <Sketch compute={lab.sketch} trace="hover" />
             </div>
             <p className="kicker">
               <Typeset text={lab.unit} />
@@ -74,34 +38,128 @@ function LabGrid({
   );
 }
 
-/** The web page of a chapter, which links to the PDF, or else the PDF itself. Many PDF apps ignore the position in a link and open at page 1, so it also says where to go. */
-function ReadingLink({ course, chapter }: { course: CourseManifest; chapter: number }) {
+/** The main path through a chapter. Its web page, which links to the PDF, or else the PDF itself. Many PDF apps ignore the position in a link and open at page 1, so it also says where to go. */
+function ReadingLink({ course, chapter, only }: { course: CourseManifest; chapter: number; only: boolean }) {
   const web = course.chapters.has(chapter);
   // LaTeX hyperref names every chapter's start "chapter.N", wherever its page ends up
   const href = web ? notesHref(course.id, chapter) : `${course.reading[0]?.href}#nameddest=chapter.${chapter}`;
   return (
-    <li>
-      <a href={href} className="row-link" {...(web ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
-        <span>Read Chapter {chapter} of the notes</span>
-        <span className="row-end">{web ? <Icon name="chevronRight" /> : <>PDF <Icon name="external" /></>}</span>
-      </a>
-    </li>
+    <a href={href} className="read-card" {...(web ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
+      <Icon name={web ? "webPage" : "pdf"} />
+      <span>
+        <strong>
+          {only ? "Read notes" : `Read Chapter ${chapter}`}
+          {only && <span className="sr-only">, Chapter {chapter}</span>}
+        </strong>
+        {web ? <span className="sr-only">, web page</span> : <small>PDF, Chapter {chapter}</small>}
+      </span>
+      <Icon name={web ? "chevronRight" : "external"} />
+    </a>
   );
 }
 
-/** The chapter's programs on Google Colab, where they can be run and changed. */
-function NotebookLink({ course, chapter }: { course: CourseManifest; chapter: number }) {
-  const { folder, chapters } = course.notebooks ?? { folder: "", chapters: [] };
-  if (!chapters.includes(chapter)) return null;
+/** Demos or workbenches: named once, with a picture of each under the name. */
+function UnitLabs({
+  courseId,
+  icon,
+  one,
+  many,
+  labs,
+  completed,
+}: {
+  courseId: string;
+  icon: IconName;
+  one: string;
+  many: string;
+  labs: ReadonlyArray<AnyMechanicsLab>;
+  completed: Set<string>;
+}) {
+  if (labs.length === 0) return null;
   return (
-    <li>
-      <a href={`${folder}/chapter-${chapter}.ipynb`} className="row-link" target="_blank" rel="noopener noreferrer">
-        <span>
-          Run the programs of Chapter {chapter}
-          <small>In your browser, with a Google account</small>
-        </span>
-        <span className="row-end">Colab <Icon name="external" /></span>
-      </a>
+    <section className="unit-labs" style={{ "--count": Math.min(labs.length, 4) } as CSSProperties}>
+      <h4 className="group-head"><Icon name={icon} />{labs.length === 1 ? one : many}</h4>
+      <ul>
+        {labs.map((lab) => (
+          <li key={lab.id}>
+            <a href={labHref(courseId, lab.id)} className="lab-tile">
+              <div className="lab-thumb"><Sketch compute={lab.sketch} width={280} trace="hover" /></div>
+              <p>
+                <Typeset text={lab.title} />
+                {completed.has(`${courseId}:${lab.id}`) && <small className="done">Completed</small>}
+              </p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The questions, and the chapter's programs on Google Colab, where they can be run and changed. */
+function UnitPractice({ course, unit }: { course: CourseManifest; unit: CourseUnit }) {
+  const { folder, chapters } = course.notebooks ?? { folder: "", chapters: [] };
+  const notebooks = unit.chapters.filter((c) => chapters.includes(c));
+  if (!unit.loadQuestions && notebooks.length === 0) return null;
+  return (
+    <section className="unit-practice">
+      <h4 className="group-head"><Icon name="pencil" />Practice</h4>
+      <ul>
+      {unit.loadQuestions && (
+        <li>
+          <a href={questionsHref(course.id, unit.id)} className="row-link">
+            <span>Questions with answers<span className="sr-only">, {unit.number}</span></span>
+            <span className="row-end"><Icon name="chevronRight" /></span>
+          </a>
+        </li>
+      )}
+      {notebooks.map((c) => (
+        <li key={c}>
+          <a href={`${folder}/chapter-${c}.ipynb`} className="row-link" target="_blank" rel="noopener noreferrer">
+            <span>
+              Run the programs{unit.chapters.length > 1 ? ` of Chapter ${c}` : <span className="sr-only"> of Chapter {c}</span>}
+              <small>In your browser, with a Google account</small>
+            </span>
+            <span className="row-end">Colab <Icon name="external" /></span>
+          </a>
+        </li>
+      ))}
+      </ul>
+    </section>
+  );
+}
+
+function Unit({
+  course,
+  unit,
+  labs,
+  completed,
+}: {
+  course: CourseManifest;
+  unit: CourseUnit;
+  labs: ReadonlyArray<AnyMechanicsLab>;
+  completed: Set<string>;
+}) {
+  const shared = { courseId: course.id, completed };
+  return (
+    <li className="unit">
+      <div className="unit-text">
+        <p className="kicker">{unit.number}</p>
+        <h3><Typeset text={unit.title} /></h3>
+        <p><Typeset text={unit.summary} /></p>
+        <FurtherStudy course={course} unit={unit} />
+      </div>
+      <div className="unit-reading">
+        {unit.chapters.map((c) => (
+          <ReadingLink key={c} course={course} chapter={c} only={unit.chapters.length === 1} />
+        ))}
+      </div>
+      {labs.length > 0 && (
+        <div className="unit-gallery">
+          <UnitLabs {...shared} icon="orbit" one="Demo" many="Demos" labs={labs.filter((l) => l.kind === "demo")} />
+          <UnitLabs {...shared} icon="sliders" one="Workbench" many="Workbenches" labs={labs.filter((l) => l.kind === "exercise")} />
+        </div>
+      )}
+      <UnitPractice course={course} unit={unit} />
     </li>
   );
 }
@@ -125,7 +183,7 @@ export function CoursePage({
     { id: "syllabus", label: "Syllabus" },
     { id: "demos", label: "Demos", count: demos.length },
     { id: "workbenches", label: "Workbenches", count: workbenches.length },
-  ];
+  ].filter((t) => t.count !== 0); // no tab for an empty page
   const tab = tabs.find((t) => t.id === requestedTab)?.id ?? "syllabus";
 
   return (
@@ -138,68 +196,35 @@ export function CoursePage({
         hrefFor={(id) => courseHref(course.id, id === "syllabus" ? undefined : id)}
       />
       <main className="page">
-        <PageHeader kicker={course.level} title={course.title} lead={course.subtitle} />
+        <div className={tab === "syllabus" ? "course-hero" : undefined}>
+          <div>
+            <PageHeader kicker={course.level} title={course.title} lead={course.subtitle} />
+            {tab === "syllabus" && course.reading.map((r) => (
+              <a key={r.href} href={r.href} target="_blank" rel="noopener noreferrer" className="pdf-card">
+                <Icon name="pdf" />
+                <span>
+                  <strong>{r.title}</strong>
+                  <small>{r.subtitle}</small>
+                </span>
+                <span className="row-end">PDF <Icon name="external" /></span>
+              </a>
+            ))}
+          </div>
+          {tab === "syllabus" && course.cover && (
+            <figure>
+              <Sketch compute={course.cover.sketch} width={480} height={400} trace="once" />
+              <figcaption><Typeset text={course.cover.caption} /></figcaption>
+            </figure>
+          )}
+        </div>
 
         {tab === "syllabus" && (
           <>
-            <section className="block" aria-labelledby="reading-head">
-              <h2 id="reading-head">Reading</h2>
-              <ul className="rows">
-                {course.reading.map((r) => (
-                  <li key={r.href}>
-                    <a href={r.href} target="_blank" rel="noopener noreferrer" className="row-link">
-                      <span>
-                        <strong>{r.title}</strong>
-                        <small>{r.subtitle}</small>
-                      </span>
-                      <span className="row-end">PDF <Icon name="external" /></span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
             <section className="block" aria-labelledby="units-head">
               <h2 id="units-head">Chapters</h2>
               <ol className="units">
                 {course.units.map((u, i) => (
-                  <li key={u.id} className="unit">
-                    <p className="kicker">{u.number}</p>
-                    <div>
-                      <h3><Typeset text={u.title} /></h3>
-                      <p><Typeset text={u.summary} /></p>
-                      <ul className="unit-labs">
-                        {u.chapters.map((c) => <ReadingLink key={c} course={course} chapter={c} />)}
-                        {u.chapters.map((c) => <NotebookLink key={c} course={course} chapter={c} />)}
-                        {labs.byUnit[i]?.map((lab) => (
-                          <li key={lab.id}>
-                            <a href={labHref(course.id, lab.id)} className="row-link">
-                              <span>
-                                <Typeset text={lab.title} />
-                                <small>{lab.kind === "demo" ? "Demo" : "Workbench"}</small>
-                              </span>
-                              <span className="row-end">
-                                {completed.has(`${course.id}:${lab.id}`) && <span className="done">Completed</span>}
-                                <Icon name="chevronRight" />
-                              </span>
-                            </a>
-                          </li>
-                        ))}
-                        {u.loadQuestions && (
-                          <li>
-                            <a href={questionsHref(course.id, u.id)} className="row-link">
-                              <span>
-                                Practice questions<span className="sr-only">, {u.number}</span>
-                                <small>With answers</small>
-                              </span>
-                              <span className="row-end"><Icon name="chevronRight" /></span>
-                            </a>
-                          </li>
-                        )}
-                      </ul>
-                      <FurtherStudy course={course} unit={u} />
-                    </div>
-                  </li>
+                  <Unit key={u.id} course={course} unit={u} labs={labs.byUnit[i] ?? []} completed={completed} />
                 ))}
               </ol>
             </section>

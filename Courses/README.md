@@ -26,7 +26,7 @@ Courses/
     ├── demo_u2-2_....ts          Chapter 2, second
     ├── pc_u1.tex                 Chapter 1, practice questions
     ├── pc_u2.tex                 Chapter 2, practice questions
-    ├── cover.ts                  A drawing for the course. Not shown at present
+    ├── cover.ts                  The figure at the top of the course page, and its caption
     ├── web/                      Chapters as web pages. Made for you from notes/, so don't edit them
     ├── colab/                    Programs to run on Google Colab. Edit programs.mjs; the notebooks are made for you
     └── notes/                    Private: the LaTeX source of the notes. Never published
@@ -103,7 +103,7 @@ You write only LaTeX. When the notes change, `npm run check` and `npm run dev` r
 - For now, figures must be drawn in TikZ.
 - Code in `minted` and `\mnt`, listings with their captions, and footnotes all work.
 
-A unit with more than one chapter lists them in `course.ts`, as in `chapter: [5, 6]`, and gets a "Read Chapter" link for
+A unit with more than one chapter lists them in `course.ts`, as in `chapter: [5, 6]`, and gets a "Read Chapter" card for
 each.
 
 ### To do: make this fully automatic

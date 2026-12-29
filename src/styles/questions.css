@@ -9,7 +9,7 @@
 .question p:not(.kicker) { color: var(--ink-soft); line-height: 1.65; }
 .question p + p, .question p + ol, .question ol + p { margin-top: var(--s3); }
 
-.question-list { display: grid; gap: var(--s2); margin-top: var(--s3); padding-left: 1.75rem; color: var(--ink-soft); }
+.question-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); margin-top: var(--s3); padding-left: 1.75rem; color: var(--ink-soft); }
 .question-list > li::marker { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .question-list[data-list="parts"], .question-list[data-list="choices"] { list-style: none; padding-left: 0; counter-reset: part; }
 .question-list[data-list="parts"] > li, .question-list[data-list="choices"] > li { counter-increment: part; position: relative; padding-left: 2rem; }

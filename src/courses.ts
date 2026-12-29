@@ -1,14 +1,16 @@
 /// <reference types="vite/client" />
-import type { AnyMechanicsLab, CourseInfo, CourseManifest, NotesChapter, QuestionSet } from "./studio/types";
+import type { AnyMechanicsLab, CourseCover, CourseInfo, CourseManifest, NotesChapter, QuestionSet } from "./studio/types";
 
 // Builds every course from its folder in Courses/. The file names say where things go:
 //   demo_u2-1_any-name.ts   first demo or workbench of unit 2
+//   cover.ts                the figure at the top of the course page
 //   pc_u2.tex               practice questions of unit 2
 //   web/chapter-1.json      chapter 1 of the notes, made by scripts/notes.mjs
 //   colab/chapter-1.ipynb   its programs as a notebook, made by scripts/notebooks.mjs
 // scripts/courses.mjs checks the names and serves the PDFs.
 
 const infos = import.meta.glob<CourseInfo>("../Courses/*/course.ts", { eager: true, import: "default" });
+const covers = import.meta.glob<CourseCover>("../Courses/*/cover.ts", { eager: true, import: "default" });
 const demos = import.meta.glob<AnyMechanicsLab>("../Courses/*/demo_u*.ts", { import: "default" });
 const questions = import.meta.glob<QuestionSet>("../Courses/*/pc_u*.tex", { import: "default" });
 const chapters = import.meta.glob<NotesChapter>("../Courses/*/web/chapter-*.json", { import: "default" });
@@ -34,6 +36,7 @@ function build(path: string, info: CourseInfo): CourseManifest {
   const files = demosIn(folder);
   return {
     ...info,
+    cover: covers[`${folder}cover.ts`],
     labCount: files.length,
     chapters: new Map(
       (info.reading[0]?.web ?? []).flatMap((n) => {

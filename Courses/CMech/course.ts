@@ -8,7 +8,7 @@ export default {
   subtitle:
     "From Newtonian breakdown to Lagrangian symmetries, Hamiltonian phase-space geometry, rigid-body rotations, and Special Relativity — paired with interactive demos and numerical workbenches.",
 
-  // PDFs in this folder. Each unit's "Read Chapter ..." link opens the first one.
+  // PDFs in this folder. Each unit's "Read notes" card opens the first one.
   reading: [
     {
       file: "cmech.pdf",
