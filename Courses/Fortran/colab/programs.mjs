@@ -731,5 +731,72 @@ plt.xlabel("atom"); plt.ylabel("time (ps)"); plt.colorbar(label="spin component"
         },
       ],
     },
+    10: {
+      programs: [
+        {
+          name: "chain_crash",
+          title: "A program that stops",
+          about: "One step too far in a row of spins. Read the report: first the message, then the first line that names your own file. The program is *meant* to stop.",
+          tries: ["Repair the loop. The energy must be 1.", "In the last cell, take out `$FLAGS`. Does the faulty program still stop?"],
+        },
+        {
+          name: "four_atoms",
+          title: "Where was the NaN born?",
+          about: "Four atoms that touch each other. The energy should be -6.",
+          tries: ["Write `-g -ffpe-trap=invalid,zero,overflow` behind `$FLAGS`, and run it again. Which line does the report name?", "Repair the program. Does it give -6 now?"],
+        },
+        {
+          name: "copper_wrong",
+          title: "Nine neighbours in place of twelve",
+          about: "The crystal of copper, with a fault of one word. Hunt for it before you read the solution in the notes.",
+          tries: ["Print the number of neighbours of atom 1 and of atom 85.", "Print the distance from atom 1 to atom 14, and work it out by hand too.", "Set `cells = 8`. Is the average nearer to 12 now? Why?"],
+        },
+        {
+          name: "check_crystal",
+          files: ["crystal", "check_crystal"],
+          title: "Tests that stay",
+          about: "The repaired procedures as a module, and what we know about crystals as a program.",
+          tries: ["Put `int` back in place of `nint` in the module. How many tests notice it?", "Make another fault of your own. Is there a test that sees it? If not, write one.", "Add a test: the distance from p to q must be the same as from q to p."],
+        },
+        {
+          name: "where_time",
+          files: ["crystal", "rooms", "where_time"],
+          title: "Where does the time go?",
+          about: "All pairs against near ones only. It takes about ten seconds.",
+          tries: ["Write `-O2` in place of `$FLAGS`. What do you gain?", "Say how long each way will take for 20 cubes along an edge. Then add 20 to `sizes`."],
+        },
+        {
+          name: "ring_states",
+          title: "Four faults in a ring",
+          about: "The program of the lab below. It stops with an error, and that is only the first fault. The exact energy of each spin is -0.46287.",
+          code: {
+            ring_states: `program ring_states
+  use, intrinsic :: iso_fortran_env, only: wp => real64
+  implicit none
+  integer, parameter :: n = 10
+  real(wp), parameter :: t = 2.0_wp              ! temperature, in units of J/k_B
+  integer :: s(n), state, i, e
+  real(wp) :: weight, total, mean
+
+  mean = 0.0_wp
+  do state = 0, 2**n
+    do i = 1, n
+      s(i) = 2 * mod(state / 2**i, 2) - 1        ! the binary digits of state: up or down
+    end do
+    e = 0
+    do i = 1, n
+      e = e - s(i) * s(i+1)                      ! the ring: the last one meets the first
+    end do
+    weight = exp(-e / t)
+    total = total + weight
+    mean = mean + e * weight
+  end do
+  write (*, '(a, f9.5)') "Energy of each spin: ", mean / total / n
+end program ring_states`,
+          },
+          tries: ["Repair one fault at a time, and write down how you found it.", "Print the sum of all magnetisations. What must it be?"],
+        },
+      ],
+    },
   },
 };

@@ -1,0 +1,239 @@
+% Practice questions for chapter 10. The format is explained in Courses/README.md.
+% Numbers were checked with gfortran 16 and git 2.
+\begin{questions}{Test yourself}
+\begin{question}[conceptual]{Where would you look?}
+You do not see the program, only how it behaves. What do you suspect first, and what is your first step?
+\begin{parts}
+\item The same program with the same input gives another result at every run. No random numbers are used.
+\item The energy is always exactly $0$, for every input.
+\item Everything is right for $1000$ atoms. For $100\,000$ atoms the number of pairs is negative.
+\item The first hundred steps look good, and then every number is \texttt{NaN}.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item Memory that nobody has filled: a variable that was never set, or an array read beyond its end. Compile with \texttt{-g -Wall -Wextra -fcheck=all}. With \texttt{-O2} added, \texttt{gfortran} finds more variables that were never set.
+\item A division of two whole numbers, such as \mnt{1 / 2}, or a result that is worked out and never handed back. Print the factors one by one.
+\item An integer that has become too large. $100\,000^2 = 10^{10}$, and a default integer ends near $2.1 \times 10^9$. Count with \mnt{int64}.
+\item One bad operation, somewhere before the first \texttt{NaN} that you see. Set the trap: \texttt{-ffpe-trap=invalid,zero,overflow}.
+\end{parts}
+These are suspicions and not proofs. The first step is there to test them.
+\end{answer}
+\end{question}
+
+\begin{question}[conceptual]{Read the report}
+A program looks for the steepest drop in the magnetisation of a sample. There are five readings. It stops with this report (the system's own lines are left out):
+\begin{minted}{text}
+At line 20 of file steepest.f90
+Fortran runtime error: Index '6' of dimension 1 of array 'm' above upper bound of 5
+
+#3  in drop
+    at steepest.f90:20
+#4  in steepest
+    at steepest.f90:10
+\end{minted}
+Lines 9 to 11 and line 20 are
+\begin{minted}{fortran}
+do i = 1, size(t)
+  largest = max(largest, drop(i))
+end do
+d = (m(i) - m(i+1)) / (t(i+1) - t(i))
+\end{minted}
+\begin{parts}
+\item In which line did it stop, and in which line is the mistake?
+\item Which value had \mnt{i}?
+\item A friend repairs it by adding a sixth reading, \mnt{0.0}, to both lists. What do you say?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item It stopped in line 20, but the mistake is in line \textbf{9}. Five readings have only four steps between them, so the loop must end at \mnt{size(t) - 1}. The function did what it was asked. The backtrace led to the caller, and the mistake is right beside it.
+\item $5$, because \mnt{i+1} was $6$.
+\item The program would no longer stop, and that is the danger. It would work with a reading that nobody has made, at a temperature of $0$. The step from $1100$ to $0$ is not a measurement.
+\end{parts}
+With the repaired loop, the steepest drop is $0.01$ for each kelvin, between $1000$ and $1040\,\mathrm{K}$.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The test that is always happy}
+An AI writes a test for the copper crystal of the notes:
+\begin{steps}
+\item Each atom of copper has $12$ nearest neighbours, so the average must be $12$.
+\item Real numbers should not be compared with \mnt{==}, so a small tolerance is used:
+\begin{minted}{fortran}
+if (mean - 12.0_wp < 1.0e-8_wp) then
+  write (*, '(a)') "copper  ok"
+else
+  error stop "copper: wrong"
+end if
+\end{minted}
+\item The program prints \texttt{copper  ok}. So the neighbours are counted correctly.
+\end{steps}
+Which step is wrong? What does the test say about the faulty program, whose average is $9.188$?
+\begin{answer}
+Step 2. The tolerance is right, but \mnt{abs} is missing. Any average \emph{below} $12$ passes: $9.188 - 12$ is negative, and so it is smaller than $10^{-8}$. The faulty program gets an \texttt{ok}, and so would one that finds no neighbours at all.
+
+\emph{Test the test:} give it $9.188$ in place of \mnt{mean}. It must fail.
+
+\emph{Repair:} \mnt{if (abs(mean - 12.0_wp) < 1.0e-8_wp)}. Better still, ask every atom: \mnt{all(n == 12)}. These are whole numbers, so they may be compared exactly.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{The line that cured it}
+A program sometimes prints a wrong total. An AI looks for the fault:
+\begin{steps}
+\item To see what happens, it adds \mnt{write (*, *) total} inside the loop.
+\item Now the total is right, in ten runs out of ten.
+\item So the fault is gone. The \mnt{write} is annoying, but it does no harm and can stay.
+\end{steps}
+Which step is wrong? What does this behaviour tell you?
+\begin{answer}
+Step 3. A \mnt{write} does not change \mnt{total}, so it cannot have repaired anything. It has only moved things about in the memory, and the fault does not show at the moment.
+
+But that is a valuable hint. When a harmless line changes the result, the program almost certainly uses memory that it should not: a variable that was never set, or an array beyond its end.
+
+\emph{Test:} take the line out again, and compile with \texttt{-g -O2 -Wall -Wextra -fcheck=all}.
+
+\emph{Repair:} the usual reason here is a missing \mnt{total = 0.0_wp} before the loop.
+\end{answer}
+\end{question}
+
+\begin{question}[audit]{Ten times faster?}
+A simulation takes $100$ seconds. The profiler says that $60\%$ of the time is spent on forces. An AI plans:
+\begin{steps}
+\item The forces take the largest share, so begin there.
+\item With a list of near atoms, the forces are worked out ten times faster.
+\item So the whole simulation will take $10$ seconds in place of $100$.
+\end{steps}
+Which step is wrong? How long will it take? And what if the forces took no time at all?
+\begin{answer}
+Step 3. Only the forces become faster. They took $60$ seconds and now take $6$. The other $40$ seconds stay. Together that is $\mathbf{46}$ seconds, and the program is $2.2$ times faster.
+
+If the forces took no time at all, $40$ seconds would be left. More than $2.5$ times faster is not possible in this way.
+
+\emph{What next?} Measure again. The largest share is now in the other part.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Four faults in a ring}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Ten spins sit in a ring. Each points up or down, so there are $2^{10} = 1024$ states. This program goes through all of them and works out the mean energy at $T = 2$ (in units of $J/k_B$). It has four faults.
+\begin{minted}{fortran}
+program ring_states
+  use, intrinsic :: iso_fortran_env, only: wp => real64
+  implicit none
+  integer, parameter :: n = 10
+  real(wp), parameter :: t = 2.0_wp              ! temperature, in units of J/k_B
+  integer :: s(n), state, i, e
+  real(wp) :: weight, total, mean
+
+  mean = 0.0_wp
+  do state = 0, 2**n
+    do i = 1, n
+      s(i) = 2 * mod(state / 2**i, 2) - 1        ! the binary digits of state: up or down
+    end do
+    e = 0
+    do i = 1, n
+      e = e - s(i) * s(i+1)                      ! the ring: the last one meets the first
+    end do
+    weight = exp(-e / t)
+    total = total + weight
+    mean = mean + e * weight
+  end do
+  write (*, '(a, f9.5)') "Energy of each spin: ", mean / total / n
+end program ring_states
+\end{minted}
+With $K = 1/T$, the exact energy of each spin is
+\[
+-\tanh K \; \frac{1 + \tanh^{n-2} K}{1 + \tanh^{n} K} .
+\]
+\begin{parts}
+\item Find the four faults. For each one, write down how you found it.
+\item Repair them, and compare with the exact value.
+\item One of the four does \emph{not} change the energy. Which one, and why? Which other quantity would have shown it?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item In the order in which one usually finds them:
+\begin{parts}
+\item \mnt{s(i+1)} goes beyond the end for the last spin. \texttt{-fcheck=all} stops there, and even the compiler warns. It must be \mnt{s(modulo(i, n) + 1)}.
+\item \mnt{total} is never set to $0$. This may give a different result each time, or \texttt{NaN}. The compiler warns with \texttt{-O2 -Wall}.
+\item The loop over the states goes to \mnt{2**n}. That makes $1025$ states, one too many. Print the number of states.
+\item \mnt{2**i} must be \mnt{2**(i-1)}. The binary digits begin with $2^0$. Print the ten spins for the states $0$, $1$ and $2$: states $0$ and $1$ are the same.
+\end{parts}
+\item $-0.46287$, and the exact value is $-0.46287$. (With one state too many it would be $-0.48531$.)
+\item The fourth. With \mnt{2**i}, spin $10$ is always down. So half of the states are missing, and the others appear twice. But for each missing state there is one with all spins turned over, and it has the same energy. The \emph{magnetisation} shows it: added up over all states, it must be exactly $0$, and it is not.
+\end{parts}
+The lesson: one correct number does not test everything. Test a second quantity.
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{How far do the rooms help?}
+\emph{AI tools are allowed. What counts is your verification, not your code.}
+
+Use the modules \mnt{crystal} and \mnt{rooms} of the notes. Take copper with $16$ cubes along each edge, and \mnt{a = 1.0_wp}, so that the edge is $16$. Compile with \texttt{-O2}.
+\begin{parts}
+\item Measure both ways of counting for the reach $0.78$, $1.55$, $3.1$ and $5.2$. Do they agree each time?
+\item \mnt{neighbours_near} looks into $27$ rooms out of $m^3$, where $m$ is the number of rooms along the edge. Work out this share for each reach, and compare it with your times.
+\item For which reach is there no gain any more? Why?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item They must agree. Each atom has $12$, $54$, $530$ and $2346$ neighbours. On our computer all pairs took $3.5$, $3.7$, $3.9$ and $4.4$ seconds, and the rooms $0.02$, $0.17$, $1.2$ and $4.9$ seconds.
+\item $m = 20$, $10$, $5$ and $3$, so the shares are $0.3\%$, $2.7\%$, $22\%$ and $100\%$. The times follow the shares. In the second case we expect $2.7\%$ of $3.7\,\mathrm{s}$, about $0.1\,\mathrm{s}$, and found $0.17\,\mathrm{s}$.
+\item For $5.2$. With three rooms along the edge, the $27$ rooms are the whole crystal. Every pair is looked at, as before, and the walk through the lists comes on top. The trick helps only when the reach is much smaller than the crystal.
+\end{parts}
+\end{answer}
+\end{question}
+
+\begin{question}[lab]{Go back to the version that worked}
+Make a folder with a program of yours that works, and one test that ends with \mnt{error stop} if the result is wrong.
+\begin{parts}
+\item Begin with Git, and make the first commit.
+\item Make eight more commits, each with one small change, such as a comment or another format. In one of them, hide a fault. Better: let a friend do it.
+\item Find the guilty commit with \texttt{git bisect}. How many tests did it take? How many do you expect?
+\item Look at the commit, and repair the fault in a \emph{new} commit. Why not remove the old one?
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item \texttt{git init}, \texttt{git add .}, \texttt{git commit -m "..."}. Put the name of the compiled program into \texttt{.gitignore} first.
+\item Run the test after the last one. It must fail, or there is nothing to find.
+\item \texttt{git bisect start HEAD} and the number of the first commit, then \texttt{git bisect run sh try.sh}. One of eight commits must be guilty, and $2^3 = 8$, so about \textbf{three} tests are needed. At the end, \texttt{git bisect reset}.
+\item \texttt{git show} with the number of the commit shows the change. The old page stays in the notebook, because it is true: this is what the program was on that day, and results from that day were made with it. If others have a copy already, a changed past would also confuse them.
+\end{parts}
+\end{answer}
+\end{question}
+\end{questions}
+
+\begin{questions}{Exam practice}
+\begin{question}[exam]{How many tests?}
+A program had $5000$ commits. The first is right and the last is wrong, and one commit in between brought the fault. How many tests are needed at most, if you always go to the middle? And how many if you go through them one by one from the beginning?
+\begin{answer}
+$4999$ commits may be guilty. $2^{12} = 4096$ is not enough, and $2^{13} = 8192$ is. So \textbf{13} tests at most. One by one, it may take $4998$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{A larger crystal}
+A program that compares each atom with every other takes $2.0$ seconds for $5000$ atoms. Another, which divides the crystal into rooms, takes $0.1$ seconds. How long will each take for $50\,000$ atoms, with the same reach?
+\begin{answer}
+The first grows as $N^2$: $100 \times 2.0 = \mathbf{200}$ seconds. The second grows as $N$: $10 \times 0.1 = \mathbf{1}$ second. The gain was $20$, and it becomes $200$. The larger the problem, the more the method matters.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Which option?}
+Which option of \texttt{gfortran} helps, and what does it do?
+\begin{parts}
+\item The backtrace shows only \texttt{???}.
+\item The program reads \mnt{x(0)} of an array that begins at $1$.
+\item Somewhere a square root of a negative number is taken.
+\item The tests have passed, and a long calculation is to begin.
+\end{parts}
+\begin{answer}
+\begin{parts}
+\item \texttt{-g}: keeps the names and line numbers for the report.
+\item \texttt{-fcheck=all}: looks at each index while the program runs, and stops at the wrong one.
+\item \texttt{-ffpe-trap=invalid}: stops at the operation that has no meaning.
+\item \texttt{-O2}: the compiler works harder to make the program fast. Leave out \texttt{-fcheck=all} now, because the checks cost time.
+\end{parts}
+\end{answer}
+\end{question}
+\end{questions}

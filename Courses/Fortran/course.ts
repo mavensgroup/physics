@@ -13,14 +13,14 @@ export default {
       file: "fortran.pdf",
       title: "Computational Physics",
       subtitle: "With Fortran 2018. New chapters are added as they are written.",
-      web: [1, 2, 3, 4, 5, 6, 7, 8, 9], // chapters that are web pages too
+      web: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // chapters that are web pages too
     },
   ],
 
   // Programs to run on Google Colab. colab/programs.mjs lists them; npm run check makes the notebooks
   notebooks: {
     folder: "https://colab.research.google.com/github/mavensgroup/physics/blob/main/Courses/Fortran/colab",
-    chapters: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    chapters: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
   },
 
   references: [
@@ -50,6 +50,15 @@ export default {
       edition: "online lecture notes, MAVENs Group, 2026",
       href: "https://mavens-group.github.io/lectures/2026-05-mc/",
       note: "Further reading once you can program: random sampling, the Metropolis algorithm and the Ising model. Its examples are in Python.",
+    },
+    {
+      id: "progit",
+      short: "Chacon and Straub, Pro Git",
+      authors: "S. Chacon and B. Straub",
+      title: "Pro Git",
+      edition: "2nd edition, Apress, 2014, free online",
+      href: "https://git-scm.com/book/en/v2",
+      note: "All about Git, from the first commit to large projects. The first two chapters are enough for a long time.",
     },
   ],
 
@@ -137,6 +146,15 @@ export default {
         "Arrays that grow while the program runs, types that carry their own arrays, how data travels between procedures, a first simulated magnet, and pointers: for things that are shared, joined or chosen while the program runs.",
       chapter: 9,
       furtherStudy: [{ book: "metcalf", where: "Ch. 6" }],
+    },
+    {
+      id: "debugging",
+      number: "Chapter 10",
+      title: "When It Goes Wrong: Finding Faults in Minutes",
+      summary:
+        "Reading a crash report, catching the first NaN, narrowing down a wrong result by halves, tests that stay, finding out where the time goes, and Git: the way back to the version that worked.",
+      chapter: 10,
+      furtherStudy: [{ book: "progit", where: "Ch. 1–2" }],
     },
   ],
 } satisfies CourseInfo;
