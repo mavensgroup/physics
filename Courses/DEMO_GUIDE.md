@@ -120,6 +120,8 @@ makes a subscript: `V_eff`. LaTeX works only in `equationLatex` and `mathLatex`,
 | `neutral` | Bodies, rods, tracks, supports |
 | `muted` | Ghosts, history, reference lines |
 
+**The first figure is the main one.** On a phone it comes first and stays in view, at about a third of the height of the screen, while the student moves the controls under it. So put there what the sliders change, and check that it can be read when it is that small. The second figure and the readings come after the controls.
+
 Good to know:
 - Items are drawn in order, so put the background first. `scene3d` hides nothing behind anything else: draw far things
   first, and keep solid bodies as outlines.

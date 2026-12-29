@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { ViewDescriptor } from "../types";
 import { Typeset } from "../Typeset";
 import { withMinus } from "../typesetText";
@@ -21,8 +21,19 @@ function Bar({ from, to, tone }: { from: number; to: number; tone: string }) {
 }
 
 function Code({ view }: { view: Extract<DataView, { kind: "code" }> }) {
+  const box = useRef<HTMLDivElement>(null);
+  const running = view.marks.find((m) => m.tone === "primary")?.line;
+  // Where the program is longer than its frame, the running line stays in sight
+  useEffect(() => {
+    const line = running === undefined ? undefined : box.current?.querySelectorAll("code > span")[running];
+    if (!box.current || !line || box.current.scrollHeight <= box.current.clientHeight) return;
+    const [frame, at] = [box.current.getBoundingClientRect(), line.getBoundingClientRect()];
+    if (at.top < frame.top + at.height || at.bottom > frame.bottom - at.height) {
+      box.current.scrollTop += at.top + at.height / 2 - (frame.top + frame.height / 2);
+    }
+  }, [running]);
   return (
-    <div className="figure-data figure-top">
+    <div ref={box} className="figure-data figure-top">
       <pre className="program" tabIndex={0}>
         <code>
           {view.lines.map((line, i) => (

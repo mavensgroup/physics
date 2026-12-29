@@ -201,6 +201,37 @@ figcaption strong { font-weight: var(--semibold); }
   .controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--s4) var(--s6); }
 }
 
+/* Phones: the main figure comes first and stays below the bar while the controls move under it.
+   Then the second figure, the readings and the rest slide over it. Lecture view keeps its own layout */
+@media (max-width: 720px) {
+  :root:not([data-lecture]) {
+    --bar: 3rem;
+    --main-figure: clamp(12.5rem, 35vh, 18.5rem);
+  }
+  :root:not([data-lecture]) .workbench { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  :root:not([data-lecture]) :is(.stage, .figures, .figures > .figure:first-child) { display: contents; }
+
+  :root:not([data-lecture]) .figures > .figure:first-child > .figure-frame { order: 1; z-index: 2; box-shadow: 0 0 0 var(--s2) var(--page-bg); }
+  :root:not([data-lecture]) .figures > .figure:first-child :is(.figure-canvas, .figure-data) { height: var(--main-figure); min-height: 0; }
+  :root:not([data-lecture]) .figures > .figure:first-child .figure-data { overflow-y: auto; }
+  :root:not([data-lecture]) .figures > .figure:first-child > figcaption { order: 2; }
+  :root:not([data-lecture]) .stage-bar { order: 3; margin: var(--s4) 0 0; }
+  :root:not([data-lecture]) .guide { order: 4; margin-top: var(--s4); }
+  :root:not([data-lecture]) .controls { order: 5; margin-top: var(--s5); }
+  :root:not([data-lecture]) .figures > .figure:not(:first-child) { order: 6; padding-top: var(--s6); }
+  :root:not([data-lecture]) .meters { order: 7; margin-top: 0; padding-top: var(--s5); border-top: 0; }
+  :root:not([data-lecture]) :is(.figures > .figure:not(:first-child), .meters) { position: relative; z-index: 3; background: var(--page-bg); }
+
+  /* The figure takes the place of the title that hangs under the bar */
+  :root:not([data-lecture]) .tab-bar:has(~ main .workbench) .tab-title { display: none; }
+}
+
+/* A phone on its side is too low to keep the figure in view */
+@media (max-width: 720px) and (min-height: 30rem) {
+  :root:not([data-lecture]) .figures > .figure:first-child > .figure-frame { position: sticky; top: calc(var(--bar) + var(--s2)); }
+  :root:not([data-lecture]) :is(.controls, .guide, .stage-bar) :is(input, button, a) { scroll-margin-top: calc(var(--bar) + var(--main-figure) + var(--s5)); }
+}
+
 @media print {
   .global-bar, .tab-bar, .pager, .no-print { display: none; }
   .page { padding: 0; }
