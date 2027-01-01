@@ -6,6 +6,7 @@ import { withMinus, withUnit } from "../typesetText";
 import { Button, IconButton } from "../ui/Button";
 import { ToggleGroup } from "../ui/ToggleGroup";
 import { ControlPanel } from "./ControlPanel";
+import { dataFile, download } from "./download";
 import { Figure } from "./Figure";
 import { GuidePanel } from "./GuidePanel";
 import type { NextTab } from "./nextTab";
@@ -151,6 +152,18 @@ export function Workbench({
             {lab.kind === "exercise" && (
               <Button icon={recorded ? "check" : undefined} onClick={record}>
                 <span aria-live="polite">{recorded ? "Recorded" : "Record"}</span>
+              </Button>
+            )}
+            {lab.data && !lecture && (
+              <Button
+                icon="download"
+                title="Download the numbers of this run, since the last restart"
+                onClick={() => {
+                  const run = sim.readData();
+                  download(`${lab.id}.csv`, dataFile(lab, run.params, run.rows, window.location.href), "text/csv");
+                }}
+              >
+                Data
               </Button>
             )}
             <IconButton

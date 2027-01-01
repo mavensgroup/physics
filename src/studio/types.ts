@@ -255,6 +255,16 @@ export interface MechanicsLab<P extends ParamRecord = ParamRecord, S = unknown> 
   movesPerSecond?: number;
   init: (params: P) => S;
   step: (state: S, params: P, dt: number) => S;
+  /**
+   * What "Data" downloads: one row of numbers for each frame, or for each move. `row` returns nothing once the run is over.
+   * Column names are plain text with the unit, such as "theta (rad)", so that every program can read them.
+   */
+  data?: {
+    /** What no control shows but a program needs to repeat the run: constants, units. Take the values from the code. */
+    note?: string;
+    columns: ReadonlyArray<string>;
+    row: (state: S, params: P) => ReadonlyArray<number> | undefined;
+  };
   views: (state: S, params: P, lens: string) => ReadonlyArray<ViewDescriptor>;
   meters: (state: S, params: P) => ReadonlyArray<MeterReading>;
   challenges: ReadonlyArray<PredictionChallenge<P>>;

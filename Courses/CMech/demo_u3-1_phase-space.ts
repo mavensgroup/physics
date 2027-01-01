@@ -236,6 +236,12 @@ export default defineLab<LiouvilleParams, LiouvilleState>({
     };
   },
 
+  data: {
+    note: "m = g = l = 1, so H = p^2/2 - cos(theta) up to a constant",
+    columns: ["t (in units of sqrt(l/g))", "area / area at the start"],
+    row: (s) => [s.t, polygonArea(s.boundary) / Math.max(1e-9, s.area0)],
+  },
+
   views(state, _params, lens) {
     const sepUpper: Array<readonly [number, number]> = [];
     const sepLower: Array<readonly [number, number]> = [];

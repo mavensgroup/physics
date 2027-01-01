@@ -111,6 +111,26 @@ Step 4. Successive maxima of $\cos\gamma\theta$ satisfy $\gamma\Delta\theta = 2\
 \end{answer}
 \end{question}
 
+\begin{question}[audit]{How close do they come?}
+A particle of mass $m$ and kinetic energy $T$ flies straight at a second one, also of mass $m$, that is at rest and free to move. They repel each other with the potential energy $V = k/r$, and nothing else acts on them. How close do they come? An AI writes:
+\begin{steps}
+\item At the start they are far apart, so the total energy is $T$.
+\item The repulsion is conservative, so the total energy is still $T$ at every later moment.
+\item At the closest approach the particles have stopped, so all the energy is potential energy: $k/r_{\min} = T$.
+\item Hence $r_{\min} = k/T$.
+\end{steps}
+Find the invalid step, expose it with a test, and repair it.
+\begin{answer}
+Step 3 is wrong. At the closest approach the particles have stopped \emph{relative to each other}, not in the laboratory.
+
+\emph{Test:} the total momentum is $mv$ at the start, and no outside force acts. If both particles stood still, it would be zero.
+
+\emph{Repair:} at the closest approach both move with the speed of the centre of mass, $v/2$. They still have the kinetic energy $\tfrac{1}{2}(2m)(v/2)^2 = T/2$. Only the other half is left for the potential energy, $k/r_{\min} = T/2$, so $r_{\min} = 2k/T$.
+
+\emph{Check:} the relative motion has the energy $\tfrac{1}{2}\mu v^2$ with $\mu = m/2$, which is $T/2$ again. If the target is very heavy, $\mu \to m$, and the answer of the AI becomes right.
+\end{answer}
+\end{question}
+
 \begin{question}[lab]{Kapitza's inverted pendulum}
 \emph{AI and Python are allowed. What counts is your verification, not your code.}
 
@@ -284,6 +304,40 @@ A particle of mass $m$ moves along a line under a constant force $F$. It leaves 
 \[ \act = \int_0^\tau \left(\tfrac{1}{2}m\dot{x}^2 + Fx\right)\dd t = \frac{F^2\tau^3}{24m} - \frac{F^2\tau^3}{12m} = -\frac{F^2\tau^3}{24m}. \]
 
 \emph{Check:} staying at $x = 0$ is another path with the same end points. It gives zero, which is larger, as it must be if the true path makes the action least.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Twice the energy, twice the angle}
+Alpha particles are scattered by a thin foil of a heavy metal, and Rutherford's formula holds. A detector at $60^\circ$ counts $N$ particles in a minute. Now the energy of the particles is doubled, and the detector is moved to $120^\circ$, at the same distance from the foil. The beam brings as many particles as before. The detector now counts
+\begin{choices}
+\item $N/4$
+\item $N/9$
+\item $N/18$
+\item $N/36$
+\end{choices}
+\begin{answer}
+\textbf{(d)}. The count is proportional to $E^{-2}\sin^{-4}(\Theta/2)$. Twice the energy gives a factor $1/4$. The angle gives $(\sin 30^\circ/\sin 60^\circ)^4 = (1/\sqrt{3})^4 = 1/9$. Together $1/36$.
+
+Choice (a) forgets the angle, (b) forgets the energy, and (c) takes $E^{-1}$ in place of $E^{-2}$.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{Swept up by a planet}
+A swarm of small stones comes from far away towards a planet of radius $R$ without air. The escape speed at its surface is $v_e$. Far away, all the stones move in the same direction with the speed $v_e/\sqrt{3}$ relative to the planet. What is the cross-section for hitting the planet, in units of $\pi R^2$?
+\begin{answer}
+\textbf{4}. A stone with the largest impact parameter $b$ just grazes the surface with some speed $v_s$. Energy gives $v_s^2 = v_\infty^2 + v_e^2$, and angular momentum gives $bv_\infty = Rv_s$. So
+\[ \sigma = \pi b^2 = \pi R^2\left(1 + \frac{v_e^2}{v_\infty^2}\right) = \pi R^2(1 + 3). \]
+
+\emph{Check:} very fast stones are hardly bent, and $\sigma \to \pi R^2$. The slower they are, the more of them are caught.
+\end{answer}
+\end{question}
+
+\begin{question}[exam]{More than sixty degrees}
+Small particles are scattered by a fixed hard ball and lose no energy. What fraction of those that hit it is turned by more than $60^\circ$?
+\begin{answer}
+\textbf{3/4}. The ball scatters equally in all directions, so the fraction is the part of the full solid angle that lies beyond $60^\circ$: $\tfrac{1}{2}(1 + \cos 60^\circ) = \tfrac{3}{4}$.
+
+\emph{Check} with the impact parameter: $\Theta > 60^\circ$ needs $b < R\cos 30^\circ$, and $\pi b^2/\pi R^2 = \cos^2 30^\circ = \tfrac{3}{4}$.
 \end{answer}
 \end{question}
 \end{questions}

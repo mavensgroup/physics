@@ -218,6 +218,12 @@ export default defineLab<RheonomicParams, RheonomicState>({
     };
   },
 
+  data: {
+    note: `m = ${MASS} kg, g = ${G} m/s^2; the wire is y = (curvature / 2) x^2 + (lift speed) t`,
+    columns: ["t (s)", "x (m)", "vx (m/s)", "E = T + V (J)", "h (J)"],
+    row: (s, q) => [s.t, s.x, s.vx, labEnergy(s.x, s.vx, s.t, q.curvature, q.liftSpeed), jacobiIntegral(s.x, s.vx, q.curvature, q.liftSpeed)],
+  },
+
   views(state, params, lens) {
     const k = params.curvature;
     const u = params.liftSpeed;

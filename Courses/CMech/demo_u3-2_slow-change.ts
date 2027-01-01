@@ -213,6 +213,12 @@ export default defineLab<SlowParams, SlowState>({
     };
   },
 
+  data: {
+    note: `m = ${MASS} kg, g = ${G} m/s^2, length at the start ${L0} m, let go at ${THETA0} rad`,
+    columns: ["t (s)", "theta (rad)", "p_theta (kg m^2/s)", "E / E at the start", "omega / omega at the start"],
+    row: (s, q) => [s.t, s.theta, s.p, relative(s, q).energy, relative(s, q).frequency],
+  },
+
   views(s, q, lens) {
     const { length } = relative(s, q);
     const bob = [length * Math.sin(s.theta), -length * Math.cos(s.theta)] as const;

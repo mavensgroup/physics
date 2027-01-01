@@ -288,6 +288,11 @@ export default defineLab<RacketParams, RacketState>({
     };
   },
 
+  data: {
+    columns: ["t (s)", "omega_1 (rad/s)", "omega_2 (rad/s)", "omega_3 (rad/s)"],
+    row: (s) => [s.t, ...s.omega],
+  },
+
   views(s, q, lens) {
     // Reconstruct physical half-lengths (a > b >= c >= 0) of a uniform block from (I_1, I_2, I_3).
     const rawA = Math.sqrt(Math.max(0.02, q.i2 + q.i3 - q.i1));

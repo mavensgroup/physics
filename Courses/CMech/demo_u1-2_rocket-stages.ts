@@ -276,6 +276,11 @@ export default defineLab<RocketParams, RocketState>({
     return { t, one, two, traceOne: [...s.traceOne, [t, one.v]], traceTwo: [...s.traceTwo, [t, two.v]] };
   },
 
+  data: {
+    columns: ["t (s)", "v with one stage (km/s)", "v with two stages (km/s)"],
+    row: (s) => [s.t, s.one.v, s.two.v],
+  },
+
   views(s, p, lens) {
     const end = allFuel(p) / burnRate(p);
     const burning = s.t < end;

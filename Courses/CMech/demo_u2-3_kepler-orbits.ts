@@ -226,6 +226,12 @@ export default defineLab<KeplerParams, KeplerState>({
     };
   },
 
+  data: {
+    note: `m = ${MASS}, k = ${K_GRAV}; V(r) = -k/r + beta/r^2; time step 0.006 times the setting above`,
+    columns: ["t", "x", "y", "px", "py", "E", "L_z"],
+    row: (s, q) => [s.t, s.point.x, s.point.y, s.point.px, s.point.py, totalEnergy(s.point, q.beta), angularMomentum(s.point)],
+  },
+
   views(state, params, lens) {
     const e = params.eccentricity;
     const half = halfWidth(e);

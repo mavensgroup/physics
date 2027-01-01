@@ -304,6 +304,11 @@ export default defineLab<CoriolisParams, CoriolisState>({
     };
   },
 
+  data: {
+    columns: ["t (s)", "x east (m)", "y north (m)", "z up (m)"],
+    row: (s) => (s.landHold > 0 ? undefined : [s.t, s.x, s.y, s.z]),
+  },
+
   views(s, q, lens) {
     const lat = (q.latDeg * Math.PI) / 180;
     const omega = q.exag * OMEGA_EARTH;

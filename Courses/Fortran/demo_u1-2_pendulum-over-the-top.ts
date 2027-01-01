@@ -136,6 +136,12 @@ export default defineLab<Params, State>({
     return { t, bob, exact: { angle, speed }, farthest, history: [...s.history.slice(-1499), [t, e]], highest: Math.max(s.highest, e) };
   },
 
+  data: {
+    note: `g = ${G} m/s^2, l = ${LENGTH} m, let go from rest`,
+    columns: ["t (s)", "angle (rad)", "speed (rad/s)", "energy (in units of m g l)", "true angle (rad)"],
+    row: (s) => [s.t, s.bob.angle, s.bob.speed, energy(s.bob), s.exact.angle],
+  },
+
   views(s, p): ReadonlyArray<ViewDescriptor> {
     const e0 = -Math.cos(p.start * DEGREE);
     const end = Math.max(20, s.t);

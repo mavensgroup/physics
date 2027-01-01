@@ -89,7 +89,7 @@ export default {
       number: "Chapter 2",
       title: "The Lagrangian Formulation & Central Forces",
       summary:
-        "Holonomic vs. non-holonomic constraints, virtual δr vs. real dr, D'Alembert's principle, Noether's theorem, Jacobi integral h vs. E, and Bertrand's central-force orbits.",
+        "Holonomic vs. non-holonomic constraints, virtual δr vs. real dr, D'Alembert's principle, Noether's theorem, Jacobi integral h vs. E, Bertrand's central-force orbits, and scattering.",
       inClass: {
         title: "A bead on a rising wire",
         question: [

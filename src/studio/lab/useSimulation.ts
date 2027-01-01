@@ -21,6 +21,8 @@ export type SubscribeToView = (index: number, listener: ViewListener) => () => v
 
 const FRAME_MS = 1000 / 60;
 const METER_INTERVAL_MS = 85;
+/** More than five minutes of frames. A longer run keeps its beginning. */
+const MAX_ROWS = 20000;
 
 function describe(view: ViewDescriptor): FigureMeta {
   const lines = view.kind === "plot2d" ? [...view.series, ...(view.horizontalRules ?? [])] : [];
@@ -58,6 +60,22 @@ export function useSimulation(lab: AnyMechanicsLab, params: ParamRecord, lens: s
   const [meters, setMeters] = useState<ReadonlyArray<MeterReading>>(first.meters);
   const [running, setRunning] = useState(startRunning);
 
+  // The rows of this run, for the download. They belong to one set of parameters
+  const rows = useRef<Array<ReadonlyArray<number>>>([]);
+  const collecting = useRef(false);
+  const collect = useCallback(() => {
+    if (!collecting.current || !lab.data) return;
+    const row = rows.current.length < MAX_ROWS ? lab.data.row(stateRef.current, paramsRef.current) : undefined;
+    if (row) rows.current.push(row);
+    else collecting.current = false;
+  }, [lab]);
+  const collectAfresh = useCallback(() => {
+    rows.current = [];
+    collecting.current = true;
+    collect();
+  }, [collect]);
+  useEffect(collectAfresh, [collectAfresh]);
+
   const publishViews = useCallback(() => {
     const views = lab.views(stateRef.current, paramsRef.current, lensRef.current);
     viewsRef.current = views;
@@ -80,11 +98,15 @@ export function useSimulation(lab: AnyMechanicsLab, params: ParamRecord, lens: s
 
   const advance = useCallback(
     (frames: number) => {
-      for (let i = 0; i < frames * (lab.movesPerSecond ? 1 : lab.stepsPerFrame); i++) {
-        stateRef.current = lab.step(stateRef.current, paramsRef.current, lab.dt);
+      for (let frame = 0; frame < frames; frame++) {
+        const before = stateRef.current;
+        for (let i = 0; i < (lab.movesPerSecond ? 1 : lab.stepsPerFrame); i++) {
+          stateRef.current = lab.step(stateRef.current, paramsRef.current, lab.dt);
+        }
+        if (stateRef.current !== before) collect();
       }
     },
-    [lab],
+    [lab, collect],
   );
 
   useEffect(publish, [publish, lens]);
@@ -137,8 +159,11 @@ export function useSimulation(lab: AnyMechanicsLab, params: ParamRecord, lens: s
     apply(next: ParamRecord, restart: boolean) {
       paramsRef.current = next;
       if (restart) stateRef.current = lab.init(next);
+      collectAfresh();
       publish();
     },
+    /** The numbers of this run so far, and the parameters they were made with. */
+    readData: () => ({ rows: rows.current, params: paramsRef.current }),
     stepOnce() {
       advance(1);
       publish();

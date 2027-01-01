@@ -13,6 +13,7 @@ import {
 } from "../progress";
 import type { AnyMechanicsLab, CourseManifest, ParamRecord } from "../types";
 import { ClearWork } from "./ClearWork";
+import { download } from "./download";
 import { LabPager } from "./LabPager";
 import { formatTime, LogView } from "./LogView";
 import { PredictView } from "./PredictView";
@@ -168,12 +169,7 @@ export function LabStudio({
       ...entries.map((l, i) => `${i + 1}. **[${formatTime(l.at)}] ${l.summary}**  \n   ${l.detail}`),
       "",
     ];
-    const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${course.id}-${lab.id}-verification-log.md`;
-    a.click();
-    URL.revokeObjectURL(url);
+    download(`${course.id}-${lab.id}-verification-log.md`, lines.join("\n"), "text/markdown");
   };
 
   return (

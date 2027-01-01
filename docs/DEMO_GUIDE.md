@@ -87,6 +87,7 @@ The exact types are in [`src/studio/types.ts`](../src/studio/types.ts): `Mechani
 | `dt`, `stepsPerFrame` | See above |
 | `movesPerSecond` | Only for labs that go from move to move, such as one line of a program after another. Each `step` is then one move, and the step button makes one |
 | `init`, `step`, `views`, `meters` | See section 3. All four are pure: same input, same output. `step` returns a **new** state and never changes the old one |
+| `data` | Optional. The numbers behind the "Data" button, which saves the run as a text file that Fortran, Python and a spreadsheet can read: `columns` (plain text with units), `row` (one row for each frame; nothing once the run is over), and `note` (constants that no control shows). With these a student must be able to repeat the run in a program of their own |
 | `challenges` | `question`, `choices`, `correctId`, `explanation`, and `setupPatch`: the parameters loaded by "Test it in the simulation". An optional formula, `mathLatex`, waits behind "Show a hint" and stands under the explanation later, so the question must be complete without it. Choices of one question have similar length and detail, wrong ones come from real misconceptions, and the reason goes into the explanation. `npm run check` warns when the right choice is more than 25% longer than every other. Vary the place of the right one too |
 | `notes` | The Theory tab: headings, paragraphs, an optional equation each |
 

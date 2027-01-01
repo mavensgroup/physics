@@ -276,6 +276,12 @@ export default defineLab<TopParams, TopState>({
     };
   },
 
+  data: {
+    note: `I_1 = I_2 = ${I1} kg m^2, I_3 = ${I3} kg m^2; Euler angles z-x-z`,
+    columns: ["t (s)", "theta (rad)", "phi (rad)", "psi (rad)"],
+    row: (s) => [s.t, Math.atan2(Math.hypot(s.axis[0], s.axis[1]), s.axis[2]), s.phiUnwrapped, s.psi],
+  },
+
   views(state, params, lens) {
     const equator: Array<Vec3> = [];
     const meridianX: Array<Vec3> = [];
