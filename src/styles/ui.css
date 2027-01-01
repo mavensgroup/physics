@@ -52,6 +52,8 @@
   border-radius: 50%;
   color: var(--ink-soft);
 }
+/* A button that opens and closes something says only what it will do next */
+details[open] > summary .when-closed, details:not([open]) > summary .when-open { display: none; }
 
 .icon { width: 1.25em; height: 1.25em; flex: none; }
 

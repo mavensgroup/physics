@@ -140,7 +140,7 @@ A body with principal moments $(I_1, I_2, I_3) = (1, 2, 3)$ moves with no torque
 \end{parts}
 \begin{answer}
 \begin{parts}
-\item For a spin of 1 the wobble has angular frequency $1/\sqrt{3} = 0.577$ about axis 1 and $1.00$ about axis 3, and stays as small as it began. A forward Euler program fails the first check: with a time step of 0.05, $T$ has grown by about 20\% at $t = 80$.
+\item For a spin of 1 the wobble has angular frequency $1/\sqrt{3} = 0.577$ about axis 1 and $1.00$ about axis 3, and stays as small as it began. A forward Euler program fails the first check: with a time step of 0.05 and $\varepsilon = 10^{-3}$, $T$ has grown by about 20\% at $t = 80$.
 \item $t_1 = 6.38$, $10.38$, $14.37$ and $18.35$.
 \item It grows as $\ln(1/\varepsilon)$. The wobble grows as $e^{\Gamma t}$ with $\Gamma = 1/\sqrt{3}$, so a wobble ten times smaller needs an extra time $(\ln 10)/\Gamma = 3.99$ to reach the same size. The flips then repeat, with $\omega_2$ passing through zero every $2t_1$.
 \item It never flips, because $\boldsymbol{\omega} = (0, 1, 0)$ is an exact solution. This is an equilibrium, not a stable one: stability is about what happens to a small disturbance, and here every one grows. No real throw has $\varepsilon = 0$.
@@ -204,15 +204,15 @@ A thin hoop is released from rest on a plane inclined at $30^\circ$. What is the
 \begin{question}[exam]{A disc on a tilted axle}
 A thin uniform disc rotates about a fixed axle through its centre. The axle makes an angle of $45^\circ$ with the normal to the disc. The angle between the angular momentum about the centre and the angular velocity is closest to
 \begin{choices}
-\item $0^\circ$
-\item $18^\circ$
-\item $27^\circ$
 \item $45^\circ$
+\item $27^\circ$
+\item $18^\circ$
+\item $0^\circ$
 \end{choices}
 \begin{answer}
-\textbf{(b)}. A disc has $I_3 = 2I_1$ along its normal. The components of $\vb{L}$ along the disc and along the normal are in the ratio $I_1\sin 45^\circ : I_3\cos 45^\circ = 1 : 2$, so $\vb{L}$ makes $26.6^\circ$ with the normal. The angle with $\boldsymbol{\omega}$ is $45^\circ - 26.6^\circ = 18.4^\circ$.
+\textbf{(c)}. A disc has $I_3 = 2I_1$ along its normal. The components of $\vb{L}$ along the disc and along the normal are in the ratio $I_1\sin 45^\circ : I_3\cos 45^\circ = 1 : 2$, so $\vb{L}$ makes $26.6^\circ$ with the normal. The angle with $\boldsymbol{\omega}$ is $45^\circ - 26.6^\circ = 18.4^\circ$.
 
-Choice (c) is the angle from the normal, not from the axle.
+Choice (b) is the angle from the normal, not from the axle.
 \end{answer}
 \end{question}
 
@@ -243,13 +243,13 @@ A puck of mass $m$ lies at rest on frictionless ice, at a distance $r$ from the 
 \begin{choices}
 \item $m\Omega^2r$ outward
 \item zero
-\item $m\Omega^2r$ inward
 \item $2m\Omega^2r$ inward
+\item $m\Omega^2r$ inward
 \end{choices}
 \begin{answer}
-\textbf{(c)}. In this frame the puck moves in a circle of radius $r$ at speed $\Omega r$. The centrifugal force is $m\Omega^2r$ outward and the Coriolis force is $2m\Omega^2r$ inward.
+\textbf{(d)}. In this frame the puck moves in a circle of radius $r$ at speed $\Omega r$. The centrifugal force is $m\Omega^2r$ outward and the Coriolis force is $2m\Omega^2r$ inward.
 
-\emph{Check:} the sum is exactly the centripetal force for that circular motion. Choices (a) and (d) each forget one of the two forces.
+\emph{Check:} the sum is exactly the centripetal force for that circular motion. Choices (a) and (c) each forget one of the two forces.
 \end{answer}
 \end{question}
 

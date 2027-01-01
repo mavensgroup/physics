@@ -69,7 +69,6 @@ export function PredictView({
         <p className="kicker"><Typeset text={ch.kicker} /></p>
         <fieldset>
           <legend><h2 tabIndex={-1}><Typeset text={ch.question} /></h2></legend>
-          {ch.mathLatex && <MathTex latex={ch.mathLatex} display />}
           <div className="choices">
             {ch.choices.map((c) => {
               const selected = answer?.choiceId === c.id;
@@ -94,6 +93,17 @@ export function PredictView({
           </div>
         </fieldset>
 
+        {/* The formula often settles the question, so it waits until the student asks for it or has answered */}
+        {ch.mathLatex && !explained && (
+          <details className="hint">
+            <summary className="btn" data-variant="text">
+              <span className="when-closed">Show a hint</span>
+              <span className="when-open">Hide the hint</span>
+            </summary>
+            <MathTex latex={ch.mathLatex} display />
+          </details>
+        )}
+
         <div aria-live="polite">
           {locked && !explained && (
             <p className="next-move">Your answer is saved. See for yourself whether it holds. The explanation will be here when you come back.</p>
@@ -102,6 +112,7 @@ export function PredictView({
             <div className="feedback" data-tone={correct ? "ok" : "warn"}>
               <h3>{correct ? "Your prediction holds" : "Your prediction doesn’t hold"}</h3>
               <p><Typeset text={ch.explanation} /></p>
+              {ch.mathLatex && <MathTex latex={ch.mathLatex} display />}
             </div>
           )}
         </div>

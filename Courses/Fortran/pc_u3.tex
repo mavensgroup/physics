@@ -235,11 +235,11 @@ Which condition is always the same as \mnt{.not. (i > 0 .and. j > 0)} for intege
 \begin{choices}
 \item \mnt{i < 0 .or. j < 0}
 \item \mnt{i <= 0 .and. j <= 0}
-\item \mnt{i <= 0 .or. j <= 0}
 \item \mnt{i < 0 .and. j < 0}
+\item \mnt{i <= 0 .or. j <= 0}
 \end{choices}
 \begin{answer}
-\textbf{(c)}. ``Not both'' means that at least one fails, and the opposite of \mnt{>} is \mnt{<=}. With $i = 0$, $j = 1$ the original is true, while (a), (b) and (d) are false.
+\textbf{(d)}. ``Not both'' means that at least one fails, and the opposite of \mnt{>} is \mnt{<=}. With $i = 0$, $j = 1$ the original is true, while (a), (b) and (c) are false.
 \end{answer}
 \end{question}
 
@@ -255,13 +255,13 @@ It gives false, true, false and true. The brackets are not needed, since \mnt{.a
 \begin{question}[exam]{Which one does not compile?}
 \texttt{i} is an integer and \texttt{x} is a \mnt{real(wp)}. Which of these does the compiler refuse?
 \begin{choices}
-\item \mnt{if (x > 1.0_wp) i = 2}
 \item \mnt{if (1 < i < 5) i = 2}
+\item \mnt{if (x > 1.0_wp) i = 2}
 \item \mnt{if (i > 1 .and. i < 5) x = 2.0_wp}
 \item \mnt{if (.not. i == 3) i = 3}
 \end{choices}
 \begin{answer}
-\textbf{(b)}. \mnt{1 < i} is true or false, and that cannot be compared with $5$. In (d) the comparison is made before \mnt{.not.}, so it is correct.
+\textbf{(a)}. \mnt{1 < i} is true or false, and that cannot be compared with $5$. In (d) the comparison is made before \mnt{.not.}, so it is correct.
 \end{answer}
 \end{question}
 \end{questions}

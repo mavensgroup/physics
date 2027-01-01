@@ -230,13 +230,13 @@ Checks: without the two new planets you must get $1.66$ radii again. If all dist
 \begin{question}[exam]{Where in memory?}
 \mnt{real(wp) :: a(5, 6)} is stored in one piece. How many elements lie in memory \emph{before} \mnt{a(3, 4)}?
 \begin{choices}
-\item $15$
-\item $16$
-\item $17$
 \item $18$
+\item $17$
+\item $16$
+\item $15$
 \end{choices}
 \begin{answer}
-\textbf{(c)}. Three full columns of $5$ come first, which makes $15$. In the fourth column two elements stand above the third. $15 + 2 = 17$.
+\textbf{(b)}. Three full columns of $5$ come first, which makes $15$. In the fourth column two elements stand above the third. $15 + 2 = 17$.
 \end{answer}
 \end{question}
 
@@ -252,11 +252,11 @@ The arrays are \mnt{a(2, 3)}, \mnt{b(3, 4)} and \mnt{v(3)}. Which expression is 
 \begin{choices}
 \item \mnt{matmul(a, b)}
 \item \mnt{matmul(a, v)}
-\item \mnt{matmul(b, a)}
 \item \mnt{matmul(transpose(b), v)}
+\item \mnt{matmul(b, a)}
 \end{choices}
 \begin{answer}
-\textbf{(c)}. The number of columns of the first must equal the number of rows of the second. \texttt{b} has $4$ columns and \texttt{a} has $2$ rows. The others give the shapes $(2, 4)$, $(2)$ and $(4)$.
+\textbf{(d)}. The number of columns of the first must equal the number of rows of the second. \texttt{b} has $4$ columns and \texttt{a} has $2$ rows. The others give the shapes $(2, 4)$, $(2)$ and $(4)$.
 \end{answer}
 \end{question}
 

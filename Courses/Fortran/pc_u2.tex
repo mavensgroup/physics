@@ -192,13 +192,13 @@ i = 7/2*2 + mod(-7, 3) + 2**3**2/100
 \begin{question}[exam]{Four ways to an integer}
 What is \mnt{int(x) + nint(x) + floor(x) + ceiling(x)} for \mnt{x = -3.5_wp}?
 \begin{choices}
-\item $-12$
-\item $-13$
-\item $-14$
 \item $-15$
+\item $-14$
+\item $-13$
+\item $-12$
 \end{choices}
 \begin{answer}
-\textbf{(c)}. The four values are $-3$, $-4$ (halves go away from zero), $-4$ and $-3$.
+\textbf{(b)}. The four values are $-3$, $-4$ (halves go away from zero), $-4$ and $-3$.
 \end{answer}
 \end{question}
 
@@ -212,13 +212,13 @@ The gap is $2^{k-p+1}$ with $k = 20$. In \mnt{real64}, $p = 53$, so it is $2^{-3
 \begin{question}[exam]{A literal without its suffix}
 A variable \mnt{real(wp) :: x} is set by \mnt{x = 0.1}. Estimate the relative error of \texttt{x} as a value of one tenth.
 \begin{choices}
-\item about $10^{-16}$
-\item about $10^{-12}$
 \item about $10^{-8}$
+\item about $10^{-12}$
+\item about $10^{-16}$
 \item zero
 \end{choices}
 \begin{answer}
-\textbf{(c)}. The literal is rounded to single precision before it is stored, and $u = 2^{-24} \approx 6 \times 10^{-8}$. The actual relative error is $1.5 \times 10^{-8}$.
+\textbf{(a)}. The literal is rounded to single precision before it is stored, and $u = 2^{-24} \approx 6 \times 10^{-8}$. The actual relative error is $1.5 \times 10^{-8}$.
 \end{answer}
 \end{question}
 

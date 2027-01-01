@@ -236,11 +236,11 @@ subroutine scale(x, factor)
 \begin{choices}
 \item \mnt{call scale(a, 2.0_wp)}
 \item \mnt{call scale(a, b + 1.0_wp)}
-\item \mnt{call scale(a + b, 2.0_wp)}
 \item \mnt{call scale(factor=b, x=a)}
+\item \mnt{call scale(a + b, 2.0_wp)}
 \end{choices}
 \begin{answer}
-\textbf{(c)}. An \mnt{intent(inout)} argument must be a variable, because the subroutine leaves a new value in it. \mnt{a + b} is a value without a box of its own. In (d) the names make the order free.
+\textbf{(d)}. An \mnt{intent(inout)} argument must be a variable, because the subroutine leaves a new value in it. \mnt{a + b} is a value without a box of its own. In (c) the names make the order free.
 \end{answer}
 \end{question}
 

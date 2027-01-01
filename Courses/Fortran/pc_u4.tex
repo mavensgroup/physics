@@ -218,13 +218,13 @@ end do
 \begin{question}[exam]{The loop without an end}
 \texttt{n} is an integer that starts at $10$. Which loop never ends?
 \begin{choices}
+\item \mnt{do while (n > 0)} with \mnt{n = (n + 1) / 2} in the body
 \item \mnt{do while (n > 0)} with \mnt{n = n - 3} in the body
 \item \mnt{do while (n /= 0)} with \mnt{n = n / 2} in the body
-\item \mnt{do while (n > 0)} with \mnt{n = (n + 1) / 2} in the body
 \item \mnt{do while (n < 100)} with \mnt{n = 2 * n} in the body
 \end{choices}
 \begin{answer}
-\textbf{(c)}. The values are $10, 5, 3, 2, 1, 1, 1, \dots$: from $1$ the next value is $2/2 = 1$, and it stays there. In (a) \texttt{n} goes $10, 7, 4, 1, -2$. In (b) it goes $10, 5, 2, 1, 0$. In (d) it goes $10, 20, 40, 80, 160$.
+\textbf{(a)}. The values are $10, 5, 3, 2, 1, 1, 1, \dots$: from $1$ the next value is $2/2 = 1$, and it stays there. In (b) \texttt{n} goes $10, 7, 4, 1, -2$. In (c) it goes $10, 5, 2, 1, 0$. In (d) it goes $10, 20, 40, 80, 160$.
 \end{answer}
 \end{question}
 

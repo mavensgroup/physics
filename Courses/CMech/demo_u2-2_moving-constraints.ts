@@ -98,7 +98,7 @@ export default defineLab<RheonomicParams, RheonomicState>({
   unit: "Chapter 2 · Constraints, D'Alembert & Jacobi Integral",
   title: "Moving Constraints: Real Work vs. Jacobi Integral h",
   subtitle:
-    "Slide a bead on an elevator-driven parabolic wire to see why mechanical energy E = T + V climbs continuously while the Jacobi integral h stays strictly constant.",
+    "Slide a bead on a parabolic wire that is lifted at constant speed. Follow its mechanical energy E = T + V and its Jacobi integral h. Does either of them stay constant?",
   tags: ["D'Alembert's Principle", "Rheonomic Constraint", "Jacobi Integral h vs E"],
   sketch: buildHeroSketch,
   lenses: [

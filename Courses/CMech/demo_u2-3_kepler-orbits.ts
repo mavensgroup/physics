@@ -371,7 +371,7 @@ export default defineLab<KeplerParams, KeplerState>({
     },
     {
       id: "kepler-euler-audit",
-      kicker: "Prediction Gate 2 · Non-Symplectic Integrator Failure",
+      kicker: "Prediction Gate 2 · Forward Euler Against Verlet",
       question:
         "When we switch the unperturbed ellipse (β = 0) from Velocity Verlet to Forward Euler at the same time step, how does the numerical error behave over 5–10 orbits?",
       setupPatch: { eccentricity: 0.4, beta: 0.0, integrator: "euler", dtScale: 3 },

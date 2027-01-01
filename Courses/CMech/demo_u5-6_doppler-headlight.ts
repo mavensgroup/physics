@@ -78,7 +78,7 @@ export default defineLab<HeadlightParams, HeadlightState>({
   unit: "Chapter 6.5 · Wave Four-Vector, Doppler & Aberration",
   title: "Relativistic Doppler Shift and the Headlight Effect",
   subtitle:
-    "Watch a moving emitter launch circular light wavefronts every dilated proper tick γΔτ_0 alongside an isotropic burst of photons swept forward into the cone sin θ_½ = 1/γ.",
+    "Watch a moving source send out wavefronts and a burst of photons, equally in all directions in its own frame. What does the laboratory see ahead, behind and sideways?",
   tags: ["Wave Four-Vector", "Relativistic Doppler", "Transverse Redshift", "Headlight Effect"],
   sketch: buildSketch,
   lenses: [

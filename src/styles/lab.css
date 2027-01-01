@@ -151,6 +151,8 @@ figcaption strong { font-weight: var(--semibold); }
 .challenge-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .next-move { margin-bottom: var(--s4); color: var(--ink-soft); }
 .choices { display: grid; gap: var(--s2); margin: var(--s5) 0; }
+.hint { margin-bottom: var(--s4); }
+.hint > summary { margin-left: calc(-1 * var(--s3)); }
 .feedback { margin-bottom: var(--s5); padding-left: var(--s4); border-left: 3px solid var(--tone); }
 .feedback h3 { color: var(--tone); }
 .feedback p { margin-top: var(--s1); color: var(--ink-soft); }

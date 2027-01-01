@@ -74,6 +74,10 @@ export default {
     },
   ],
 
+  // Under the list of chapters. Change it when a new chapter is published
+  toCome:
+    "Still to come: objects and calculations on many processors, and then Part II, the methods: derivatives and integrals, roots, differential equations, systems of linear equations, Fourier transforms, and simulations with random numbers.",
+
   units: [
     {
       id: "why-computation",

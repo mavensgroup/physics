@@ -270,6 +270,7 @@ export function CoursePage({
                   <Unit key={u.id} course={course} unit={u} labs={labs.byUnit[i] ?? []} completed={completed} />
                 ))}
               </ol>
+              {course.toCome && <p className="section-lead"><Typeset text={course.toCome} /></p>}
             </section>
 
             <References course={course} />

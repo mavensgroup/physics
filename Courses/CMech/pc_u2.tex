@@ -192,13 +192,13 @@ Two particles joined by a light rigid rod both move on the surface of a fixed sp
 \begin{question}[exam]{A Lagrangian that depends on time}
 A particle has $\lag = \tfrac{1}{2}t^2\left(\dot{x}^2 - \Omega^2x^2\right)$ for $t > 0$. The solution that stays finite as $t \to 0$ and tends to a non-zero value there is proportional to
 \begin{choices}
-\item $\sin\Omega t$
-\item $t\sin\Omega t$
 \item $\dfrac{\sin\Omega t}{t}$
 \item $\dfrac{\cos\Omega t}{t}$
+\item $\sin\Omega t$
+\item $t\sin\Omega t$
 \end{choices}
 \begin{answer}
-\textbf{(c)}. The equation of motion is $\ddot{x} + \dfrac{2}{t}\dot{x} + \Omega^2x = 0$. Substituting $x = y/t$ turns it into $\ddot{y} + \Omega^2y = 0$, and only $y \propto \sin\Omega t$ keeps $x$ finite.
+\textbf{(a)}. The equation of motion is $\ddot{x} + \dfrac{2}{t}\dot{x} + \Omega^2x = 0$. Substituting $x = y/t$ turns it into $\ddot{y} + \Omega^2y = 0$, and only $y \propto \sin\Omega t$ keeps $x$ finite.
 \end{answer}
 \end{question}
 
@@ -221,13 +221,13 @@ The greatest distance is $r_0\,\dfrac{1+e}{1-e} = 2.57\,r_0$.
 \begin{question}[exam]{The action of a wrong path}
 A free particle travels from $x = 0$ to $x = x_1$ in time $t_1$. The action for the trial path $x = x_1(t/t_1)^2$, divided by the action for the true path, is
 \begin{choices}
-\item $1$
-\item $4/3$
-\item $3/2$
 \item $2$
+\item $3/2$
+\item $4/3$
+\item $1$
 \end{choices}
 \begin{answer}
-\textbf{(b)}. The true path gives $\act = \dfrac{mx_1^2}{2t_1}$. The trial path gives
+\textbf{(c)}. The true path gives $\act = \dfrac{mx_1^2}{2t_1}$. The trial path gives
 \[ \tfrac{1}{2}m\int_0^{t_1}\frac{4x_1^2t^2}{t_1^4}\,\dd t = \frac{2mx_1^2}{3t_1}. \]
 \end{answer}
 \end{question}
@@ -276,11 +276,11 @@ A particle of mass $m$ moves along a line under a constant force $F$. It leaves 
 \begin{choices}
 \item $0$
 \item $\dfrac{F^2\tau^3}{24m}$
-\item $-\dfrac{F^2\tau^3}{24m}$
 \item $-\dfrac{F^2\tau^3}{12m}$
+\item $-\dfrac{F^2\tau^3}{24m}$
 \end{choices}
 \begin{answer}
-\textbf{(c)}. The motion is $x = (F/2m)\,t(t - \tau)$, and with $V = -Fx$
+\textbf{(d)}. The motion is $x = (F/2m)\,t(t - \tau)$, and with $V = -Fx$
 \[ \act = \int_0^\tau \left(\tfrac{1}{2}m\dot{x}^2 + Fx\right)\dd t = \frac{F^2\tau^3}{24m} - \frac{F^2\tau^3}{12m} = -\frac{F^2\tau^3}{24m}. \]
 
 \emph{Check:} staying at $x = 0$ is another path with the same end points. It gives zero, which is larger, as it must be if the true path makes the action least.

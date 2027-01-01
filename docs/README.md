@@ -45,6 +45,7 @@ The words after the number (`_kepler-orbits`) are only for you.
 | Change a title or summary | Open `course.ts` |
 | Ask a question for class | `inClass` in `course.ts`, one for each unit. **Never write the answer anywhere in the course except in `class/`:** all the rest is public. Choices are of similar length, and the right one is not always in the same place |
 | Change "Can you catch the AI?" on the course page | `catchTheAI` in `course.ts`: the unit's `id`, the title of one of its audit questions, and the number of the first wrong step. Without it, the page has no such card |
+| Say what is still to come in a course | `toCome` in `course.ts`. It stands under the list of chapters. Change it when a new chapter is published |
 | Update the notes | Compile in `notes/`. `npm run dev` and `npm run check` copy the new PDF here |
 | Make a chapter a web page too | Add its number to `web: [1, 2, 3, 4, 5, 6]` in `course.ts`, then run `npm run check` |
 | Add a program to a Colab notebook | Add it to `colab/programs.mjs`, then run `npm run check` |

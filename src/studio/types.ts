@@ -222,6 +222,7 @@ export interface PredictionChallenge<P extends ParamRecord> {
   id: string;
   kicker: string;
   question: string;
+  /** A formula that helps. It waits behind "Show a hint", and stands under the explanation later. The question must be complete without it. */
   mathLatex?: string;
   setupPatch: Partial<P>;
   choices: ReadonlyArray<{ id: string; text: string }>;
@@ -415,6 +416,8 @@ export interface CourseInfo {
   catchTheAI?: { unit: string; question: string; wrongStep: number };
   /** The course's books, in the order you recommend them. */
   references?: ReadonlyArray<Reference>;
+  /** What is still missing from the course, in a sentence or two. It stands under the list of chapters. */
+  toCome?: string;
   units: ReadonlyArray<UnitInfo>;
 }
 

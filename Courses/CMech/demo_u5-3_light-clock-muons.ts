@@ -38,7 +38,7 @@ export default defineLab<MuonParams, MuonState>({
   unit: "Chapter 6.1 · Time Dilation & Length Contraction",
   title: "Light Clock and Cosmic-Ray Muons",
   subtitle:
-    "Watch one muon journey simultaneously from the ground (full altitude H, slow dilated clock) and from the muon's rest frame (normal clock, contracted atmosphere H/γ), from β = 0.200 to 0.998.",
+    "Follow one muon from the ground and from its own rest frame, at speeds from β = 0.200 to 0.998. Its life seems far too short for the trip, so how can any muon reach sea level?",
   tags: ["Light Clock", "Time Dilation", "Length Contraction", "Cosmic-Ray Muons"],
   sketch: buildSketch,
   lenses: [
